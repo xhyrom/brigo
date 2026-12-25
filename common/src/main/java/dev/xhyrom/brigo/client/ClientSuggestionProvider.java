@@ -2,25 +2,25 @@ package dev.xhyrom.brigo.client;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.StringRange;
+import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.Collection;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.client.network.NetworkPlayerInfo;
-import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.network.play.client.CPacketTabComplete;
-import net.minecraft.util.ResourceLocation;
-import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayDeque;
+import java.util.Collection;
+import java.util.Deque;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 public class ClientSuggestionProvider implements ISuggestionProvider {
     private final NetHandlerPlayClient connection;
     private final Minecraft mc;
-    private @Nullable CompletableFuture<Suggestions> pendingSuggestionsFuture;
-
-    public static String command;
+    private final Deque<PendingRequest> pendingRequests = new ArrayDeque<>();
 
     public ClientSuggestionProvider(NetHandlerPlayClient connection, Minecraft mc) {
         this.connection = connection;
@@ -30,7 +30,11 @@ public class ClientSuggestionProvider implements ISuggestionProvider {
     public Collection<String> getPlayerNames() {
         List<String> list = Lists.newArrayList();
 
-        for(NetworkPlayerInfo networkPlayerInfo : this.connection.getPlayerInfoMap()) {
+        if (this.connection == null) {
+            return list;
+        }
+
+        for (NetworkPlayerInfo networkPlayerInfo : this.connection.getPlayerInfoMap()) {
             list.add(networkPlayerInfo.getGameProfile().getName());
         }
 
@@ -38,36 +42,60 @@ public class ClientSuggestionProvider implements ISuggestionProvider {
     }
 
     public CompletableFuture<Suggestions> getSuggestionsFromServer(CommandContext<ISuggestionProvider> context, SuggestionsBuilder suggestionsBuilder) {
-        if (this.pendingSuggestionsFuture != null) {
-            this.pendingSuggestionsFuture.cancel(false);
-        }
-
-        this.pendingSuggestionsFuture = new CompletableFuture<>();
-
-        command = context.getInput();
-        this.connection.sendPacket(new CPacketTabComplete(context.getInput(), null, false));
-
-        return this.pendingSuggestionsFuture;
+        return requestSuggestions(context.getInput());
     }
 
     public CompletableFuture<Suggestions> getSuggestionsFromServer() {
-        if (this.pendingSuggestionsFuture != null) {
-            this.pendingSuggestionsFuture.cancel(false);
+        return requestSuggestions("/");
+    }
+
+    private CompletableFuture<Suggestions> requestSuggestions(String command) {
+        if (this.connection == null) {
+            return Suggestions.empty();
         }
 
-        this.pendingSuggestionsFuture = new CompletableFuture<>();
-
-        command = "/";
-        this.connection.sendPacket(new CPacketTabComplete("/", null, false));
-
-        return this.pendingSuggestionsFuture;
+        PendingRequest request = new PendingRequest(command);
+        synchronized (this.pendingRequests) {
+            this.pendingRequests.addLast(request);
+        }
+        this.connection.sendPacket(new CPacketTabComplete(command, null, false));
+        return request.future;
     }
 
-    public void completeCustomSuggestions(Suggestions suggestions) {
-        if (this.pendingSuggestionsFuture == null) return;
+    public void handleTabComplete(String[] matches) {
+        PendingRequest request;
+        synchronized (this.pendingRequests) {
+            request = this.pendingRequests.pollFirst();
+        }
 
-        this.pendingSuggestionsFuture.complete(suggestions);
-        this.pendingSuggestionsFuture = null;
+        if (request == null) return;
+
+        request.complete(matches);
+    }
+
+    private static class PendingRequest {
+        private final String command;
+        private final CompletableFuture<Suggestions> future = new CompletableFuture<>();
+
+        private PendingRequest(String command) {
+            this.command = command == null ? "" : command;
+        }
+
+        private void complete(String[] matches) {
+            if (this.future.isDone()) return;
+
+            int lastWordStart = this.command.lastIndexOf(' ') + 1;
+            StringRange range = StringRange.between(lastWordStart, this.command.length());
+            List<Suggestion> suggestions = Lists.newArrayList();
+
+            if (matches != null) {
+                for (String match : matches) {
+                    if (match == null || match.isEmpty()) continue;
+                    suggestions.add(new Suggestion(range, match));
+                }
+            }
+
+            this.future.complete(new Suggestions(range, suggestions));
+        }
     }
 }
-

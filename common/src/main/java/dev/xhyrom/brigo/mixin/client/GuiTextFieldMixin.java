@@ -6,6 +6,7 @@ import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiPageButtonList;
 import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,6 +15,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
 import java.util.function.BiFunction;
 
 @Mixin(GuiTextField.class)
@@ -50,8 +52,8 @@ public abstract class GuiTextFieldMixin implements GuiTextFieldExtras {
 
     @Inject(method = "setText", at = @At("TAIL"))
     private void onTextSet(String text, CallbackInfo ci) {
-        if (this.validator.apply(text)) {
-            this.setResponderEntryValue(this.id, text);
+        if (this.validator.apply(this.text)) {
+            this.setResponderEntryValue(this.id, this.text);
         }
     }
 
@@ -72,15 +74,16 @@ public abstract class GuiTextFieldMixin implements GuiTextFieldExtras {
                 this.text.substring(this.lineScrollOffset),
                 this.getWidth()
         );
+        int visibleLength = visibleText.length();
 
-        boolean shouldShowCursor = cursorPos >= 0 && cursorPos <= visibleText.length();
+        boolean shouldShowCursor = cursorPos >= 0 && cursorPos <= visibleLength;
         boolean showBlinkingCursor = this.isFocused && this.cursorCounter / 6 % 2 == 0 && shouldShowCursor;
 
         int textX = this.enableBackgroundDrawing ? this.x + 4 : this.x;
         int textY = this.enableBackgroundDrawing ? this.y + (this.height - 8) / 2 : this.y;
         int renderX = textX;
 
-        selectionEnd = Math.min(selectionEnd, visibleText.length());
+        selectionEnd = MathHelper.clamp(selectionEnd, 0, visibleLength);
 
         if (!visibleText.isEmpty()) {
             String textBeforeCursor = shouldShowCursor ? visibleText.substring(0, cursorPos) : visibleText;
@@ -92,30 +95,39 @@ public abstract class GuiTextFieldMixin implements GuiTextFieldExtras {
             );
         }
 
-        boolean isAtEnd = this.cursorPosition < this.text.length() || this.text.length() >= this.getMaxStringLength();
-        int cursorX = shouldShowCursor ? (isAtEnd ? renderX - 1 : renderX) :
-                (cursorPos > 0 ? textX + this.width : textX);
+        boolean moreTextAfterCursor = this.cursorPosition < this.text.length() || this.text.length() >= this.getMaxStringLength();
+        int cursorX = renderX;
 
-        if (!visibleText.isEmpty() && shouldShowCursor && cursorPos < visibleText.length()) {
-            this.fontRenderer.drawStringWithShadow(
-                    this.brigo$textFormatter.apply(visibleText.substring(cursorPos), this.lineScrollOffset),
+        if (!shouldShowCursor) {
+            cursorX = cursorPos > 0 ? textX + this.getWidth() : textX;
+        } else if (moreTextAfterCursor) {
+            cursorX = renderX - 1;
+            renderX--;
+        }
+
+        if (!visibleText.isEmpty() && shouldShowCursor && cursorPos < visibleLength) {
+            renderX = this.fontRenderer.drawStringWithShadow(
+                    this.brigo$textFormatter.apply(
+                            visibleText.substring(cursorPos),
+                            this.lineScrollOffset + cursorPos
+                    ),
                     (float) renderX,
                     (float) textY,
                     textColor
             );
         }
 
-        if (!isAtEnd && this.brigo$currentSuggestion != null) {
+        if (!moreTextAfterCursor && this.brigo$currentSuggestion != null) {
             this.fontRenderer.drawStringWithShadow(
                     this.brigo$currentSuggestion,
-                    (float) (cursorX - 1),
+                    (float) renderX,
                     (float) textY,
                     -8355712
             );
         }
 
         if (showBlinkingCursor) {
-            if (isAtEnd) {
+            if (moreTextAfterCursor) {
                 Gui.drawRect(cursorX, textY - 1, cursorX + 1, textY + 1 + this.fontRenderer.FONT_HEIGHT, -3092272);
             } else {
                 this.fontRenderer.drawStringWithShadow("_", (float) cursorX, (float) textY, textColor);
@@ -153,8 +165,13 @@ public abstract class GuiTextFieldMixin implements GuiTextFieldExtras {
     @Unique
     @Override
     public int brigo$screenX(int position) {
-        return position > this.text.length() ?
-                this.x :
-                this.x + fontRenderer.getStringWidth(this.text.substring(0, position));
+        int baseX = this.x + (this.enableBackgroundDrawing ? 4 : 0);
+        int pos = MathHelper.clamp(position, 0, this.text.length());
+
+        if (pos <= this.lineScrollOffset) {
+            return baseX;
+        }
+
+        return baseX + this.fontRenderer.getStringWidth(this.text.substring(this.lineScrollOffset, pos));
     }
 }

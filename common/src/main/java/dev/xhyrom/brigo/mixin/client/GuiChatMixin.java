@@ -34,6 +34,8 @@ public class GuiChatMixin extends GuiScreen {
 
             @Override
             public void setEntryValue(int id, String value) {
+                if (brigo$commandSuggestions == null) return;
+
                 String currentText = inputField.getText();
 
                 brigo$commandSuggestions.allowSuggestions(!currentText.equals(defaultInputFieldText));
@@ -57,43 +59,44 @@ public class GuiChatMixin extends GuiScreen {
         this.brigo$commandSuggestions = new CommandSuggestions(
                 this.mc, this, this.inputField, this.fontRenderer, config
         );
+        this.brigo$commandSuggestions.allowSuggestions(!this.inputField.getText().isEmpty());
         this.brigo$commandSuggestions.updateCommandInfo();
     }
 
     @Inject(method = "handleMouseInput", at = @At("HEAD"), cancellable = true)
     private void onHandleMouseInput(CallbackInfo ci) {
-        if (this.brigo$commandSuggestions.handleMouseScroll(Mouse.getEventDWheel())) {
+        if (this.brigo$commandSuggestions != null &&
+                this.brigo$commandSuggestions.handleMouseScroll(Mouse.getEventDWheel())) {
             ci.cancel();
         }
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void onMouseClicked(int mouseX, int mouseY, int mouseButton, CallbackInfo ci) {
-        if (this.brigo$commandSuggestions.handleMouseClick(mouseX, mouseY, mouseButton)) {
+        if (this.brigo$commandSuggestions != null &&
+                this.brigo$commandSuggestions.handleMouseClick(mouseX, mouseY, mouseButton)) {
             ci.cancel();
         }
     }
 
-    @Inject(
-            method = "getSentHistory",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/GuiTextField;setText(Ljava/lang/String;)V",
-                    ordinal = 1
-            )
-    )
+    @Inject(method = "getSentHistory", at = @At("RETURN"))
     private void onHistoryNavigation(int msgPos, CallbackInfo ci) {
-        this.brigo$commandSuggestions.allowSuggestions(false);
+        if (this.brigo$commandSuggestions != null) {
+            this.brigo$commandSuggestions.allowSuggestions(false);
+        }
     }
 
     @Inject(method = "drawScreen", at = @At("TAIL"))
     private void onDrawScreen(int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
-        this.brigo$commandSuggestions.render(mouseX, mouseY);
+        if (this.brigo$commandSuggestions != null) {
+            this.brigo$commandSuggestions.render(mouseX, mouseY);
+        }
     }
 
     @Override
     public void handleKeyboardInput() {
-        if (Keyboard.getEventKeyState() && this.brigo$commandSuggestions.handleKeyPress(Keyboard.getEventKey())) {
+        if (Keyboard.getEventKeyState() && this.brigo$commandSuggestions != null &&
+                this.brigo$commandSuggestions.handleKeyPress(Keyboard.getEventKey())) {
             this.mc.dispatchKeypresses();
             return;
         }
@@ -103,10 +106,22 @@ public class GuiChatMixin extends GuiScreen {
 
     @Override
     public void onResize(Minecraft mc, int width, int height) {
+        if (this.inputField == null) {
+            this.setWorldAndResolution(mc, width, height);
+            return;
+        }
+
         String currentText = this.inputField.getText();
+        int cursorPosition = this.inputField.getCursorPosition();
+        int selectionEnd = this.inputField.getSelectionEnd();
 
         this.setWorldAndResolution(mc, width, height);
         this.inputField.setText(currentText);
-        this.brigo$commandSuggestions.updateCommandInfo();
+        this.inputField.setCursorPosition(Math.min(cursorPosition, currentText.length()));
+        this.inputField.setSelectionPos(Math.min(selectionEnd, currentText.length()));
+
+        if (this.brigo$commandSuggestions != null) {
+            this.brigo$commandSuggestions.updateCommandInfo();
+        }
     }
 }

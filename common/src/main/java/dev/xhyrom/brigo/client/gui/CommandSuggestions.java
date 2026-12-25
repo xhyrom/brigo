@@ -98,6 +98,7 @@ public class CommandSuggestions {
         this.allowSuggestions = allow;
         if (!allow) {
             this.suggestions = null;
+            ((GuiTextFieldExtras) this.input).brigo$suggestion(null);
         }
     }
 
@@ -123,26 +124,36 @@ public class CommandSuggestions {
     }
 
     public void showSuggestions() {
-        if (this.pendingSuggestions != null && this.pendingSuggestions.isDone()) {
-            Suggestions suggestions = this.pendingSuggestions.join();
-            if (suggestions.isEmpty()) return;
+        if (this.pendingSuggestions == null || !this.pendingSuggestions.isDone()) {
+            return;
+        }
 
-            List<Suggestion> filteredSuggestions = sortSuggestions(suggestions);
+        Suggestions suggestions;
+        try {
+            suggestions = this.pendingSuggestions.join();
+        } catch (Exception e) {
+            this.pendingSuggestions = null;
+            return;
+        }
 
-            if (!filteredSuggestions.isEmpty()) {
-                int maxWidth = suggestions.getList().stream()
-                        .mapToInt(suggestion -> this.fontRenderer.getStringWidth(suggestion.getText()))
-                        .max()
-                        .orElse(0);
+        if (suggestions.isEmpty()) return;
 
-                int x = MathHelper.clamp(
-                        ((GuiTextFieldExtras) this.input).brigo$screenX(suggestions.getRange().getStart()),
-                        0, this.screen.width - maxWidth
-                );
+        List<Suggestion> filteredSuggestions = sortSuggestions(suggestions);
 
-                int y = this.config.anchorToBottom ? this.screen.height - 12 : 72;
-                this.suggestions = new SuggestionsList(x, y, maxWidth, filteredSuggestions);
-            }
+        if (!filteredSuggestions.isEmpty()) {
+            int maxWidth = filteredSuggestions.stream()
+                    .mapToInt(suggestion -> this.fontRenderer.getStringWidth(suggestion.getText()))
+                    .max()
+                    .orElse(0);
+
+            int maxX = Math.max(0, this.screen.width - maxWidth - 2);
+            int x = MathHelper.clamp(
+                    ((GuiTextFieldExtras) this.input).brigo$screenX(suggestions.getRange().getStart()),
+                    0, maxX
+            );
+
+            int y = this.config.anchorToBottom ? this.screen.height - 12 : 72;
+            this.suggestions = new SuggestionsList(x, y, maxWidth, filteredSuggestions);
         }
     }
 
@@ -174,6 +185,7 @@ public class CommandSuggestions {
 
         if (this.currentParse != null && !this.currentParse.getReader().getString().equals(text)) {
             this.currentParse = null;
+            this.pendingSuggestions = null;
         }
 
         if (!this.keepSuggestions) {
@@ -200,6 +212,8 @@ public class CommandSuggestions {
     }
 
     private void processCommandSuggestions(StringReader reader, int cursorPos) {
+        if (this.minecraft.player == null || this.minecraft.player.connection == null) return;
+
         CommandDispatcher<ISuggestionProvider> dispatcher =
                 ((NetHandlerPlayClientExtras) this.minecraft.player.connection).brigo$commands();
 
@@ -212,16 +226,23 @@ public class CommandSuggestions {
         int minCursor = this.config.onlyShowIfCursorPastError ? reader.getCursor() : 1;
 
         if (cursorPos >= minCursor && (this.suggestions == null || !this.keepSuggestions)) {
-            this.pendingSuggestions = dispatcher.getCompletionSuggestions(this.currentParse, cursorPos);
-            this.pendingSuggestions.thenRun(() -> {
-                if (this.pendingSuggestions.isDone()) {
-                    this.updateUsageInfo();
+            final CompletableFuture<Suggestions> pending =
+                    dispatcher.getCompletionSuggestions(this.currentParse, cursorPos);
+            this.pendingSuggestions = pending;
+            pending.whenComplete((suggestions, throwable) -> {
+                if (this.pendingSuggestions != pending) return;
+                if (throwable != null) {
+                    this.pendingSuggestions = null;
+                    return;
                 }
+                this.updateUsageInfo();
             });
         }
     }
 
     private void processPlayerNameSuggestions(String text, int cursorPos) {
+        if (this.minecraft.player == null || this.minecraft.player.connection == null) return;
+
         String textToCursor = text.substring(0, cursorPos);
         int lastWordIndex = findLastWordIndex(textToCursor);
         Collection<String> playerNames =
@@ -247,6 +268,10 @@ public class CommandSuggestions {
     }
 
     private void updateUsageInfo() {
+        if (this.currentParse == null || this.pendingSuggestions == null || !this.pendingSuggestions.isDone()) {
+            return;
+        }
+
         if (this.input.getCursorPosition() == this.input.getText().length()) {
             this.processParsingErrors();
         }
@@ -266,7 +291,16 @@ public class CommandSuggestions {
     }
 
     private void processParsingErrors() {
-        if (this.pendingSuggestions.join().isEmpty() && !this.currentParse.getExceptions().isEmpty()) {
+        if (this.currentParse == null || this.pendingSuggestions == null) return;
+
+        Suggestions pending;
+        try {
+            pending = this.pendingSuggestions.join();
+        } catch (Exception e) {
+            return;
+        }
+
+        if (pending.isEmpty() && !this.currentParse.getExceptions().isEmpty()) {
             int literalErrors = 0;
 
             for (Map.Entry<CommandNode<ISuggestionProvider>, CommandSyntaxException> entry :
@@ -307,6 +341,10 @@ public class CommandSuggestions {
     }
 
     private void fillNodeUsage(TextFormatting color) {
+        if (this.currentParse == null || this.minecraft.player == null || this.minecraft.player.connection == null) {
+            return;
+        }
+
         CommandContextBuilder<ISuggestionProvider> context = this.currentParse.getContext();
         SuggestionContext<ISuggestionProvider> suggestionContext =
                 context.findSuggestionContext(this.input.getCursorPosition());
@@ -334,7 +372,7 @@ public class CommandSuggestions {
             this.commandUsage.addAll(usageList);
             this.commandUsagePosition = MathHelper.clamp(
                     ((GuiTextFieldExtras) this.input).brigo$screenX(suggestionContext.startPos),
-                    0, this.screen.width - maxWidth
+                    0, Math.max(0, this.screen.width - maxWidth)
             );
             this.commandUsageWidth = maxWidth;
         }
@@ -367,43 +405,61 @@ public class CommandSuggestions {
     }
 
     private static String formatParsedCommand(ParseResults<ISuggestionProvider> parseResults,
-                                              String command, int maxLength) {
+                                              String command, int offset) {
         String grayCode = TextFormatting.GRAY.toString();
         StringBuilder result = new StringBuilder(grayCode);
         int currentPos = 0;
         int colorIndex = -1;
 
         CommandContextBuilder<ISuggestionProvider> context = parseResults.getContext().getLastChild();
+        List<ParsedArgument<ISuggestionProvider, ?>> arguments = Lists.newArrayList(context.getArguments().values());
+        arguments.sort((a, b) -> Integer.compare(a.getRange().getStart(), b.getRange().getStart()));
 
-        for (ParsedArgument<ISuggestionProvider, ?> argument : context.getArguments().values()) {
+        for (ParsedArgument<ISuggestionProvider, ?> argument : arguments) {
             colorIndex = (colorIndex + 1) % ARGUMENT_COLORS.length;
 
-            int start = Math.max(argument.getRange().getStart() - maxLength, 0);
+            int start = Math.max(argument.getRange().getStart() - offset, 0);
             if (start >= command.length()) break;
 
-            int end = Math.min(argument.getRange().getEnd() - maxLength, command.length());
-            if (end > 0) {
+            int end = Math.min(argument.getRange().getEnd() - offset, command.length());
+            if (end <= 0) continue;
+
+            if (start < currentPos) start = currentPos;
+            if (end < start) end = start;
+
+            if (start > currentPos) {
                 result.append(command, currentPos, start);
+            }
+
+            if (end > start) {
                 result.append(ARGUMENT_COLORS[colorIndex]);
                 result.append(command, start, end);
                 result.append(grayCode);
-                currentPos = end;
             }
+
+            currentPos = Math.max(currentPos, end);
         }
 
         // Handle parsing errors (red text)
         if (parseResults.getReader().canRead()) {
-            int errorStart = Math.max(parseResults.getReader().getCursor() - maxLength, 0);
+            int errorStart = Math.max(parseResults.getReader().getCursor() - offset, 0);
             if (errorStart < command.length()) {
                 int errorEnd = Math.min(errorStart + parseResults.getReader().getRemainingLength(), command.length());
-                result.append(command, currentPos, errorStart);
-                result.append(TextFormatting.RED);
-                result.append(command, errorStart, errorEnd);
-                currentPos = errorEnd;
+                if (errorStart < currentPos) errorStart = currentPos;
+                if (errorStart > currentPos) {
+                    result.append(command, currentPos, errorStart);
+                }
+                if (errorEnd > errorStart) {
+                    result.append(TextFormatting.RED);
+                    result.append(command, errorStart, errorEnd);
+                }
+                currentPos = Math.max(currentPos, errorEnd);
             }
         }
 
-        result.append(command, currentPos, command.length());
+        if (currentPos < command.length()) {
+            result.append(command, currentPos, command.length());
+        }
         return result.toString();
     }
 
@@ -613,6 +669,11 @@ public class CommandSuggestions {
         }
 
         public void select(int index) {
+            if (this.suggestions.isEmpty()) {
+                ((GuiTextFieldExtras) input).brigo$suggestion(null);
+                return;
+            }
+
             this.selectedIndex = ((index % this.suggestions.size()) + this.suggestions.size()) % this.suggestions.size();
 
             Suggestion suggestion = this.suggestions.get(this.selectedIndex);
@@ -621,6 +682,8 @@ public class CommandSuggestions {
         }
 
         public void applySuggestion() {
+            if (this.suggestions.isEmpty()) return;
+
             Suggestion suggestion = this.suggestions.get(this.selectedIndex);
             keepSuggestions = true;
 
@@ -639,6 +702,7 @@ public class CommandSuggestions {
         public void hide() {
             suggestions.clear();
             CommandSuggestions.this.suggestions = null;
+            ((GuiTextFieldExtras) input).brigo$suggestion(null);
         }
     }
 }

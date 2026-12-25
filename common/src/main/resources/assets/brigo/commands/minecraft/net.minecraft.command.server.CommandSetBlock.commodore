@@ -11,14 +11,14 @@ setblock {
     x brigadier:integer {
         y brigadier:integer {
             z brigadier:integer {
-                block brigadier:string single_word;
+                block brigo:block;
             }
         }
     }
     x brigadier:integer {
         y brigadier:integer {
             z brigadier:integer {
-                block brigadier:string single_word {
+                block brigo:block {
                     dataValue brigadier:integer;
                 }
             }
@@ -27,7 +27,7 @@ setblock {
     x brigadier:integer {
         y brigadier:integer {
             z brigadier:integer {
-                block brigadier:string single_word {
+                block brigo:block {
                     dataValue brigadier:integer {
                         oldBlockHandling brigadier:string single_word;
                     }
@@ -38,7 +38,7 @@ setblock {
     x brigadier:integer {
         y brigadier:integer {
             z brigadier:integer {
-                block brigadier:string single_word {
+                block brigo:block {
                     dataValue brigadier:integer {
                         oldBlockHandling brigadier:string single_word {
                             dataTag brigadier:string greedy_phrase;

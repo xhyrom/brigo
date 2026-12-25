@@ -1,10 +1,10 @@
 xp {
     amount brigadier:integer;
     amount brigadier:integer {
-        player brigadier:string single_word;
+        player brigo:player;
     }
     amount brigadier:string single_word;
     amount brigadier:string single_word {
-        player brigadier:string single_word;
+        player brigo:player;
     }
 }

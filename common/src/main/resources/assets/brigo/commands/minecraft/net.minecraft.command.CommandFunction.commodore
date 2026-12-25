@@ -2,12 +2,12 @@ function {
     name brigadier:string single_word;
     name brigadier:string single_word {
         if {
-            selector brigadier:string single_word;
+            selector brigo:entity;
         }
     }
     name brigadier:string single_word {
         unless {
-            selector brigadier:string single_word;
+            selector brigo:entity;
         }
     }
 }

@@ -1,19 +1,19 @@
 recipe {
     give {
-        player brigadier:string single_word;
-        player brigadier:string single_word {
+        player brigo:player;
+        player brigo:player {
             recipe brigadier:string single_word;
         }
-        player brigadier:string single_word {
+        player brigo:player {
             *;
         }
     }
     take {
-        player brigadier:string single_word;
-        player brigadier:string single_word {
+        player brigo:player;
+        player brigo:player {
             recipe brigadier:string single_word;
         }
-        player brigadier:string single_word {
+        player brigo:player {
             *;
         }
     }

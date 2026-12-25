@@ -1,6 +1,6 @@
 stopsound {
-    player brigadier:string single_word;
-    player brigadier:string single_word {
-        sound brigadier:string single_word;
+    player brigo:player;
+    player brigo:player {
+        sound brigo:sound;
     }
 }

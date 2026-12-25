@@ -1,33 +1,33 @@
 teleport {
-    entity brigadier:string single_word;
-    entity brigadier:string single_word {
-        x brigadier:double;
+    entity brigo:entity;
+    entity brigo:entity {
+        x brigo:coordinate;
     }
-    entity brigadier:string single_word {
-        x brigadier:double {
-            y brigadier:double;
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate;
         }
     }
-    entity brigadier:string single_word {
-        x brigadier:double {
-            y brigadier:double {
-                z brigadier:double;
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate;
             }
         }
     }
-    entity brigadier:string single_word {
-        x brigadier:double {
-            y brigadier:double {
-                z brigadier:double {
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
                     yRot brigadier:float;
                 }
             }
         }
     }
-    entity brigadier:string single_word {
-        x brigadier:double {
-            y brigadier:double {
-                z brigadier:double {
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
                     yRot brigadier:float {
                         xRot brigadier:float;
                     }
@@ -35,7 +35,7 @@ teleport {
             }
         }
     }
-    entity brigadier:string single_word {
-        target brigadier:string single_word;
+    entity brigo:entity {
+        target brigo:entity;
     }
 }

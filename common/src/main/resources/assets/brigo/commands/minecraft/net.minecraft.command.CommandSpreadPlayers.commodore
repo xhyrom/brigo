@@ -1,35 +1,35 @@
 spreadplayers {
-    x brigadier:double;
-    x brigadier:double {
-        z brigadier:double;
+    x brigo:coordinate;
+    x brigo:coordinate {
+        z brigo:coordinate;
     }
-    x brigadier:double {
-        z brigadier:double {
+    x brigo:coordinate {
+        z brigo:coordinate {
             spreadDistance brigadier:float;
         }
     }
-    x brigadier:double {
-        z brigadier:double {
+    x brigo:coordinate {
+        z brigo:coordinate {
             spreadDistance brigadier:float {
                 maxRange brigadier:float;
             }
         }
     }
-    x brigadier:double {
-        z brigadier:double {
+    x brigo:coordinate {
+        z brigo:coordinate {
             spreadDistance brigadier:float {
                 maxRange brigadier:float {
-                    respectTeams brigadier:string single_word;
+                    respectTeams brigadier:bool;
                 }
             }
         }
     }
-    x brigadier:double {
-        z brigadier:double {
+    x brigo:coordinate {
+        z brigo:coordinate {
             spreadDistance brigadier:float {
                 maxRange brigadier:float {
-                    respectTeams brigadier:string single_word {
-                        player brigadier:string single_word;
+                    respectTeams brigadier:bool {
+                        player brigo:player;
                     }
                 }
             }

@@ -1,22 +1,22 @@
 clear {
-    player brigadier:string single_word;
-    player brigadier:string single_word {
-        item brigadier:string single_word;
+    player brigo:player;
+    player brigo:player {
+        item brigo:item;
     }
-    player brigadier:string single_word {
-        item brigadier:string single_word {
+    player brigo:player {
+        item brigo:item {
             data brigadier:integer;
         }
     }
-    player brigadier:string single_word {
-        item brigadier:string single_word {
+    player brigo:player {
+        item brigo:item {
             data brigadier:integer {
                 maxCount brigadier:integer;
             }
         }
     }
-    player brigadier:string single_word {
-        item brigadier:string single_word {
+    player brigo:player {
+        item brigo:item {
             data brigadier:integer {
                 maxCount brigadier:integer {
                     dataTag brigadier:string greedy_phrase;

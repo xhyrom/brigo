@@ -1,10 +1,4 @@
 debug {
     start;
     stop;
-    start {
-        chunk;
-    }
-    stop {
-        chunk;
-    }
 }

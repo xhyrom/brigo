@@ -1,52 +1,52 @@
 stats {
     entity {
-        selector brigadier:string single_word;
-        selector brigadier:string single_word {
+        selector brigo:entity;
+        selector brigo:entity {
             stat brigadier:string single_word;
         }
-        selector brigadier:string single_word {
+        selector brigo:entity {
             stat brigadier:string single_word {
                 set;
                 clear;
             }
         }
-        selector brigadier:string single_word {
+        selector brigo:entity {
             stat brigadier:string single_word {
                 set {
                     objective brigadier:string single_word;
                 }
             }
         }
-        selector brigadier:string single_word {
+        selector brigo:entity {
             stat brigadier:string single_word {
                 set {
                     objective brigadier:string single_word {
-                        selector brigadier:string single_word;
+                        selector brigo:entity;
                     }
                 }
             }
         }
     }
     block {
-        x brigadier:integer;
-        x brigadier:integer {
-            y brigadier:integer;
+        x brigo:coordinate;
+        x brigo:coordinate {
+            y brigo:coordinate;
         }
-        x brigadier:integer {
-            y brigadier:integer {
-                z brigadier:integer;
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate;
             }
         }
-        x brigadier:integer {
-            y brigadier:integer {
-                z brigadier:integer {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
                     stat brigadier:string single_word;
                 }
             }
         }
-        x brigadier:integer {
-            y brigadier:integer {
-                z brigadier:integer {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
                     stat brigadier:string single_word {
                         set;
                         clear;
@@ -54,9 +54,9 @@ stats {
                 }
             }
         }
-        x brigadier:integer {
-            y brigadier:integer {
-                z brigadier:integer {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
                     stat brigadier:string single_word {
                         set {
                             objective brigadier:string single_word;
@@ -65,13 +65,13 @@ stats {
                 }
             }
         }
-        x brigadier:integer {
-            y brigadier:integer {
-                z brigadier:integer {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
                     stat brigadier:string single_word {
                         set {
                             objective brigadier:string single_word {
-                                selector brigadier:string single_word;
+                                selector brigo:entity;
                             }
                         }
                     }

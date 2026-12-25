@@ -1,61 +1,61 @@
 testforblocks {
-    x1 brigadier:integer;
-    x1 brigadier:integer {
-        y1 brigadier:integer;
+    x1 brigo:coordinate;
+    x1 brigo:coordinate {
+        y1 brigo:coordinate;
     }
-    x1 brigadier:integer {
-        y1 brigadier:integer {
-            z1 brigadier:integer;
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate;
         }
     }
-    x1 brigadier:integer {
-        y1 brigadier:integer {
-            z1 brigadier:integer {
-                x2 brigadier:integer;
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate;
             }
         }
     }
-    x1 brigadier:integer {
-        y1 brigadier:integer {
-            z1 brigadier:integer {
-                x2 brigadier:integer {
-                    y2 brigadier:integer;
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate;
                 }
             }
         }
     }
-    x1 brigadier:integer {
-        y1 brigadier:integer {
-            z1 brigadier:integer {
-                x2 brigadier:integer {
-                    y2 brigadier:integer {
-                        z2 brigadier:integer;
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate;
                     }
                 }
             }
         }
     }
-    x1 brigadier:integer {
-        y1 brigadier:integer {
-            z1 brigadier:integer {
-                x2 brigadier:integer {
-                    y2 brigadier:integer {
-                        z2 brigadier:integer {
-                            x brigadier:integer;
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            x brigo:coordinate;
                         }
                     }
                 }
             }
         }
     }
-    x1 brigadier:integer {
-        y1 brigadier:integer {
-            z1 brigadier:integer {
-                x2 brigadier:integer {
-                    y2 brigadier:integer {
-                        z2 brigadier:integer {
-                            x brigadier:integer {
-                                y brigadier:integer;
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            x brigo:coordinate {
+                                y brigo:coordinate;
                             }
                         }
                     }
@@ -63,15 +63,15 @@ testforblocks {
             }
         }
     }
-    x1 brigadier:integer {
-        y1 brigadier:integer {
-            z1 brigadier:integer {
-                x2 brigadier:integer {
-                    y2 brigadier:integer {
-                        z2 brigadier:integer {
-                            x brigadier:integer {
-                                y brigadier:integer {
-                                    z brigadier:integer;
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            x brigo:coordinate {
+                                y brigo:coordinate {
+                                    z brigo:coordinate;
                                 }
                             }
                         }
@@ -80,15 +80,15 @@ testforblocks {
             }
         }
     }
-    x1 brigadier:integer {
-        y1 brigadier:integer {
-            z1 brigadier:integer {
-                x2 brigadier:integer {
-                    y2 brigadier:integer {
-                        z2 brigadier:integer {
-                            x brigadier:integer {
-                                y brigadier:integer {
-                                    z brigadier:integer {
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            x brigo:coordinate {
+                                y brigo:coordinate {
+                                    z brigo:coordinate {
                                         mode brigadier:string single_word;
                                     }
                                 }

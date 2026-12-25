@@ -1,6 +1,6 @@
 advancement {
     grant {
-        player brigadier:string single_word {
+        player brigo:player {
             everything;
             only {
                 advancement brigadier:string greedy_phrase;
@@ -17,7 +17,7 @@ advancement {
         }
     }
     revoke {
-        player brigadier:string single_word {
+        player brigo:player {
             everything;
             only {
                 advancement brigadier:string greedy_phrase;
@@ -34,7 +34,7 @@ advancement {
         }
     }
     test {
-        player brigadier:string single_word {
+        player brigo:player {
             advancement brigadier:string greedy_phrase;
             advancement brigadier:string greedy_phrase {
                 criterion brigadier:string single_word;

@@ -1,6 +1,6 @@
 entitydata {
-    entity brigadier:string single_word;
-    entity brigadier:string single_word {
+    entity brigo:entity;
+    entity brigo:entity {
         dataTag brigadier:string greedy_phrase;
     }
 }

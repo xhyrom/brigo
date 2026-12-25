@@ -25,64 +25,64 @@ scoreboard {
     players {
         list;
         list {
-            player brigadier:string single_word;
+            player brigo:player;
         }
         set {
-            player brigadier:string single_word;
-            player brigadier:string single_word {
+            player brigo:player;
+            player brigo:player {
                 objective brigadier:string single_word;
             }
-            player brigadier:string single_word {
+            player brigo:player {
                 objective brigadier:string single_word {
                     score brigadier:integer;
                 }
             }
         }
         add {
-            player brigadier:string single_word;
-            player brigadier:string single_word {
+            player brigo:player;
+            player brigo:player {
                 objective brigadier:string single_word;
             }
-            player brigadier:string single_word {
+            player brigo:player {
                 objective brigadier:string single_word {
                     count brigadier:integer;
                 }
             }
         }
         remove {
-            player brigadier:string single_word;
-            player brigadier:string single_word {
+            player brigo:player;
+            player brigo:player {
                 objective brigadier:string single_word;
             }
-            player brigadier:string single_word {
+            player brigo:player {
                 objective brigadier:string single_word {
                     count brigadier:integer;
                 }
             }
         }
         reset {
-            player brigadier:string single_word;
-            player brigadier:string single_word {
+            player brigo:player;
+            player brigo:player {
                 objective brigadier:string single_word;
             }
         }
         enable {
-            player brigadier:string single_word;
-            player brigadier:string single_word {
+            player brigo:player;
+            player brigo:player {
                 trigger brigadier:string single_word;
             }
         }
         test {
-            player brigadier:string single_word;
-            player brigadier:string single_word {
+            player brigo:player;
+            player brigo:player {
                 objective brigadier:string single_word;
             }
-            player brigadier:string single_word {
+            player brigo:player {
                 objective brigadier:string single_word {
                     min brigadier:integer;
                 }
             }
-            player brigadier:string single_word {
+            player brigo:player {
                 objective brigadier:string single_word {
                     min brigadier:integer {
                         max brigadier:integer;
@@ -103,14 +103,14 @@ scoreboard {
             targetName brigadier:string single_word {
                 targetObjective brigadier:string single_word {
                     operation brigadier:string single_word {
-                        selector brigadier:string single_word;
+                        selector brigo:entity;
                     }
                 }
             }
             targetName brigadier:string single_word {
                 targetObjective brigadier:string single_word {
                     operation brigadier:string single_word {
-                        selector brigadier:string single_word {
+                        selector brigo:entity {
                             objective brigadier:string single_word;
                         }
                     }
@@ -138,11 +138,11 @@ scoreboard {
         join {
             team brigadier:string single_word;
             team brigadier:string single_word {
-                player brigadier:string single_word;
+                player brigo:player;
             }
         }
         leave {
-            player brigadier:string single_word;
+            player brigo:player;
         }
         option {
             team brigadier:string single_word;

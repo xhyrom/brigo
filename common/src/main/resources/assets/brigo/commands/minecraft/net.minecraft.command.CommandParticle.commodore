@@ -1,33 +1,33 @@
 particle {
-    name brigadier:string single_word;
-    name brigadier:string single_word {
-        x brigadier:double;
+    name brigo:particle;
+    name brigo:particle {
+        x brigo:coordinate;
     }
-    name brigadier:string single_word {
-        x brigadier:double {
-            y brigadier:double;
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate;
         }
     }
-    name brigadier:string single_word {
-        x brigadier:double {
-            y brigadier:double {
-                z brigadier:double;
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate;
             }
         }
     }
-    name brigadier:string single_word {
-        x brigadier:double {
-            y brigadier:double {
-                z brigadier:double {
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
                     xd brigadier:double;
                 }
             }
         }
     }
-    name brigadier:string single_word {
-        x brigadier:double {
-            y brigadier:double {
-                z brigadier:double {
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
                     xd brigadier:double {
                         yd brigadier:double;
                     }
@@ -35,10 +35,10 @@ particle {
             }
         }
     }
-    name brigadier:string single_word {
-        x brigadier:double {
-            y brigadier:double {
-                z brigadier:double {
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
                     xd brigadier:double {
                         yd brigadier:double {
                             zd brigadier:double;
@@ -48,10 +48,10 @@ particle {
             }
         }
     }
-    name brigadier:string single_word {
-        x brigadier:double {
-            y brigadier:double {
-                z brigadier:double {
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
                     xd brigadier:double {
                         yd brigadier:double {
                             zd brigadier:double {
@@ -63,10 +63,10 @@ particle {
             }
         }
     }
-    name brigadier:string single_word {
-        x brigadier:double {
-            y brigadier:double {
-                z brigadier:double {
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
                     xd brigadier:double {
                         yd brigadier:double {
                             zd brigadier:double {
@@ -80,16 +80,16 @@ particle {
             }
         }
     }
-    name brigadier:string single_word {
-        x brigadier:double {
-            y brigadier:double {
-                z brigadier:double {
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
                     xd brigadier:double {
                         yd brigadier:double {
                             zd brigadier:double {
                                 speed brigadier:double {
                                     count brigadier:integer {
-                                        mode brigadier:string single_word;
+                                        mode brigo:particle_mode;
                                     }
                                 }
                             }
@@ -99,17 +99,17 @@ particle {
             }
         }
     }
-    name brigadier:string single_word {
-        x brigadier:double {
-            y brigadier:double {
-                z brigadier:double {
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
                     xd brigadier:double {
                         yd brigadier:double {
                             zd brigadier:double {
                                 speed brigadier:double {
                                     count brigadier:integer {
-                                        mode brigadier:string single_word {
-                                            player brigadier:string single_word;
+                                        mode brigo:particle_mode {
+                                            player brigo:player;
                                         }
                                     }
                                 }
@@ -120,17 +120,17 @@ particle {
             }
         }
     }
-    name brigadier:string single_word {
-        x brigadier:double {
-            y brigadier:double {
-                z brigadier:double {
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
                     xd brigadier:double {
                         yd brigadier:double {
                             zd brigadier:double {
                                 speed brigadier:double {
                                     count brigadier:integer {
-                                        mode brigadier:string single_word {
-                                            player brigadier:string single_word {
+                                        mode brigo:particle_mode {
+                                            player brigo:player {
                                                 params brigadier:string greedy_phrase;
                                             }
                                         }

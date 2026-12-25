@@ -1,37 +1,16 @@
 title {
-    player brigadier:string single_word;
-    player brigadier:string single_word {
+    player brigo:player {
         clear;
         reset;
-    }
-    player brigadier:string single_word {
         title {
             title brigadier:string greedy_phrase;
         }
-    }
-    player brigadier:string single_word {
         subtitle {
             title brigadier:string greedy_phrase;
         }
-    }
-    player brigadier:string single_word {
         actionbar {
             title brigadier:string greedy_phrase;
         }
-    }
-    player brigadier:string single_word {
-        times {
-            fadeIn brigadier:integer;
-        }
-    }
-    player brigadier:string single_word {
-        times {
-            fadeIn brigadier:integer {
-                stay brigadier:integer;
-            }
-        }
-    }
-    player brigadier:string single_word {
         times {
             fadeIn brigadier:integer {
                 stay brigadier:integer {

@@ -1,21 +1,21 @@
 summon {
-    entityName brigadier:string single_word;
-    entityName brigadier:string single_word {
+    entityName brigo:entity_name;
+    entityName brigo:entity_name {
         x brigadier:double;
     }
-    entityName brigadier:string single_word {
+    entityName brigo:entity_name {
         x brigadier:double {
             y brigadier:double;
         }
     }
-    entityName brigadier:string single_word {
+    entityName brigo:entity_name {
         x brigadier:double {
             y brigadier:double {
                 z brigadier:double;
             }
         }
     }
-    entityName brigadier:string single_word {
+    entityName brigo:entity_name {
         x brigadier:double {
             y brigadier:double {
                 z brigadier:double {

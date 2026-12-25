@@ -12,9 +12,9 @@ worldborder {
         }
     }
     center {
-        x brigadier:double;
-        x brigadier:double {
-            z brigadier:double;
+        x brigo:coordinate;
+        x brigo:coordinate {
+            z brigo:coordinate;
         }
     }
     damage {

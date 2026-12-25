@@ -1,61 +1,14 @@
 playsound {
-    sound brigadier:string single_word;
-    sound brigadier:string single_word {
-        player brigadier:string single_word;
-    }
-    sound brigadier:string single_word {
-        player brigadier:string single_word {
-            x brigadier:double;
-        }
-    }
-    sound brigadier:string single_word {
-        player brigadier:string single_word {
-            x brigadier:double {
-                y brigadier:double;
-            }
-        }
-    }
-    sound brigadier:string single_word {
-        player brigadier:string single_word {
-            x brigadier:double {
-                y brigadier:double {
-                    z brigadier:double;
-                }
-            }
-        }
-    }
-    sound brigadier:string single_word {
-        player brigadier:string single_word {
-            x brigadier:double {
-                y brigadier:double {
-                    z brigadier:double {
-                        volume brigadier:float;
-                    }
-                }
-            }
-        }
-    }
-    sound brigadier:string single_word {
-        player brigadier:string single_word {
-            x brigadier:double {
-                y brigadier:double {
-                    z brigadier:double {
-                        volume brigadier:float {
-                            pitch brigadier:float;
-                        }
-                    }
-                }
-            }
-        }
-    }
-    sound brigadier:string single_word {
-        player brigadier:string single_word {
-            x brigadier:double {
-                y brigadier:double {
-                    z brigadier:double {
-                        volume brigadier:float {
-                            pitch brigadier:float {
-                                minimumVolume brigadier:float;
+    sound brigo:sound {
+        source brigo:sound_category {
+            player brigo:player {
+                x brigo:coordinate {
+                    y brigo:coordinate {
+                        z brigo:coordinate {
+                            volume brigadier:double {
+                                pitch brigadier:double {
+                                    minimumVolume brigadier:double;
+                                }
                             }
                         }
                     }

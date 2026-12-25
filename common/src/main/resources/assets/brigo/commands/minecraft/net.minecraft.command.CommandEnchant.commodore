@@ -1,10 +1,10 @@
 enchant {
-    player brigadier:string single_word;
-    player brigadier:string single_word {
-        enchantment brigadier:string single_word;
+    player brigo:player;
+    player brigo:player {
+        enchantment brigo:enchantment;
     }
-    player brigadier:string single_word {
-        enchantment brigadier:string single_word {
+    player brigo:player {
+        enchantment brigo:enchantment {
             level brigadier:integer;
         }
     }

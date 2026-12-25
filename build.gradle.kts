@@ -47,6 +47,13 @@ subprojects {
         }
     }
 
+    tasks.withType<ShadowJar>().configureEach {
+        // Forge 1.12.2's old ASM cannot parse Java 9+ module descriptors.
+        exclude("META-INF/versions/**")
+        exclude("module-info.class")
+        exclude("**/module-info.class")
+    }
+
     if (name != "common") {
         sourceSets.main {
             output.setResourcesDir(sourceSets.main.flatMap { it.java.classesDirectory })

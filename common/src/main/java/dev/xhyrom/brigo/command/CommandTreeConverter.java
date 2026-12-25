@@ -2,6 +2,8 @@ package dev.xhyrom.brigo.command;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.tree.CommandNode;
@@ -139,8 +141,15 @@ public class CommandTreeConverter {
     private void configureArgumentBuilder(RequiredArgumentBuilder<ISuggestionProvider, ?> builder) {
         if (builder.getSuggestionsProvider() != null) {
             builder.suggests(SuggestionProviders.safelySwap(builder.getSuggestionsProvider()));
-        } else {
+            return;
+        }
+
+        ArgumentType<?> type = builder.getType();
+        if (type instanceof StringArgumentType) {
+            // Generic strings need the server to provide context-aware suggestions.
             builder.suggests(SuggestionProviders.ASK_SERVER);
         }
+        // Other argument types keep their own listSuggestions implementation
+        // (built-in booleans and Brigo's typed arguments suggest locally).
     }
 }

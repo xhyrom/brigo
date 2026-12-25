@@ -2,6 +2,7 @@ package dev.xhyrom.brigo.command.serialization;
 
 import com.google.common.collect.Maps;
 import com.mojang.brigadier.arguments.*;
+import dev.xhyrom.brigo.command.argument.*;
 import dev.xhyrom.brigo.command.serialization.serializers.*;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.ResourceLocation;
@@ -39,6 +40,20 @@ public class ArgumentTypes {
         register("brigadier:integer", IntegerArgumentType.class, new IntegerArgumentSerializer());
         register("brigadier:long", LongArgumentType.class, new LongArgumentSerializer());
         register("brigadier:string", StringArgumentType.class, new StringArgumentSerializer());
+
+        register("brigo:coordinate", CoordinateArgumentType.class, new EmptyArgumentSerializer<>(CoordinateArgumentType::coordinate));
+        register("brigo:player", PlayerArgumentType.class, new EmptyArgumentSerializer<>(PlayerArgumentType::player));
+        register("brigo:entity", EntityArgumentType.class, new EmptyArgumentSerializer<>(EntityArgumentType::entity));
+        register("brigo:entity_name", EntityNameArgumentType.class, new EmptyArgumentSerializer<>(EntityNameArgumentType::entityName));
+        register("brigo:item", ItemArgumentType.class, new EmptyArgumentSerializer<>(ItemArgumentType::item));
+        register("brigo:block", BlockArgumentType.class, new EmptyArgumentSerializer<>(BlockArgumentType::block));
+        register("brigo:enchantment", EnchantmentArgumentType.class, new EmptyArgumentSerializer<>(EnchantmentArgumentType::enchantment));
+        register("brigo:effect", EffectArgumentType.class, new EmptyArgumentSerializer<>(EffectArgumentType::effect));
+        register("brigo:particle", ParticleArgumentType.class, new EmptyArgumentSerializer<>(ParticleArgumentType::particle));
+        register("brigo:particle_mode", ParticleModeArgumentType.class, new EmptyArgumentSerializer<>(ParticleModeArgumentType::particleMode));
+        register("brigo:sound", SoundArgumentType.class, new EmptyArgumentSerializer<>(SoundArgumentType::sound));
+        register("brigo:sound_category", SoundCategoryArgumentType.class, new EmptyArgumentSerializer<>(SoundCategoryArgumentType::soundCategory));
+        register("brigo:locate_feature", LocateFeatureArgumentType.class, new EmptyArgumentSerializer<>(LocateFeatureArgumentType::locateFeature));
     }
 
     @Nullable

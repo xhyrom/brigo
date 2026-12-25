@@ -167,9 +167,12 @@ public class CommandSuggestions {
 
         for (Suggestion suggestion : suggestions.getList()) {
             String text = suggestion.getText();
-            if (text.equals(currentWord)) continue;
+            String lower = text.toLowerCase(Locale.ROOT);
+            if (lower.equals(currentWord)) continue;
 
-            if (text.startsWith(currentWord) || text.startsWith("minecraft:" + currentWord)) {
+            int colon = lower.indexOf(':');
+            boolean matchesPath = colon >= 0 && lower.substring(colon + 1).startsWith(currentWord);
+            if (lower.startsWith(currentWord) || lower.startsWith("minecraft:" + currentWord) || matchesPath) {
                 prioritySuggestions.add(suggestion);
             } else {
                 otherSuggestions.add(suggestion);

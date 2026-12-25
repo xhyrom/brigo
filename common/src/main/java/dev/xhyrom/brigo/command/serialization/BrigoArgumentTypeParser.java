@@ -1,0 +1,61 @@
+package dev.xhyrom.brigo.command.serialization;
+
+import com.mojang.brigadier.arguments.ArgumentType;
+import dev.xhyrom.brigo.command.argument.*;
+import me.lucko.commodore.file.ArgumentTypeParser;
+import me.lucko.commodore.file.ParseException;
+import me.lucko.commodore.file.TokenStream;
+
+public class BrigoArgumentTypeParser implements ArgumentTypeParser {
+    public static final BrigoArgumentTypeParser INSTANCE = new BrigoArgumentTypeParser();
+
+    private BrigoArgumentTypeParser() {
+    }
+
+    @Override
+    public boolean canParse(String namespace, String name) {
+        return "brigo".equals(namespace) && get(name) != null;
+    }
+
+    @Override
+    public ArgumentType<?> parse(String namespace, String name, TokenStream tokens) throws ParseException {
+        ArgumentType<?> type = get(name);
+        if (type == null) {
+            throw tokens.createException("Unknown argument type: " + namespace + ":" + name);
+        }
+        return type;
+    }
+
+    private static ArgumentType<?> get(String name) {
+        switch (name) {
+            case "coordinate":
+                return CoordinateArgumentType.coordinate();
+            case "player":
+                return PlayerArgumentType.player();
+            case "entity":
+                return EntityArgumentType.entity();
+            case "entity_name":
+                return EntityNameArgumentType.entityName();
+            case "item":
+                return ItemArgumentType.item();
+            case "block":
+                return BlockArgumentType.block();
+            case "enchantment":
+                return EnchantmentArgumentType.enchantment();
+            case "effect":
+                return EffectArgumentType.effect();
+            case "particle":
+                return ParticleArgumentType.particle();
+            case "particle_mode":
+                return ParticleModeArgumentType.particleMode();
+            case "sound":
+                return SoundArgumentType.sound();
+            case "sound_category":
+                return SoundCategoryArgumentType.soundCategory();
+            case "locate_feature":
+                return LocateFeatureArgumentType.locateFeature();
+            default:
+                return null;
+        }
+    }
+}

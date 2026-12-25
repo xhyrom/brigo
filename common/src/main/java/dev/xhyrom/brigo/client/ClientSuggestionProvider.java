@@ -30,12 +30,20 @@ public class ClientSuggestionProvider implements ISuggestionProvider {
     public Collection<String> getPlayerNames() {
         List<String> list = Lists.newArrayList();
 
-        if (this.connection == null) {
-            return list;
+        if (this.connection != null && this.connection.getPlayerInfoMap() != null) {
+            for (NetworkPlayerInfo networkPlayerInfo : this.connection.getPlayerInfoMap()) {
+                String name = networkPlayerInfo.getGameProfile().getName();
+                if (name != null && !list.contains(name)) {
+                    list.add(name);
+                }
+            }
         }
 
-        for (NetworkPlayerInfo networkPlayerInfo : this.connection.getPlayerInfoMap()) {
-            list.add(networkPlayerInfo.getGameProfile().getName());
+        if (this.mc != null && this.mc.player != null) {
+            String ownName = this.mc.player.getName();
+            if (ownName != null && !list.contains(ownName)) {
+                list.add(ownName);
+            }
         }
 
         return list;

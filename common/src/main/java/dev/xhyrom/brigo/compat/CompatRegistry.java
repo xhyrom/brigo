@@ -4,8 +4,10 @@ import com.google.common.collect.Maps;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.xhyrom.brigo.BrigoClient;
 import dev.xhyrom.brigo.command.CommandSource;
+import dev.xhyrom.brigo.command.serialization.BrigoArgumentTypeParser;
 import dev.xhyrom.brigo.compat.mods.*;
 import dev.xhyrom.brigo.platform.Services;
+import me.lucko.commodore.file.BrigadierArgumentTypeParser;
 import me.lucko.commodore.file.CommodoreFileReader;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,6 +17,10 @@ import java.util.function.Supplier;
 
 public class CompatRegistry {
     private static final Map<String, LiteralCommandNode<CommandSource>> REGISTERED_COMMANDS = Maps.newHashMap();
+    private static final CommodoreFileReader COMMAND_READER = CommodoreFileReader.builder()
+            .withArgumentTypeParser(BrigadierArgumentTypeParser.INSTANCE)
+            .withArgumentTypeParser(BrigoArgumentTypeParser.INSTANCE)
+            .build();
 
     public static void init() {
         register("minecraft", MinecraftMod::new);
@@ -55,7 +61,7 @@ public class CompatRegistry {
 
             try {
                 LiteralCommandNode<CommandSource> command =
-                        CommodoreFileReader.INSTANCE.parse(stream);
+                        COMMAND_READER.parse(stream);
 
                 if (command == null) {
                     BrigoClient.LOGGER.warn("Empty compatibility definition: {}", path);

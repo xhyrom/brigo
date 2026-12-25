@@ -5,12 +5,14 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.suggestion.Suggestion;
+import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import dev.xhyrom.brigo.BrigoClient;
 import dev.xhyrom.brigo.accessor.NetHandlerPlayClientExtras;
 import dev.xhyrom.brigo.client.ClientSuggestionProvider;
 import dev.xhyrom.brigo.client.ISuggestionProvider;
 import dev.xhyrom.brigo.client.network.CommandsPacket;
+import dev.xhyrom.brigo.compat.CompatRegistry;
 import dev.xhyrom.brigo.util.SuggestionProviders;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.NetHandlerPlayClient;
@@ -80,6 +82,14 @@ public class NetHandlerPlayClientMixin implements NetHandlerPlayClientExtras {
 
                 String name = text.startsWith("/") ? text.substring(1) : text;
                 if (name.isEmpty()) continue;
+
+                LiteralCommandNode<ISuggestionProvider> compatCommand =
+                        CompatRegistry.createClientCommand(name);
+
+                if (compatCommand != null) {
+                    brigo$commands.getRoot().addChild(compatCommand);
+                    continue;
+                }
 
                 brigo$commands.register(
                         LiteralArgumentBuilder.<ISuggestionProvider>literal(name)

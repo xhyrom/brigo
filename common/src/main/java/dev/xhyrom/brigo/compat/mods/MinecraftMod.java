@@ -1,10 +1,13 @@
 package dev.xhyrom.brigo.compat.mods;
 
+import com.google.common.collect.Maps;
 import dev.xhyrom.brigo.compat.CompatMod;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Map;
 
 public class MinecraftMod implements CompatMod {
     @Override
@@ -84,5 +87,13 @@ public class MinecraftMod implements CompatMod {
                 "net.minecraft.command.CommandXP",
                 "net.minecraft.command.RecipeCommand"
         );
+    }
+
+    @Override
+    public Map<String, Collection<String>> aliases() {
+        Map<String, Collection<String>> aliases = Maps.newHashMap();
+        aliases.put("net.minecraft.command.server.CommandMessage", Arrays.asList("msg", "w"));
+        aliases.put("net.minecraft.command.CommandHelp", Collections.singletonList("?"));
+        return aliases;
     }
 }

@@ -1,22 +1,32 @@
 package dev.xhyrom.brigo.compat;
 
 import com.google.common.collect.Maps;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
+import com.mojang.brigadier.tree.RootCommandNode;
 import dev.xhyrom.brigo.BrigoClient;
+import dev.xhyrom.brigo.client.ISuggestionProvider;
 import dev.xhyrom.brigo.command.CommandSource;
+import dev.xhyrom.brigo.command.CommandTreeConverter;
 import dev.xhyrom.brigo.command.serialization.BrigoArgumentTypeParser;
 import dev.xhyrom.brigo.compat.mods.*;
 import dev.xhyrom.brigo.platform.Services;
 import me.lucko.commodore.file.BrigadierArgumentTypeParser;
 import me.lucko.commodore.file.CommodoreFileReader;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.InputStream;
+import java.util.Collection;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 
 public class CompatRegistry {
     private static final Map<String, LiteralCommandNode<CommandSource>> REGISTERED_COMMANDS = Maps.newHashMap();
+    private static final Map<String, LiteralCommandNode<CommandSource>> COMMANDS_BY_NAME = Maps.newHashMap();
+    private static final Map<String, LiteralCommandNode<ISuggestionProvider>> CLIENT_COMMANDS = Maps.newHashMap();
     private static final CommodoreFileReader COMMAND_READER = CommodoreFileReader.builder()
             .withArgumentTypeParser(BrigadierArgumentTypeParser.INSTANCE)
             .withArgumentTypeParser(BrigoArgumentTypeParser.INSTANCE)
@@ -34,6 +44,55 @@ public class CompatRegistry {
 
     public static LiteralCommandNode<CommandSource> getCompatCommand(Class<?> clazz) {
         return REGISTERED_COMMANDS.get(clazz.getName());
+    }
+
+    /**
+     * Builds (and caches) a client-side command tree for a known compatibility
+     * definition. Used when the server does not run Brigo itself, so vanilla
+     * commands still get syntax highlighting and local suggestions.
+     */
+    @Nullable
+    public static synchronized LiteralCommandNode<ISuggestionProvider> createClientCommand(@Nullable String name) {
+        if (name == null || name.isEmpty()) return null;
+
+        String key = name.toLowerCase(Locale.ROOT);
+        LiteralCommandNode<ISuggestionProvider> cached = CLIENT_COMMANDS.get(key);
+        if (cached != null) return cached;
+
+        LiteralCommandNode<CommandSource> compat = COMMANDS_BY_NAME.get(key);
+        if (compat == null) return null;
+
+        try {
+            RootCommandNode<CommandSource> serverRoot = new RootCommandNode<>();
+            serverRoot.addChild(compat);
+
+            RootCommandNode<ISuggestionProvider> clientRoot = new RootCommandNode<>();
+            new CommandTreeConverter(Maps.newHashMap(), CommandSource.adapt(null))
+                    .convertChildren(serverRoot, clientRoot);
+
+            CommandNode<ISuggestionProvider> converted = clientRoot.getChild(compat.getLiteral());
+            if (!(converted instanceof LiteralCommandNode)) return null;
+
+            LiteralCommandNode<ISuggestionProvider> result;
+            if (compat.getLiteral().equals(name)) {
+                result = (LiteralCommandNode<ISuggestionProvider>) converted;
+            } else {
+                LiteralArgumentBuilder<ISuggestionProvider> builder = LiteralArgumentBuilder.literal(name);
+                if (converted.getCommand() != null) {
+                    builder.executes(converted.getCommand());
+                }
+                for (CommandNode<ISuggestionProvider> child : converted.getChildren()) {
+                    builder.then(child);
+                }
+                result = builder.build();
+            }
+
+            CLIENT_COMMANDS.put(key, result);
+            return result;
+        } catch (Throwable t) {
+            BrigoClient.LOGGER.error("Failed to build client compatibility command {}", name, t);
+            return null;
+        }
     }
 
     private static InputStream getResource(final String path) {
@@ -69,6 +128,18 @@ public class CompatRegistry {
                 }
 
                 REGISTERED_COMMANDS.put(clazz, command);
+                COMMANDS_BY_NAME.put(command.getLiteral().toLowerCase(Locale.ROOT), command);
+
+                Map<String, Collection<String>> modAliases = mod.aliases();
+                Collection<String> aliases = modAliases == null ? null : modAliases.get(clazz);
+                if (aliases != null) {
+                    for (String alias : aliases) {
+                        if (alias != null && !alias.isEmpty()) {
+                            COMMANDS_BY_NAME.put(alias.toLowerCase(Locale.ROOT), command);
+                        }
+                    }
+                }
+
                 BrigoClient.LOGGER.debug("Registered compatibility command: {}", clazz);
             } catch (Exception e) {
                 BrigoClient.LOGGER.error("Failed to load compatibility for {} in mod {}", clazz, mod.identifier(), e);

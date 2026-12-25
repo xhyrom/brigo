@@ -1,0 +1,3 @@
+locate {
+    feature brigadier:string single_word;
+}

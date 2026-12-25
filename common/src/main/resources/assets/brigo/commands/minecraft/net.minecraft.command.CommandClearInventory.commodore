@@ -1,0 +1,27 @@
+clear {
+    player brigadier:string single_word;
+    player brigadier:string single_word {
+        item brigadier:string single_word;
+    }
+    player brigadier:string single_word {
+        item brigadier:string single_word {
+            data brigadier:integer;
+        }
+    }
+    player brigadier:string single_word {
+        item brigadier:string single_word {
+            data brigadier:integer {
+                maxCount brigadier:integer;
+            }
+        }
+    }
+    player brigadier:string single_word {
+        item brigadier:string single_word {
+            data brigadier:integer {
+                maxCount brigadier:integer {
+                    dataTag brigadier:string greedy_phrase;
+                }
+            }
+        }
+    }
+}

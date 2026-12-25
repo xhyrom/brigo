@@ -1,0 +1,18 @@
+blockdata {
+    x brigadier:integer;
+    x brigadier:integer {
+        y brigadier:integer;
+    }
+    x brigadier:integer {
+        y brigadier:integer {
+            z brigadier:integer;
+        }
+    }
+    x brigadier:integer {
+        y brigadier:integer {
+            z brigadier:integer {
+                dataTag brigadier:string greedy_phrase;
+            }
+        }
+    }
+}

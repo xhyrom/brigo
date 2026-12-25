@@ -1,0 +1,35 @@
+effect {
+    player brigadier:string single_word;
+    player brigadier:string single_word {
+        effect brigadier:string single_word;
+    }
+    player brigadier:string single_word {
+        effect brigadier:string single_word {
+            seconds brigadier:integer;
+        }
+    }
+    player brigadier:string single_word {
+        effect brigadier:string single_word {
+            seconds brigadier:integer {
+                amplifier brigadier:integer;
+            }
+        }
+    }
+    player brigadier:string single_word {
+        effect brigadier:string single_word {
+            seconds brigadier:integer {
+                amplifier brigadier:integer {
+                    hideParticles brigadier:string single_word;
+                }
+            }
+        }
+    }
+    player brigadier:string single_word {
+        clear;
+    }
+    player brigadier:string single_word {
+        clear {
+            effect brigadier:string single_word;
+        }
+    }
+}

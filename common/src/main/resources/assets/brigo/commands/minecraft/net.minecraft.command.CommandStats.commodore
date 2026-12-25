@@ -1,0 +1,82 @@
+stats {
+    entity {
+        selector brigadier:string single_word;
+        selector brigadier:string single_word {
+            stat brigadier:string single_word;
+        }
+        selector brigadier:string single_word {
+            stat brigadier:string single_word {
+                set;
+                clear;
+            }
+        }
+        selector brigadier:string single_word {
+            stat brigadier:string single_word {
+                set {
+                    objective brigadier:string single_word;
+                }
+            }
+        }
+        selector brigadier:string single_word {
+            stat brigadier:string single_word {
+                set {
+                    objective brigadier:string single_word {
+                        selector brigadier:string single_word;
+                    }
+                }
+            }
+        }
+    }
+    block {
+        x brigadier:integer;
+        x brigadier:integer {
+            y brigadier:integer;
+        }
+        x brigadier:integer {
+            y brigadier:integer {
+                z brigadier:integer;
+            }
+        }
+        x brigadier:integer {
+            y brigadier:integer {
+                z brigadier:integer {
+                    stat brigadier:string single_word;
+                }
+            }
+        }
+        x brigadier:integer {
+            y brigadier:integer {
+                z brigadier:integer {
+                    stat brigadier:string single_word {
+                        set;
+                        clear;
+                    }
+                }
+            }
+        }
+        x brigadier:integer {
+            y brigadier:integer {
+                z brigadier:integer {
+                    stat brigadier:string single_word {
+                        set {
+                            objective brigadier:string single_word;
+                        }
+                    }
+                }
+            }
+        }
+        x brigadier:integer {
+            y brigadier:integer {
+                z brigadier:integer {
+                    stat brigadier:string single_word {
+                        set {
+                            objective brigadier:string single_word {
+                                selector brigadier:string single_word;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

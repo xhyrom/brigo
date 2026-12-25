@@ -1,0 +1,146 @@
+particle {
+    name brigadier:string single_word;
+    name brigadier:string single_word {
+        x brigadier:double;
+    }
+    name brigadier:string single_word {
+        x brigadier:double {
+            y brigadier:double;
+        }
+    }
+    name brigadier:string single_word {
+        x brigadier:double {
+            y brigadier:double {
+                z brigadier:double;
+            }
+        }
+    }
+    name brigadier:string single_word {
+        x brigadier:double {
+            y brigadier:double {
+                z brigadier:double {
+                    xd brigadier:double;
+                }
+            }
+        }
+    }
+    name brigadier:string single_word {
+        x brigadier:double {
+            y brigadier:double {
+                z brigadier:double {
+                    xd brigadier:double {
+                        yd brigadier:double;
+                    }
+                }
+            }
+        }
+    }
+    name brigadier:string single_word {
+        x brigadier:double {
+            y brigadier:double {
+                z brigadier:double {
+                    xd brigadier:double {
+                        yd brigadier:double {
+                            zd brigadier:double;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    name brigadier:string single_word {
+        x brigadier:double {
+            y brigadier:double {
+                z brigadier:double {
+                    xd brigadier:double {
+                        yd brigadier:double {
+                            zd brigadier:double {
+                                speed brigadier:double;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    name brigadier:string single_word {
+        x brigadier:double {
+            y brigadier:double {
+                z brigadier:double {
+                    xd brigadier:double {
+                        yd brigadier:double {
+                            zd brigadier:double {
+                                speed brigadier:double {
+                                    count brigadier:integer;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    name brigadier:string single_word {
+        x brigadier:double {
+            y brigadier:double {
+                z brigadier:double {
+                    xd brigadier:double {
+                        yd brigadier:double {
+                            zd brigadier:double {
+                                speed brigadier:double {
+                                    count brigadier:integer {
+                                        mode brigadier:string single_word;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    name brigadier:string single_word {
+        x brigadier:double {
+            y brigadier:double {
+                z brigadier:double {
+                    xd brigadier:double {
+                        yd brigadier:double {
+                            zd brigadier:double {
+                                speed brigadier:double {
+                                    count brigadier:integer {
+                                        mode brigadier:string single_word {
+                                            player brigadier:string single_word;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    name brigadier:string single_word {
+        x brigadier:double {
+            y brigadier:double {
+                z brigadier:double {
+                    xd brigadier:double {
+                        yd brigadier:double {
+                            zd brigadier:double {
+                                speed brigadier:double {
+                                    count brigadier:integer {
+                                        mode brigadier:string single_word {
+                                            player brigadier:string single_word {
+                                                params brigadier:string greedy_phrase;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

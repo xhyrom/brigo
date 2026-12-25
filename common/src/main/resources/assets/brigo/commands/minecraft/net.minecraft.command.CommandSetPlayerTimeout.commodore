@@ -1,0 +1,3 @@
+setidletimeout {
+    minutes brigadier:integer;
+}

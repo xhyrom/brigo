@@ -1,0 +1,159 @@
+scoreboard {
+    objectives {
+        list;
+        add {
+            name brigadier:string single_word;
+            name brigadier:string single_word {
+                criteria brigadier:string single_word;
+            }
+            name brigadier:string single_word {
+                criteria brigadier:string single_word {
+                    displayName brigadier:string greedy_phrase;
+                }
+            }
+        }
+        remove {
+            objective brigadier:string single_word;
+        }
+        setdisplay {
+            slot brigadier:string single_word;
+            slot brigadier:string single_word {
+                objective brigadier:string single_word;
+            }
+        }
+    }
+    players {
+        list;
+        list {
+            player brigadier:string single_word;
+        }
+        set {
+            player brigadier:string single_word;
+            player brigadier:string single_word {
+                objective brigadier:string single_word;
+            }
+            player brigadier:string single_word {
+                objective brigadier:string single_word {
+                    score brigadier:integer;
+                }
+            }
+        }
+        add {
+            player brigadier:string single_word;
+            player brigadier:string single_word {
+                objective brigadier:string single_word;
+            }
+            player brigadier:string single_word {
+                objective brigadier:string single_word {
+                    count brigadier:integer;
+                }
+            }
+        }
+        remove {
+            player brigadier:string single_word;
+            player brigadier:string single_word {
+                objective brigadier:string single_word;
+            }
+            player brigadier:string single_word {
+                objective brigadier:string single_word {
+                    count brigadier:integer;
+                }
+            }
+        }
+        reset {
+            player brigadier:string single_word;
+            player brigadier:string single_word {
+                objective brigadier:string single_word;
+            }
+        }
+        enable {
+            player brigadier:string single_word;
+            player brigadier:string single_word {
+                trigger brigadier:string single_word;
+            }
+        }
+        test {
+            player brigadier:string single_word;
+            player brigadier:string single_word {
+                objective brigadier:string single_word;
+            }
+            player brigadier:string single_word {
+                objective brigadier:string single_word {
+                    min brigadier:integer;
+                }
+            }
+            player brigadier:string single_word {
+                objective brigadier:string single_word {
+                    min brigadier:integer {
+                        max brigadier:integer;
+                    }
+                }
+            }
+        }
+        operation {
+            targetName brigadier:string single_word;
+            targetName brigadier:string single_word {
+                targetObjective brigadier:string single_word;
+            }
+            targetName brigadier:string single_word {
+                targetObjective brigadier:string single_word {
+                    operation brigadier:string single_word;
+                }
+            }
+            targetName brigadier:string single_word {
+                targetObjective brigadier:string single_word {
+                    operation brigadier:string single_word {
+                        selector brigadier:string single_word;
+                    }
+                }
+            }
+            targetName brigadier:string single_word {
+                targetObjective brigadier:string single_word {
+                    operation brigadier:string single_word {
+                        selector brigadier:string single_word {
+                            objective brigadier:string single_word;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    teams {
+        list;
+        list {
+            team brigadier:string single_word;
+        }
+        add {
+            team brigadier:string single_word;
+            team brigadier:string single_word {
+                displayName brigadier:string greedy_phrase;
+            }
+        }
+        remove {
+            team brigadier:string single_word;
+        }
+        empty {
+            team brigadier:string single_word;
+        }
+        join {
+            team brigadier:string single_word;
+            team brigadier:string single_word {
+                player brigadier:string single_word;
+            }
+        }
+        leave {
+            player brigadier:string single_word;
+        }
+        option {
+            team brigadier:string single_word;
+            team brigadier:string single_word {
+                option brigadier:string single_word;
+            }
+            team brigadier:string single_word {
+                option brigadier:string single_word {
+                    value brigadier:string single_word;
+                }
+            }
+        }
+    }
+}

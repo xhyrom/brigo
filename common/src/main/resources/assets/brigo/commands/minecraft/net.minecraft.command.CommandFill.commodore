@@ -1,0 +1,142 @@
+fill {
+    x1 brigadier:integer;
+    x1 brigadier:integer {
+        y1 brigadier:integer;
+    }
+    x1 brigadier:integer {
+        y1 brigadier:integer {
+            z1 brigadier:integer;
+        }
+    }
+    x1 brigadier:integer {
+        y1 brigadier:integer {
+            z1 brigadier:integer {
+                x2 brigadier:integer;
+            }
+        }
+    }
+    x1 brigadier:integer {
+        y1 brigadier:integer {
+            z1 brigadier:integer {
+                x2 brigadier:integer {
+                    y2 brigadier:integer;
+                }
+            }
+        }
+    }
+    x1 brigadier:integer {
+        y1 brigadier:integer {
+            z1 brigadier:integer {
+                x2 brigadier:integer {
+                    y2 brigadier:integer {
+                        z2 brigadier:integer;
+                    }
+                }
+            }
+        }
+    }
+    x1 brigadier:integer {
+        y1 brigadier:integer {
+            z1 brigadier:integer {
+                x2 brigadier:integer {
+                    y2 brigadier:integer {
+                        z2 brigadier:integer {
+                            block brigadier:string single_word;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigadier:integer {
+        y1 brigadier:integer {
+            z1 brigadier:integer {
+                x2 brigadier:integer {
+                    y2 brigadier:integer {
+                        z2 brigadier:integer {
+                            block brigadier:string single_word {
+                                dataValue brigadier:integer;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigadier:integer {
+        y1 brigadier:integer {
+            z1 brigadier:integer {
+                x2 brigadier:integer {
+                    y2 brigadier:integer {
+                        z2 brigadier:integer {
+                            block brigadier:string single_word {
+                                dataValue brigadier:integer {
+                                    oldBlockHandling brigadier:string single_word;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigadier:integer {
+        y1 brigadier:integer {
+            z1 brigadier:integer {
+                x2 brigadier:integer {
+                    y2 brigadier:integer {
+                        z2 brigadier:integer {
+                            block brigadier:string single_word {
+                                dataValue brigadier:integer {
+                                    oldBlockHandling brigadier:string single_word {
+                                        dataTag brigadier:string greedy_phrase;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigadier:integer {
+        y1 brigadier:integer {
+            z1 brigadier:integer {
+                x2 brigadier:integer {
+                    y2 brigadier:integer {
+                        z2 brigadier:integer {
+                            block brigadier:string single_word {
+                                dataValue brigadier:integer {
+                                    oldBlockHandling brigadier:string single_word {
+                                        replaceTileName brigadier:string single_word;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigadier:integer {
+        y1 brigadier:integer {
+            z1 brigadier:integer {
+                x2 brigadier:integer {
+                    y2 brigadier:integer {
+                        z2 brigadier:integer {
+                            block brigadier:string single_word {
+                                dataValue brigadier:integer {
+                                    oldBlockHandling brigadier:string single_word {
+                                        replaceTileName brigadier:string single_word {
+                                            replaceDataValue brigadier:integer;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

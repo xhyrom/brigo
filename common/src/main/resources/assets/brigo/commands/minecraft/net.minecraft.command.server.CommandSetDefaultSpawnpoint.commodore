@@ -1,0 +1,11 @@
+setworldspawn {
+    x brigadier:integer;
+    x brigadier:integer {
+        y brigadier:integer;
+    }
+    x brigadier:integer {
+        y brigadier:integer {
+            z brigadier:integer;
+        }
+    }
+}

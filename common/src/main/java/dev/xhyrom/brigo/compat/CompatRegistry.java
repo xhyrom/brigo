@@ -9,7 +9,6 @@ import dev.xhyrom.brigo.platform.Services;
 import me.lucko.commodore.file.CommodoreFileReader;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -36,18 +35,36 @@ public class CompatRegistry {
     }
 
     private static void register(final @NotNull String modId, final @NotNull Supplier<CompatMod> lazyMod) {
-        if (!Services.AGNOS.isModLoaded(modId)) return;
+        // "minecraft" is not reported as a loaded mod by every loader (notably Forge),
+        // but its commands are always present and its compatibility data is always safe to load.
+        if (!"minecraft".equals(modId) && !Services.AGNOS.isModLoaded(modId)) return;
 
         BrigoClient.LOGGER.info("Loading compatibility for mod: {}", modId);
 
         CompatMod mod = lazyMod.get();
+        if (mod.commands() == null) return;
+
         mod.commands().forEach(clazz -> {
-            BrigoClient.LOGGER.info("Registering compatibility command: {}", clazz);
+            String path = mod.identifier() + "/" + clazz + ".commodore";
+            InputStream stream = getResource(path);
+
+            if (stream == null) {
+                BrigoClient.LOGGER.warn("Missing compatibility definition: {}", path);
+                return;
+            }
 
             try {
-                REGISTERED_COMMANDS.put(clazz, CommodoreFileReader.INSTANCE.parse(getResource(mod.identifier() + "/" + clazz + ".commodore")));
-                BrigoClient.LOGGER.info("Registered compatibility command: {}", clazz);
-            } catch (IOException e) {
+                LiteralCommandNode<CommandSource> command =
+                        CommodoreFileReader.INSTANCE.parse(stream);
+
+                if (command == null) {
+                    BrigoClient.LOGGER.warn("Empty compatibility definition: {}", path);
+                    return;
+                }
+
+                REGISTERED_COMMANDS.put(clazz, command);
+                BrigoClient.LOGGER.debug("Registered compatibility command: {}", clazz);
+            } catch (Exception e) {
                 BrigoClient.LOGGER.error("Failed to load compatibility for {} in mod {}", clazz, mod.identifier(), e);
             }
         });

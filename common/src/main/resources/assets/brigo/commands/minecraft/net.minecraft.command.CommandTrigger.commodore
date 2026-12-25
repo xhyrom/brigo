@@ -1,0 +1,13 @@
+trigger {
+    objective brigadier:string single_word;
+    objective brigadier:string single_word {
+        add {
+            value brigadier:integer;
+        }
+    }
+    objective brigadier:string single_word {
+        set {
+            value brigadier:integer;
+        }
+    }
+}

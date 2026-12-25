@@ -1,0 +1,18 @@
+spawnpoint {
+    player brigadier:string single_word;
+    player brigadier:string single_word {
+        x brigadier:integer;
+    }
+    player brigadier:string single_word {
+        x brigadier:integer {
+            y brigadier:integer;
+        }
+    }
+    player brigadier:string single_word {
+        x brigadier:integer {
+            y brigadier:integer {
+                z brigadier:integer;
+            }
+        }
+    }
+}

@@ -1,0 +1,106 @@
+replaceitem {
+    block {
+        x brigadier:integer;
+        x brigadier:integer {
+            y brigadier:integer;
+        }
+        x brigadier:integer {
+            y brigadier:integer {
+                z brigadier:integer;
+            }
+        }
+        x brigadier:integer {
+            y brigadier:integer {
+                z brigadier:integer {
+                    slot brigadier:string single_word;
+                }
+            }
+        }
+        x brigadier:integer {
+            y brigadier:integer {
+                z brigadier:integer {
+                    slot brigadier:string single_word {
+                        item brigadier:string single_word;
+                    }
+                }
+            }
+        }
+        x brigadier:integer {
+            y brigadier:integer {
+                z brigadier:integer {
+                    slot brigadier:string single_word {
+                        item brigadier:string single_word {
+                            amount brigadier:integer;
+                        }
+                    }
+                }
+            }
+        }
+        x brigadier:integer {
+            y brigadier:integer {
+                z brigadier:integer {
+                    slot brigadier:string single_word {
+                        item brigadier:string single_word {
+                            amount brigadier:integer {
+                                data brigadier:integer;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        x brigadier:integer {
+            y brigadier:integer {
+                z brigadier:integer {
+                    slot brigadier:string single_word {
+                        item brigadier:string single_word {
+                            amount brigadier:integer {
+                                data brigadier:integer {
+                                    dataTag brigadier:string greedy_phrase;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    entity {
+        selector brigadier:string single_word;
+        selector brigadier:string single_word {
+            slot brigadier:string single_word;
+        }
+        selector brigadier:string single_word {
+            slot brigadier:string single_word {
+                item brigadier:string single_word;
+            }
+        }
+        selector brigadier:string single_word {
+            slot brigadier:string single_word {
+                item brigadier:string single_word {
+                    amount brigadier:integer;
+                }
+            }
+        }
+        selector brigadier:string single_word {
+            slot brigadier:string single_word {
+                item brigadier:string single_word {
+                    amount brigadier:integer {
+                        data brigadier:integer;
+                    }
+                }
+            }
+        }
+        selector brigadier:string single_word {
+            slot brigadier:string single_word {
+                item brigadier:string single_word {
+                    amount brigadier:integer {
+                        data brigadier:integer {
+                            dataTag brigadier:string greedy_phrase;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

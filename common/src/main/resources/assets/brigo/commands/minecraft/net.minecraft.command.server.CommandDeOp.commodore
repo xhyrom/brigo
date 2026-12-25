@@ -1,0 +1,3 @@
+deop {
+    player brigadier:string single_word;
+}

@@ -1,0 +1,38 @@
+testforblock {
+    x brigadier:integer;
+    x brigadier:integer {
+        y brigadier:integer;
+    }
+    x brigadier:integer {
+        y brigadier:integer {
+            z brigadier:integer;
+        }
+    }
+    x brigadier:integer {
+        y brigadier:integer {
+            z brigadier:integer {
+                block brigadier:string single_word;
+            }
+        }
+    }
+    x brigadier:integer {
+        y brigadier:integer {
+            z brigadier:integer {
+                block brigadier:string single_word {
+                    dataValue brigadier:integer;
+                }
+            }
+        }
+    }
+    x brigadier:integer {
+        y brigadier:integer {
+            z brigadier:integer {
+                block brigadier:string single_word {
+                    dataValue brigadier:integer {
+                        dataTag brigadier:string greedy_phrase;
+                    }
+                }
+            }
+        }
+    }
+}

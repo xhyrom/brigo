@@ -1,0 +1,27 @@
+give {
+    player brigadier:string single_word;
+    player brigadier:string single_word {
+        item brigadier:string single_word;
+    }
+    player brigadier:string single_word {
+        item brigadier:string single_word {
+            amount brigadier:integer;
+        }
+    }
+    player brigadier:string single_word {
+        item brigadier:string single_word {
+            amount brigadier:integer {
+                data brigadier:integer;
+            }
+        }
+    }
+    player brigadier:string single_word {
+        item brigadier:string single_word {
+            amount brigadier:integer {
+                data brigadier:integer {
+                    dataTag brigadier:string greedy_phrase;
+                }
+            }
+        }
+    }
+}

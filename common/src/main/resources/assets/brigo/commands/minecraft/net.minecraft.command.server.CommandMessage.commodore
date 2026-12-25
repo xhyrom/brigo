@@ -1,0 +1,6 @@
+tell {
+    player brigadier:string single_word;
+    player brigadier:string single_word {
+        message brigadier:string greedy_phrase;
+    }
+}

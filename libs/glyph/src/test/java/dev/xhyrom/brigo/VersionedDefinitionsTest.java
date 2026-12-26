@@ -22,12 +22,65 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VersionedDefinitionsTest {
     @Test
+    void minecraft194DefinitionsMatchVanillaCommandFixture() throws Exception {
+        VersionedDefinitions definitions = VersionedDefinitions.load("1.9.4", modId -> false);
+
+        assertEquals("1.9.4", definitions.getMinecraftVersion());
+        Set<String> expected = readFixture("/version-commands/1.9.4.txt");
+        assertEquals(expected, definitions.getCommandNames());
+
+        // Commands introduced after 1.9.4 must stay out of the catalog.
+        assertFalse(definitions.getCommandNames().contains("teleport"));
+        assertFalse(definitions.getCommandNames().contains("locate"));
+        assertFalse(definitions.getCommandNames().contains("advancement"));
+        assertFalse(definitions.getCommandNames().contains("function"));
+        assertFalse(definitions.getCommandNames().contains("recipe"));
+        assertFalse(definitions.getCommandNames().contains("reload"));
+        assertNull(definitions.getCompatCommand("teleport"));
+        assertNull(definitions.getCompatCommand("locate"));
+        assertNull(definitions.getCompatCommand("advancement"));
+        assertNull(definitions.getCompatCommand("function"));
+        assertNull(definitions.getCompatCommand("recipe"));
+        assertNull(definitions.getCompatCommand("reload"));
+
+        // In 1.9.4 /tp is implemented by server.CommandTeleport (CommandTP and
+        // /teleport arrived in 1.10.2).
+        LiteralCommandNode<ISuggestionProvider> tp = definitions.getCompatCommand("tp");
+        assertNotNull(tp);
+        assertSame(tp, definitions.getCompatCommandForClass("net.minecraft.command.server.CommandTeleport"));
+        assertNull(definitions.getCompatCommandForClass("net.minecraft.command.CommandTP"));
+
+        // Vanilla commands shared with 1.10.2 remain available.
+        assertNotNull(definitions.getCompatCommand("achievement"));
+        assertNotNull(definitions.getCompatCommand("stopsound"));
+        assertNotNull(definitions.getCompatCommandForClass("net.minecraft.command.server.CommandAchievement"));
+        assertNotNull(definitions.getCompatCommand("give"));
+        assertNotNull(definitions.getCompatCommand("tell"));
+        LiteralCommandNode<ISuggestionProvider> tell = definitions.getCompatCommand("tell");
+        assertSame(tell, definitions.getCompatCommand("msg"));
+        assertSame(tell, definitions.getCompatCommand("w"));
+        assertSame(definitions.getCompatCommand("help"), definitions.getCompatCommand("?"));
+
+        // /title actionbar was added in 1.11.2; 1.9.4 uses its scoped variant.
+        LiteralCommandNode<ISuggestionProvider> title = definitions.getCompatCommand("title");
+        assertNotNull(title.getChild("player"));
+        assertNull(title.getChild("player").getChild("actionbar"));
+        assertNotNull(title.getChild("player").getChild("title"));
+        assertNotNull(title.getChild("player").getChild("subtitle"));
+        assertNotNull(title.getChild("player").getChild("times"));
+    }
+
+    @Test
     void minecraft1102DefinitionsMatchVanillaCommandFixture() throws Exception {
         VersionedDefinitions definitions = VersionedDefinitions.load("1.10.2", modId -> false);
 
         assertEquals("1.10.2", definitions.getMinecraftVersion());
         Set<String> expected = readFixture("/version-commands/1.10.2.txt");
         assertEquals(expected, definitions.getCommandNames());
+
+        // Commands introduced in 1.10.2 remain available alongside /teleport.
+        assertNotNull(definitions.getCompatCommandForClass("net.minecraft.command.CommandTP"));
+        assertNotNull(definitions.getCompatCommand("teleport"));
 
         // Commands introduced after 1.10.2 must stay out of the catalog.
         assertFalse(definitions.getCommandNames().contains("locate"));
@@ -96,6 +149,16 @@ class VersionedDefinitionsTest {
         assertSame(tell, definitions.getCompatCommand("msg"));
         assertSame(tell, definitions.getCompatCommand("w"));
         assertSame(definitions.getCompatCommand("help"), definitions.getCompatCommand("?"));
+    }
+
+    @Test
+    void minecraft194DoesNotLoad1122ModDefinitions() {
+        VersionedDefinitions definitions = VersionedDefinitions.load("1.9.4", modId -> true);
+
+        assertFalse(definitions.getCommandNames().contains("baubles"));
+        assertFalse(definitions.getCommandNames().contains("thaumcraft"));
+        assertNull(definitions.getCompatCommandForClass("baubles.common.event.CommandBaubles"));
+        assertNull(definitions.getCompatCommandForClass("thaumcraft.common.lib.CommandThaumcraft"));
     }
 
     @Test

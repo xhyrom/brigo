@@ -19,7 +19,7 @@ teleport {
         x brigo:coordinate {
             y brigo:coordinate {
                 z brigo:coordinate {
-                    yRot brigadier:float;
+                    yRot brigo:coordinate;
                 }
             }
         }
@@ -28,14 +28,11 @@ teleport {
         x brigo:coordinate {
             y brigo:coordinate {
                 z brigo:coordinate {
-                    yRot brigadier:float {
-                        xRot brigadier:float;
+                    yRot brigo:coordinate {
+                        xRot brigo:coordinate;
                     }
                 }
             }
         }
-    }
-    entity brigo:entity {
-        target brigo:entity;
     }
 }

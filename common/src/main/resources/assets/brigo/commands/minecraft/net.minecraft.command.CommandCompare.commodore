@@ -89,7 +89,7 @@ testforblocks {
                             x brigo:coordinate {
                                 y brigo:coordinate {
                                     z brigo:coordinate {
-                                        mode brigadier:string single_word;
+                                        mode brigo:compare_mode;
                                     }
                                 }
                             }

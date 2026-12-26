@@ -89,7 +89,7 @@ clone {
                             x brigo:coordinate {
                                 y brigo:coordinate {
                                     z brigo:coordinate {
-                                        maskMode brigadier:string single_word;
+                                        maskMode brigo:clone_mask;
                                     }
                                 }
                             }
@@ -108,8 +108,8 @@ clone {
                             x brigo:coordinate {
                                 y brigo:coordinate {
                                     z brigo:coordinate {
-                                        maskMode brigadier:string single_word {
-                                            cloneMode brigadier:string single_word;
+                                        maskMode brigo:clone_mask {
+                                            cloneMode brigo:clone_mode;
                                         }
                                     }
                                 }
@@ -129,8 +129,8 @@ clone {
                             x brigo:coordinate {
                                 y brigo:coordinate {
                                     z brigo:coordinate {
-                                        maskMode brigadier:string single_word {
-                                            cloneMode brigadier:string single_word {
+                                        maskMode brigo:clone_mask {
+                                            cloneMode brigo:clone_mode {
                                                 tileName brigo:block;
                                             }
                                         }
@@ -152,8 +152,8 @@ clone {
                             x brigo:coordinate {
                                 y brigo:coordinate {
                                     z brigo:coordinate {
-                                        maskMode brigadier:string single_word {
-                                            cloneMode brigadier:string single_word {
+                                        maskMode brigo:clone_mask {
+                                            cloneMode brigo:clone_mode {
                                                 tileName brigo:block {
                                                     tileData brigadier:integer;
                                                 }

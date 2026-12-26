@@ -1,4 +1,4 @@
 help {
-    command brigadier:string single_word;
+    command brigo:command;
     page brigadier:integer;
 }

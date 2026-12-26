@@ -1,11 +1,11 @@
 setworldspawn {
-    x brigadier:integer;
-    x brigadier:integer {
-        y brigadier:integer;
+    x brigo:coordinate;
+    x brigo:coordinate {
+        y brigo:coordinate;
     }
-    x brigadier:integer {
-        y brigadier:integer {
-            z brigadier:integer;
+    x brigo:coordinate {
+        y brigo:coordinate {
+            z brigo:coordinate;
         }
     }
 }

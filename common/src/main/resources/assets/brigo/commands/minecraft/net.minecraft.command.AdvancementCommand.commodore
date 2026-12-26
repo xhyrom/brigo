@@ -4,6 +4,9 @@ advancement {
             everything;
             only {
                 advancement brigo:advancement;
+                advancement brigo:advancement {
+                    criterion brigadier:string single_word;
+                }
             }
             until {
                 advancement brigo:advancement;
@@ -21,6 +24,9 @@ advancement {
             everything;
             only {
                 advancement brigo:advancement;
+                advancement brigo:advancement {
+                    criterion brigadier:string single_word;
+                }
             }
             until {
                 advancement brigo:advancement;

@@ -12,14 +12,14 @@ replaceitem {
         x brigo:coordinate {
             y brigo:coordinate {
                 z brigo:coordinate {
-                    slot brigadier:string single_word;
+                    slot brigo:item_slot;
                 }
             }
         }
         x brigo:coordinate {
             y brigo:coordinate {
                 z brigo:coordinate {
-                    slot brigadier:string single_word {
+                    slot brigo:item_slot {
                         item brigo:item;
                     }
                 }
@@ -28,7 +28,7 @@ replaceitem {
         x brigo:coordinate {
             y brigo:coordinate {
                 z brigo:coordinate {
-                    slot brigadier:string single_word {
+                    slot brigo:item_slot {
                         item brigo:item {
                             amount brigadier:integer;
                         }
@@ -39,7 +39,7 @@ replaceitem {
         x brigo:coordinate {
             y brigo:coordinate {
                 z brigo:coordinate {
-                    slot brigadier:string single_word {
+                    slot brigo:item_slot {
                         item brigo:item {
                             amount brigadier:integer {
                                 data brigadier:integer;
@@ -52,7 +52,7 @@ replaceitem {
         x brigo:coordinate {
             y brigo:coordinate {
                 z brigo:coordinate {
-                    slot brigadier:string single_word {
+                    slot brigo:item_slot {
                         item brigo:item {
                             amount brigadier:integer {
                                 data brigadier:integer {
@@ -68,22 +68,22 @@ replaceitem {
     entity {
         selector brigo:entity;
         selector brigo:entity {
-            slot brigadier:string single_word;
+            slot brigo:item_slot;
         }
         selector brigo:entity {
-            slot brigadier:string single_word {
+            slot brigo:item_slot {
                 item brigo:item;
             }
         }
         selector brigo:entity {
-            slot brigadier:string single_word {
+            slot brigo:item_slot {
                 item brigo:item {
                     amount brigadier:integer;
                 }
             }
         }
         selector brigo:entity {
-            slot brigadier:string single_word {
+            slot brigo:item_slot {
                 item brigo:item {
                     amount brigadier:integer {
                         data brigadier:integer;
@@ -92,7 +92,7 @@ replaceitem {
             }
         }
         selector brigo:entity {
-            slot brigadier:string single_word {
+            slot brigo:item_slot {
                 item brigo:item {
                     amount brigadier:integer {
                         data brigadier:integer {

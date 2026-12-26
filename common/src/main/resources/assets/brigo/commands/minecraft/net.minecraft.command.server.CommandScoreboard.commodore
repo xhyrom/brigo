@@ -4,10 +4,10 @@ scoreboard {
         add {
             name brigadier:string single_word;
             name brigadier:string single_word {
-                criteria brigadier:string single_word;
+                criteria brigo:score_criteria;
             }
             name brigadier:string single_word {
-                criteria brigadier:string single_word {
+                criteria brigo:score_criteria {
                     displayName brigadier:string greedy_phrase;
                 }
             }
@@ -34,7 +34,9 @@ scoreboard {
             }
             player brigo:player {
                 objective brigo:objective {
-                    score brigadier:integer;
+                    score brigadier:integer {
+                        dataTag brigadier:string greedy_phrase;
+                    }
                 }
             }
         }
@@ -45,7 +47,9 @@ scoreboard {
             }
             player brigo:player {
                 objective brigo:objective {
-                    count brigadier:integer;
+                    count brigadier:integer {
+                        dataTag brigadier:string greedy_phrase;
+                    }
                 }
             }
         }
@@ -56,7 +60,9 @@ scoreboard {
             }
             player brigo:player {
                 objective brigo:objective {
-                    count brigadier:integer;
+                    count brigadier:integer {
+                        dataTag brigadier:string greedy_phrase;
+                    }
                 }
             }
         }
@@ -90,25 +96,41 @@ scoreboard {
                 }
             }
         }
+        tag {
+            selector brigo:entity;
+            selector brigo:entity {
+                list;
+                add {
+                    tag brigadier:string single_word {
+                        dataTag brigadier:string greedy_phrase;
+                    }
+                }
+                remove {
+                    tag brigadier:string single_word {
+                        dataTag brigadier:string greedy_phrase;
+                    }
+                }
+            }
+        }
         operation {
             targetName brigo:score_holder;
             targetName brigo:score_holder {
-                targetObjective brigadier:string single_word;
+                targetObjective brigo:objective;
             }
             targetName brigo:score_holder {
-                targetObjective brigadier:string single_word {
+                targetObjective brigo:objective {
                     operation brigo:scoreboard_operation;
                 }
             }
             targetName brigo:score_holder {
-                targetObjective brigadier:string single_word {
+                targetObjective brigo:objective {
                     operation brigo:scoreboard_operation {
                         selector brigo:entity;
                     }
                 }
             }
             targetName brigo:score_holder {
-                targetObjective brigadier:string single_word {
+                targetObjective brigo:objective {
                     operation brigo:scoreboard_operation {
                         selector brigo:entity {
                             objective brigo:objective;
@@ -147,10 +169,10 @@ scoreboard {
         option {
             team brigo:team;
             team brigo:team {
-                option brigadier:string single_word;
+                option brigo:team_option;
             }
             team brigo:team {
-                option brigadier:string single_word {
+                option brigo:team_option {
                     value brigadier:string single_word;
                 }
             }

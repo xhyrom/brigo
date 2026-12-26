@@ -2,28 +2,15 @@ stats {
     entity {
         selector brigo:entity;
         selector brigo:entity {
-            stat brigadier:string single_word;
-        }
-        selector brigo:entity {
-            stat brigadier:string single_word {
-                set;
-                clear;
-            }
-        }
-        selector brigo:entity {
-            stat brigadier:string single_word {
-                set {
-                    objective brigadier:string single_word;
-                }
-            }
-        }
-        selector brigo:entity {
-            stat brigadier:string single_word {
-                set {
-                    objective brigadier:string single_word {
-                        selector brigo:entity;
+            set {
+                stat brigo:stat_type {
+                    selector brigo:entity {
+                        objective brigo:objective;
                     }
                 }
+            }
+            clear {
+                stat brigo:stat_type;
             }
         }
     }
@@ -40,40 +27,15 @@ stats {
         x brigo:coordinate {
             y brigo:coordinate {
                 z brigo:coordinate {
-                    stat brigadier:string single_word;
-                }
-            }
-        }
-        x brigo:coordinate {
-            y brigo:coordinate {
-                z brigo:coordinate {
-                    stat brigadier:string single_word {
-                        set;
-                        clear;
-                    }
-                }
-            }
-        }
-        x brigo:coordinate {
-            y brigo:coordinate {
-                z brigo:coordinate {
-                    stat brigadier:string single_word {
-                        set {
-                            objective brigadier:string single_word;
-                        }
-                    }
-                }
-            }
-        }
-        x brigo:coordinate {
-            y brigo:coordinate {
-                z brigo:coordinate {
-                    stat brigadier:string single_word {
-                        set {
-                            objective brigadier:string single_word {
-                                selector brigo:entity;
+                    set {
+                        stat brigo:stat_type {
+                            selector brigo:entity {
+                                objective brigo:objective;
                             }
                         }
+                    }
+                    clear {
+                        stat brigo:stat_type;
                     }
                 }
             }

@@ -68,6 +68,28 @@ public class BrigoArgumentTypeParser implements ArgumentTypeParser {
                 return ScoreboardOperationArgumentType.operation();
             case "scoreboard_slot":
                 return ScoreboardSlotArgumentType.scoreboardSlot();
+            case "command":
+                return CommandNameArgumentType.command();
+            case "game_rule":
+                return GameRuleArgumentType.gameRule();
+            case "item_slot":
+                return ItemSlotArgumentType.itemSlot();
+            case "fill_mode":
+                return FillModeArgumentType.fillMode();
+            case "setblock_mode":
+                return SetBlockModeArgumentType.setBlockMode();
+            case "clone_mask":
+                return CloneMaskArgumentType.cloneMask();
+            case "clone_mode":
+                return CloneModeArgumentType.cloneMode();
+            case "compare_mode":
+                return CompareModeArgumentType.compareMode();
+            case "team_option":
+                return TeamOptionArgumentType.teamOption();
+            case "score_criteria":
+                return ScoreCriteriaArgumentType.scoreCriteria();
+            case "stat_type":
+                return StatTypeArgumentType.statType();
             default:
                 return null;
         }

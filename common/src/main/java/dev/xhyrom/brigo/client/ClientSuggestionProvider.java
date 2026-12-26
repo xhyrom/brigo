@@ -1,11 +1,15 @@
 package dev.xhyrom.brigo.client;
 
 import com.google.common.collect.Lists;
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.StringRange;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.brigadier.tree.CommandNode;
+import com.mojang.brigadier.tree.RootCommandNode;
+import dev.xhyrom.brigo.accessor.NetHandlerPlayClientExtras;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientAdvancementManager;
@@ -16,6 +20,7 @@ import net.minecraft.network.play.client.CPacketTabComplete;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Deque;
@@ -112,6 +117,39 @@ public class ClientSuggestionProvider implements ISuggestionProvider {
         } catch (Throwable ignored) {
             return Collections.emptyList();
         }
+    }
+
+    @Override
+    public Collection<String> getCommandNames() {
+        try {
+            if (this.connection instanceof NetHandlerPlayClientExtras) {
+                CommandDispatcher<ISuggestionProvider> dispatcher =
+                        ((NetHandlerPlayClientExtras) this.connection).brigo$commands();
+                if (dispatcher != null) {
+                    RootCommandNode<ISuggestionProvider> root = dispatcher.getRoot();
+                    List<String> names = Lists.newArrayList();
+                    for (CommandNode<ISuggestionProvider> child : root.getChildren()) {
+                        String name = child.getName();
+                        if (name != null && !name.isEmpty()) names.add(name);
+                    }
+                    return names;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
+    public Collection<String> getGameRules() {
+        try {
+            if (this.mc != null && this.mc.world != null) {
+                String[] rules = this.mc.world.getGameRules().getRules();
+                if (rules != null) return Arrays.asList(rules);
+            }
+        } catch (Throwable ignored) {
+        }
+        return Collections.emptyList();
     }
 
     public CompletableFuture<Suggestions> getSuggestionsFromServer(CommandContext<ISuggestionProvider> context, SuggestionsBuilder suggestionsBuilder) {

@@ -27,6 +27,14 @@ public interface ISuggestionProvider {
         return Collections.emptyList();
     }
 
+    default Collection<String> getCommandNames() {
+        return Collections.emptyList();
+    }
+
+    default Collection<String> getGameRules() {
+        return Collections.emptyList();
+    }
+
     CompletableFuture<Suggestions> getSuggestionsFromServer(CommandContext<ISuggestionProvider> context, SuggestionsBuilder suggestionsBuilder);
     CompletableFuture<Suggestions> getSuggestionsFromServer();
 

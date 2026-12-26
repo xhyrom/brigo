@@ -61,6 +61,17 @@ public class ArgumentTypes {
         register("brigo:score_holder", ScoreHolderArgumentType.class, new EmptyArgumentSerializer<>(ScoreHolderArgumentType::scoreHolder));
         register("brigo:scoreboard_operation", ScoreboardOperationArgumentType.class, new EmptyArgumentSerializer<>(ScoreboardOperationArgumentType::operation));
         register("brigo:scoreboard_slot", ScoreboardSlotArgumentType.class, new EmptyArgumentSerializer<>(ScoreboardSlotArgumentType::scoreboardSlot));
+        register("brigo:command", CommandNameArgumentType.class, new EmptyArgumentSerializer<>(CommandNameArgumentType::command));
+        register("brigo:game_rule", GameRuleArgumentType.class, new EmptyArgumentSerializer<>(GameRuleArgumentType::gameRule));
+        register("brigo:item_slot", ItemSlotArgumentType.class, new EmptyArgumentSerializer<>(ItemSlotArgumentType::itemSlot));
+        register("brigo:fill_mode", FillModeArgumentType.class, new EmptyArgumentSerializer<>(FillModeArgumentType::fillMode));
+        register("brigo:setblock_mode", SetBlockModeArgumentType.class, new EmptyArgumentSerializer<>(SetBlockModeArgumentType::setBlockMode));
+        register("brigo:clone_mask", CloneMaskArgumentType.class, new EmptyArgumentSerializer<>(CloneMaskArgumentType::cloneMask));
+        register("brigo:clone_mode", CloneModeArgumentType.class, new EmptyArgumentSerializer<>(CloneModeArgumentType::cloneMode));
+        register("brigo:compare_mode", CompareModeArgumentType.class, new EmptyArgumentSerializer<>(CompareModeArgumentType::compareMode));
+        register("brigo:team_option", TeamOptionArgumentType.class, new EmptyArgumentSerializer<>(TeamOptionArgumentType::teamOption));
+        register("brigo:score_criteria", ScoreCriteriaArgumentType.class, new EmptyArgumentSerializer<>(ScoreCriteriaArgumentType::scoreCriteria));
+        register("brigo:stat_type", StatTypeArgumentType.class, new EmptyArgumentSerializer<>(StatTypeArgumentType::statType));
     }
 
     @Nullable

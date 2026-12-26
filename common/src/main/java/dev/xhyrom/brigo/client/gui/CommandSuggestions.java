@@ -30,7 +30,6 @@ import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
 
 import java.util.Collection;
 import java.util.List;
@@ -124,13 +123,26 @@ public class CommandSuggestions {
     }
 
     public boolean handleMouseScroll(double delta) {
-        return this.suggestions != null && this.suggestions.handleMouseScroll(
-                MathHelper.clamp(delta, -1.0D, 1.0D));
+        if (this.suggestions == null || delta == 0.0D) {
+            return false;
+        }
+
+        return this.suggestions.handleMouseScroll(MathHelper.clamp(delta, -1.0D, 1.0D));
     }
 
     public boolean handleMouseClick(double mouseX, double mouseY, int button) {
-        return this.suggestions != null &&
-                this.suggestions.handleMouseClick((int)mouseX, (int)mouseY, button);
+        if (this.suggestions == null) {
+            return false;
+        }
+
+        if (this.suggestions.handleMouseClick((int) mouseX, (int) mouseY, button)) {
+            return true;
+        }
+
+        // Clicking anywhere outside the suggestion list closes it and lets the
+        // click continue to the chat screen (for example to move the cursor).
+        this.suggestions.hide();
+        return false;
     }
 
     public void showSuggestions() {
@@ -612,31 +624,34 @@ public class CommandSuggestions {
                 return false;
             }
 
-            int clickedIndex = (mouseY - bounds.y()) / 12 + this.scrollOffset;
-            if (clickedIndex >= 0 && clickedIndex < this.suggestions.size()) {
-                this.select(clickedIndex);
-                this.applySuggestion();
+            if (button == 0) {
+                int clickedIndex = (mouseY - bounds.y()) / 12 + this.scrollOffset;
+                if (clickedIndex >= 0 && clickedIndex < this.suggestions.size()) {
+                    this.select(clickedIndex);
+                    this.applySuggestion();
+                }
             }
             return true;
         }
 
         public boolean handleMouseScroll(double delta) {
-            ScaledResolution resolution = new ScaledResolution(minecraft);
-            int mouseX = Mouse.getX() * resolution.getScaledWidth() / minecraft.displayWidth;
-            int mouseY = resolution.getScaledHeight() -
-                    Mouse.getY() * resolution.getScaledHeight() / minecraft.displayHeight - 1;
-
-            if (bounds.contains(mouseX, mouseY)) {
-                this.scrollOffset = MathHelper.clamp(
-                        (int) (this.scrollOffset - delta),
-                        0,
-                        Math.max(this.suggestions.size() - config.suggestionLineLimit, 0)
-                );
-
-                return true;
+            int maxScroll = Math.max(this.suggestions.size() - config.suggestionLineLimit, 0);
+            if (maxScroll == 0) {
+                return false;
             }
 
-            return false;
+            // Scroll the suggestion list regardless of where the cursor is.
+            this.scrollOffset = MathHelper.clamp(
+                    (int) (this.scrollOffset - delta),
+                    0,
+                    maxScroll
+            );
+
+            int visibleEnd = this.scrollOffset + config.suggestionLineLimit - 1;
+            if (this.selectedIndex < this.scrollOffset || this.selectedIndex > visibleEnd) {
+                this.select(this.scrollOffset);
+            }
+            return true;
         }
 
         public boolean handleKeyPress(int keyCode) {

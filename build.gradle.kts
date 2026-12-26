@@ -142,7 +142,6 @@ publishMods {
         displayName = "Brigo ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
 
         modLoaders.add("forge")
-
         requires("unimixins")
     }
 
@@ -158,9 +157,7 @@ publishMods {
         file.set(remapJarProvider)
         displayName = "Brigo ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
 
-        modLoaders.add("fabric")
         modLoaders.add("legacy-fabric")
-
         requires {
             slug = "legacy-fabric-api"
         }

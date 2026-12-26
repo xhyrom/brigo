@@ -56,6 +56,9 @@ matrix above is the compatibility contract of this work.
   still forwards command execution and server-only tab completion to Minecraft.
 - Publishing separate repositories for every version or maintaining long-lived
   version branches.
+- Backward wire compatibility with already-released Brigo 1.2.0 clients or
+  servers; mixed peers fall back to local/vanilla behavior.
+- Dedicated Thaumcraft/Baubles compatibility definitions outside 1.12.2.
 
 ## Constraints
 
@@ -151,8 +154,12 @@ A root Gradle version-matrix table (Minecraft version, Forge version, Legacy
 Fabric loader version, Ornithe/OSL versions, MCP mapping coordinates, artifact
 suffix, Modrinth/CurseForge game versions) drives all target projects so adding
 a target is data, not 18 copy-pasted build scripts. Loader modules for the same
-Minecraft version share adapter/mixin code; only entrypoint/platform wiring is
-loader-specific.
+Minecraft version share adapter/mixin code by default; entrypoint/platform
+wiring is loader-specific. If a target's loader mappings or mixin runtime (for
+example Forge 1.7.10 with UniMixins versus the Fabric mixin loader) require
+extra loader-specific adapter or mixin sources, those may live in that loader
+module rather than forcing a mapping-transform layer or duplicating the shared
+tree.
 
 ### Version adapters
 
@@ -179,12 +186,18 @@ Each `versions/<mcVersion>` adapter implements the `lattice` bridges:
   advancements/recipes on 1.12+, worldborder/title/stats availability, command
   class moves, selector/option syntax) have scoped variants. A command with no
   matching definition keeps the existing generic greedy `ASK_SERVER` fallback,
-  so missing definitions never break a command.
-- **Protocol:** all versions use `brigo:commands` with the `relay` payload.
-  Payloads carry a protocol version/header so mismatched or unsupported
-  Brigo client/server pairs fall back to vanilla command handling instead of
-  desynchronizing. Server-only suggestion requests/responses adapt per version
-  but preserve FIFO ordering in `relay`.
+  so missing definitions never break a command. Existing 1.12.2 Baubles and
+  Thaumcraft compatibility definitions remain scoped to 1.12.2; other versions
+  ship vanilla definitions plus generic server fallback for modded commands,
+  with scoped mod definitions addable later without changing the catalog model.
+- **Protocol:** all versions use `brigo:commands` with the new versioned
+  `relay` payload format. Payloads carry an explicit protocol version/header;
+  old unversioned payloads and incompatible/mixed Brigo versions are rejected
+  by the command-tree decoder and fall back to local/client-side suggestions
+  and vanilla handling instead of desynchronizing. Wire compatibility with
+  already-released 1.2.0 peers is intentionally not preserved. Server-only
+  suggestion requests/responses adapt per version but preserve FIFO ordering
+  in `relay`.
 
 ### Compatibility between client and server
 
@@ -192,9 +205,9 @@ Brigo's client-only mode must keep working on vanilla servers of every target
 version, using the client adapter's local definitions and server tab completion.
 When Brigo is installed on both sides for the same Minecraft version, the
 server sends its permission-filtered tree and the client uses it; the same
-tree payload format is shared. Mixing different Minecraft versions on one
-connection is not supported by Minecraft itself; mixing Brigo versions with an
-incompatible protocol falls back gracefully.
+versioned tree payload format is shared across all targets. Mixing different
+Minecraft versions on one connection is not supported by Minecraft itself;
+mixing Brigo versions with an incompatible protocol falls back gracefully.
 
 ### Publishing and releases
 

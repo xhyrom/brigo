@@ -44,7 +44,7 @@ class CommandDefinitionsTest {
                     .collect(Collectors.toList());
         }
 
-        assertEquals(68, files.size(), "Expected 68 bundled .commodore files");
+        assertEquals(69, files.size(), "Expected 69 bundled .commodore files");
 
         int parsed = 0;
         int failed = 0;
@@ -62,7 +62,7 @@ class CommandDefinitionsTest {
             }
         }
 
-        assertEquals("parsed=68, failed=0", "parsed=" + parsed + ", failed=" + failed);
+        assertEquals("parsed=69, failed=0", "parsed=" + parsed + ", failed=" + failed);
     }
 
     @Test

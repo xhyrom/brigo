@@ -41,7 +41,7 @@ public final class VersionedDefinitions {
     public static final String BASELINE_MINECRAFT_VERSION = "1.12.2";
 
     private static final String SCOPES_RESOURCE = "/assets/brigo/commands/scopes.properties";
-    private static final String DEFAULT_MINECRAFT_MIN_VERSION = "1.11.2";
+    private static final String DEFAULT_MINECRAFT_MIN_VERSION = "1.10.2";
 
     private static final TaggedLogger LOGGER = Logger.tag("brigo");
     private static final CommodoreFileReader COMMAND_READER = CommodoreFileReader.builder()
@@ -91,8 +91,18 @@ public final class VersionedDefinitions {
             if (clazz == null || clazz.isEmpty()) continue;
             if (!scopeFor(mod, clazz).includes(version)) continue;
 
-            String path = mod.identifier() + "/" + clazz + ".commodore";
+            String sharedFile = clazz + ".commodore";
+            String definitionFile = SCOPES.getProperty(clazz + "@" + version, sharedFile).trim();
+            if (definitionFile.isEmpty()) definitionFile = sharedFile;
+
+            String path = mod.identifier() + "/" + definitionFile;
             InputStream stream = VersionedDefinitions.class.getResourceAsStream("/assets/brigo/commands/" + path);
+
+            if (stream == null && !sharedFile.equals(definitionFile)) {
+                LOGGER.warn("Missing version-specific definition override: {}, falling back to {}", path, sharedFile);
+                path = mod.identifier() + "/" + sharedFile;
+                stream = VersionedDefinitions.class.getResourceAsStream("/assets/brigo/commands/" + path);
+            }
 
             if (stream == null) {
                 LOGGER.warn("Missing compatibility definition: {}", path);
@@ -140,7 +150,9 @@ public final class VersionedDefinitions {
     /**
      * Minecraft definitions use the default shared scope from
      * {@code scopes.properties}, overridden per command class by optional
-     * {@code <class>.min} / {@code <class>.max} entries. Baubles and Thaumcraft
+     * {@code <class>.min} / {@code <class>.max} entries. Version-specific
+     * syntax variants are selected with {@code <class>@<version>} entries
+     * pointing at an alternate definition file. Baubles and Thaumcraft
      * definitions remain scoped to 1.12.2 only.
      */
     private static DefinitionScope scopeFor(CompatMod mod, String commandClass) {

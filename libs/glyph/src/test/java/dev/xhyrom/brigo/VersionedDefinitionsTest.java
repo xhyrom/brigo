@@ -22,6 +22,46 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VersionedDefinitionsTest {
     @Test
+    void minecraft1102DefinitionsMatchVanillaCommandFixture() throws Exception {
+        VersionedDefinitions definitions = VersionedDefinitions.load("1.10.2", modId -> false);
+
+        assertEquals("1.10.2", definitions.getMinecraftVersion());
+        Set<String> expected = readFixture("/version-commands/1.10.2.txt");
+        assertEquals(expected, definitions.getCommandNames());
+
+        // Commands introduced after 1.10.2 must stay out of the catalog.
+        assertFalse(definitions.getCommandNames().contains("locate"));
+        assertFalse(definitions.getCommandNames().contains("advancement"));
+        assertFalse(definitions.getCommandNames().contains("function"));
+        assertFalse(definitions.getCommandNames().contains("recipe"));
+        assertFalse(definitions.getCommandNames().contains("reload"));
+        assertNull(definitions.getCompatCommand("locate"));
+        assertNull(definitions.getCompatCommand("advancement"));
+        assertNull(definitions.getCompatCommand("function"));
+        assertNull(definitions.getCompatCommand("recipe"));
+        assertNull(definitions.getCompatCommand("reload"));
+
+        // Vanilla commands shared with 1.11.2 remain available.
+        assertNotNull(definitions.getCompatCommand("achievement"));
+        assertNotNull(definitions.getCompatCommand("title"));
+        assertNotNull(definitions.getCompatCommandForClass("net.minecraft.command.server.CommandAchievement"));
+        assertNotNull(definitions.getCompatCommand("give"));
+        assertNotNull(definitions.getCompatCommand("tell"));
+        LiteralCommandNode<ISuggestionProvider> tell = definitions.getCompatCommand("tell");
+        assertSame(tell, definitions.getCompatCommand("msg"));
+        assertSame(tell, definitions.getCompatCommand("w"));
+        assertSame(definitions.getCompatCommand("help"), definitions.getCompatCommand("?"));
+
+        // /title actionbar was added in 1.11.2; 1.10.2 uses its scoped variant.
+        LiteralCommandNode<ISuggestionProvider> title = definitions.getCompatCommand("title");
+        assertNotNull(title.getChild("player"));
+        assertNull(title.getChild("player").getChild("actionbar"));
+        assertNotNull(title.getChild("player").getChild("title"));
+        assertNotNull(title.getChild("player").getChild("subtitle"));
+        assertNotNull(title.getChild("player").getChild("times"));
+    }
+
+    @Test
     void minecraft1112DefinitionsMatchVanillaCommandFixture() throws Exception {
         VersionedDefinitions definitions = VersionedDefinitions.load("1.11.2", modId -> false);
 
@@ -39,9 +79,15 @@ class VersionedDefinitionsTest {
         assertNull(definitions.getCompatCommand("recipe"));
         assertNull(definitions.getCompatCommand("reload"));
 
-        // 1.11.2-only vanilla command is available.
+        // 1.11.2-only vanilla commands are available.
         assertNotNull(definitions.getCompatCommand("achievement"));
+        assertNotNull(definitions.getCompatCommand("locate"));
         assertNotNull(definitions.getCompatCommandForClass("net.minecraft.command.server.CommandAchievement"));
+
+        // /title actionbar is available from 1.11.2 onward.
+        LiteralCommandNode<ISuggestionProvider> title = definitions.getCompatCommand("title");
+        assertNotNull(title.getChild("player"));
+        assertNotNull(title.getChild("player").getChild("actionbar"));
 
         // Shared definitions remain available and aliases still resolve.
         assertNotNull(definitions.getCompatCommand("give"));
@@ -50,6 +96,16 @@ class VersionedDefinitionsTest {
         assertSame(tell, definitions.getCompatCommand("msg"));
         assertSame(tell, definitions.getCompatCommand("w"));
         assertSame(definitions.getCompatCommand("help"), definitions.getCompatCommand("?"));
+    }
+
+    @Test
+    void minecraft1102DoesNotLoad1122ModDefinitions() {
+        VersionedDefinitions definitions = VersionedDefinitions.load("1.10.2", modId -> true);
+
+        assertFalse(definitions.getCommandNames().contains("baubles"));
+        assertFalse(definitions.getCommandNames().contains("thaumcraft"));
+        assertNull(definitions.getCompatCommandForClass("baubles.common.event.CommandBaubles"));
+        assertNull(definitions.getCompatCommandForClass("thaumcraft.common.lib.CommandThaumcraft"));
     }
 
     @Test

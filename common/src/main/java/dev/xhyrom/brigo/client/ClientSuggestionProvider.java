@@ -10,6 +10,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import dev.xhyrom.brigo.accessor.NetHandlerPlayClientExtras;
+import dev.xhyrom.brigo.config.BrigoConfig;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientAdvancementManager;
@@ -167,6 +168,9 @@ public class ClientSuggestionProvider implements ISuggestionProvider {
     }
 
     public CompletableFuture<Suggestions> getSuggestionsFromServer(CommandContext<ISuggestionProvider> context, SuggestionsBuilder suggestionsBuilder) {
+        if (!BrigoConfig.isAskServer()) {
+            return suggestionsBuilder.buildFuture();
+        }
         return requestSuggestions(context.getInput());
     }
 

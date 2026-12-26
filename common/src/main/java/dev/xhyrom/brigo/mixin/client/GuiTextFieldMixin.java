@@ -2,6 +2,7 @@ package dev.xhyrom.brigo.mixin.client;
 
 import com.google.common.base.Predicate;
 import dev.xhyrom.brigo.accessor.GuiTextFieldExtras;
+import dev.xhyrom.brigo.config.BrigoConfig;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiPageButtonList;
@@ -52,6 +53,8 @@ public abstract class GuiTextFieldMixin implements GuiTextFieldExtras {
 
     @Inject(method = "setText", at = @At("TAIL"))
     private void onTextSet(String text, CallbackInfo ci) {
+        if (!BrigoConfig.isEnabled()) return;
+
         if (this.validator.apply(this.text)) {
             this.setResponderEntryValue(this.id, this.text);
         }
@@ -59,6 +62,10 @@ public abstract class GuiTextFieldMixin implements GuiTextFieldExtras {
 
     @Inject(method = "drawTextBox", at = @At("HEAD"), cancellable = true)
     private void renderCustomTextBox(CallbackInfo ci) {
+        if (!BrigoConfig.isEnabled()) {
+            return;
+        }
+
         if (!this.getVisible()) {
             ci.cancel();
             return;

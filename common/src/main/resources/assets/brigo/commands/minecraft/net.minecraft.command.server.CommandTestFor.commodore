@@ -1,6 +1,6 @@
 testfor {
-    player brigo:player;
-    player brigo:player {
+    player brigo:entity;
+    player brigo:entity {
         dataTag brigadier:string greedy_phrase;
     }
 }

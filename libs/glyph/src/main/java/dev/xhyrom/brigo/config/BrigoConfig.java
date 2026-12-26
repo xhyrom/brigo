@@ -54,6 +54,14 @@ public final class BrigoConfig {
     private static boolean showUsage = true;
     private static boolean askServer = true;
 
+    /**
+     * Stable handle onto the loaded configuration. {@code BrigoConfig} keeps
+     * its values in process-wide static fields, so this singleton carries no
+     * state of its own; it exists so callers can hold or pass a config object
+     * (for example {@code BrigoRuntime.config()}).
+     */
+    public static final BrigoConfig INSTANCE = new BrigoConfig();
+
     private BrigoConfig() {
     }
 

@@ -13,7 +13,6 @@ import java.util.function.Supplier;
  */
 public final class BrigoArgumentTypes {
     private static final Map<String, Entry<?>> TYPES = Maps.newLinkedHashMap();
-    private static final Map<String, String> ALIASES = Maps.newHashMap();
 
     static {
         register("coordinate", CoordinateArgumentType.class, CoordinateArgumentType::coordinate);
@@ -47,14 +46,6 @@ public final class BrigoArgumentTypes {
         register("team_option", TeamOptionArgumentType.class, TeamOptionArgumentType::teamOption);
         register("scoreboard_criteria", ScoreCriteriaArgumentType.class, ScoreCriteriaArgumentType::scoreCriteria);
         register("stats_type", StatTypeArgumentType.class, StatTypeArgumentType::statType);
-
-        // Aliases kept so older hand-written .commodore files keep working.
-        alias("command", "command_name");
-        alias("game_rule", "gamerule");
-        alias("setblock_mode", "set_block_mode");
-        alias("clone_mask", "clone_mask_mode");
-        alias("score_criteria", "scoreboard_criteria");
-        alias("stat_type", "stats_type");
     }
 
     private BrigoArgumentTypes() {
@@ -67,13 +58,8 @@ public final class BrigoArgumentTypes {
         TYPES.put(name, new Entry<>(name, type, factory));
     }
 
-    private static void alias(String alias, String target) {
-        ALIASES.put(alias, target);
-    }
-
     public static ArgumentType<?> get(String name) {
-        String resolved = ALIASES.getOrDefault(name, name);
-        Entry<?> entry = TYPES.get(resolved);
+        Entry<?> entry = TYPES.get(name);
         return entry == null ? null : entry.factory.get();
     }
 

@@ -19,6 +19,12 @@ val modVersion: String = property("mod_version") as String
 version = modVersion
 group = "dev.xhyrom.brigo"
 
+allprojects {
+    repositories {
+        maven("https://libraries.minecraft.net/")
+    }
+}
+
 subprojects {
     apply(plugin = "java")
     apply(plugin = "me.modmuss50.mod-publish-plugin")

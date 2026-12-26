@@ -13,6 +13,28 @@ val loaderVersion: String = property("fabric_loader_version") as String
 
 val shadowBundle: Configuration by configurations.creating
 
+// Apple Silicon JNA compatibility
+if (
+    System.getProperty("os.name").startsWith("Mac") &&
+    System.getProperty("os.arch") in listOf("aarch64", "arm64")
+) {
+    configurations.configureEach {
+        resolutionStrategy.force(
+            "net.java.dev.jna:jna:5.14.0",
+            "net.java.dev.jna:jna-platform:5.14.0",
+            "org.lwjgl.lwjgl:lwjgl:2.9.4+legacyfabric.18",
+            "org.lwjgl.lwjgl:lwjgl_util:2.9.4+legacyfabric.18",
+            "org.lwjgl.lwjgl:lwjgl-platform:2.9.4+legacyfabric.18"
+        )
+
+        resolutionStrategy.dependencySubstitution {
+            substitute(module("ca.weblite:java-objc-bridge"))
+                .using(module("ca.weblite:java-objc-bridge:1.1"))
+                .withoutClassifier()
+        }
+    }
+}
+
 unimined.minecraft {
     version(minecraftVersion)
 
@@ -47,4 +69,23 @@ tasks.named<RemapJarTask>("remapJar") {
 
 tasks.build {
     dependsOn(tasks.named("remapJar"))
+}
+
+// Apple Silicon compatibility
+if (
+    System.getProperty("os.name").startsWith("Mac") &&
+    System.getProperty("os.arch") in listOf("aarch64", "arm64")
+) {
+    tasks.withType<JavaExec>().configureEach {
+        if (name == "runClient") {
+            javaLauncher.set(javaToolchains.launcherFor {
+                languageVersion.set(JavaLanguageVersion.of(17))
+            })
+
+            jvmArgs(
+                "-XstartOnFirstThread",
+                "-Djava.awt.headless=true"
+            )
+        }
+    }
 }

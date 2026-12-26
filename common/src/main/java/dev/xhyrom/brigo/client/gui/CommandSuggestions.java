@@ -62,6 +62,7 @@ public class CommandSuggestions {
     @Nullable private ParseResults<ISuggestionProvider> currentParse;
     @Nullable private CompletableFuture<Suggestions> pendingSuggestions;
     @Nullable private SuggestionsList suggestions;
+    @Nullable private CommandDispatcher<ISuggestionProvider> lastDispatcher;
 
     public CommandSuggestions(Minecraft minecraft, GuiScreen screen, GuiTextField input,
                               FontRenderer fontRenderer, CommandSuggestionsConfig config) {
@@ -106,6 +107,9 @@ public class CommandSuggestions {
         if (this.suggestions != null && this.suggestions.handleKeyPress(keyCode)) {
             return true;
         } else if (keyCode == Keyboard.KEY_TAB) {
+            // Refresh before showing: the server may have sent a new command tree
+            // or updated tab-complete results since the last keystroke.
+            this.updateCommandInfo();
             this.showSuggestions();
             return true;
         }
@@ -219,6 +223,12 @@ public class CommandSuggestions {
 
         CommandDispatcher<ISuggestionProvider> dispatcher =
                 ((NetHandlerPlayClientExtras) this.minecraft.player.connection).brigo$commands();
+
+        if (this.lastDispatcher != dispatcher) {
+            this.lastDispatcher = dispatcher;
+            this.currentParse = null;
+            this.pendingSuggestions = null;
+        }
 
         if (this.currentParse == null) {
             ISuggestionProvider provider =

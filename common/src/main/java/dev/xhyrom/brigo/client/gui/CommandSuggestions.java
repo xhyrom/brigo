@@ -19,6 +19,7 @@ import dev.xhyrom.brigo.accessor.GuiTextFieldExtras;
 import dev.xhyrom.brigo.accessor.NetHandlerPlayClientExtras;
 import dev.xhyrom.brigo.client.ISuggestionProvider;
 import dev.xhyrom.brigo.client.renderer.Rect2i;
+import dev.xhyrom.brigo.config.BrigoConfig;
 import dev.xhyrom.brigo.util.ComponentUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.*;
@@ -58,6 +59,7 @@ public class CommandSuggestions {
 
     private boolean allowSuggestions;
     private boolean keepSuggestions;
+    private boolean forceShowSuggestions;
 
     @Nullable private ParseResults<ISuggestionProvider> currentParse;
     @Nullable private CompletableFuture<Suggestions> pendingSuggestions;
@@ -109,8 +111,12 @@ public class CommandSuggestions {
         } else if (keyCode == Keyboard.KEY_TAB) {
             // Refresh before showing: the server may have sent a new command tree
             // or updated tab-complete results since the last keystroke.
+            this.forceShowSuggestions = true;
             this.updateCommandInfo();
-            this.showSuggestions();
+            if (this.pendingSuggestions != null && this.pendingSuggestions.isDone()) {
+                this.showSuggestions();
+                this.forceShowSuggestions = false;
+            }
             return true;
         }
 
@@ -298,8 +304,9 @@ public class CommandSuggestions {
 
         this.suggestions = null;
 
-        if (this.allowSuggestions) {
+        if (this.allowSuggestions && (BrigoConfig.isAutoOpen() || this.forceShowSuggestions)) {
             this.showSuggestions();
+            this.forceShowSuggestions = false;
         }
     }
 
@@ -479,7 +486,7 @@ public class CommandSuggestions {
     public void render(int mouseX, int mouseY) {
         if (this.suggestions != null) {
             this.suggestions.render(mouseX, mouseY);
-        } else {
+        } else if (BrigoConfig.isShowUsage()) {
             this.renderUsageInfo();
         }
     }
@@ -691,7 +698,7 @@ public class CommandSuggestions {
 
             Suggestion suggestion = this.suggestions.get(this.selectedIndex);
             String suffix = calculateSuggestionSuffix(input.getText(), suggestion.apply(this.originalText));
-            ((GuiTextFieldExtras) input).brigo$suggestion(suffix);
+            ((GuiTextFieldExtras) input).brigo$suggestion(BrigoConfig.isGhostPreview() ? suffix : null);
         }
 
         public void applySuggestion() {

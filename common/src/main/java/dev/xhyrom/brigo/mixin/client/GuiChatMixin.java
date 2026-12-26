@@ -1,6 +1,7 @@
 package dev.xhyrom.brigo.mixin.client;
 
 import dev.xhyrom.brigo.client.gui.CommandSuggestions;
+import dev.xhyrom.brigo.config.BrigoConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.*;
 import org.lwjgl.input.Keyboard;
@@ -19,6 +20,8 @@ public class GuiChatMixin extends GuiScreen {
 
     @Inject(method = "initGui", at = @At("TAIL"))
     private void onInitGui(CallbackInfo ci) {
+        if (!BrigoConfig.isEnabled()) return;
+
         this.brigo$setupInputResponder();
         this.brigo$initializeCommandSuggestions();
     }
@@ -51,9 +54,9 @@ public class GuiChatMixin extends GuiScreen {
                         false,
                         false,
                         1,
-                        10,
-                        true,
-                        -805306368
+                        BrigoConfig.getLineLimit(),
+                        BrigoConfig.isAnchorToBottom(),
+                        BrigoConfig.getFillColor()
                 );
 
         this.brigo$commandSuggestions = new CommandSuggestions(

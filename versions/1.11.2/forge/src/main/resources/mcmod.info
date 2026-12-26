@@ -1,0 +1,18 @@
+[
+  {
+    "modid": "${mod_id}",
+    "name": "Brigo",
+    "description": "Brings modern Brigadier-style command suggestions and autocomplete to legacy Minecraft versions.",
+    "version": "${version}",
+    "mcversion": "1.11.2",
+	"url": "https://modrinth.com/mod/brigo",
+	"updateUrl": "",
+	"authorList": [
+	  "xhyrom"
+	],
+	"credits": "xhyrom",
+	"logoFile": "assets/${mod_id}/icon.png",
+	"screenshots": [],
+	"dependencies": []
+  }
+]

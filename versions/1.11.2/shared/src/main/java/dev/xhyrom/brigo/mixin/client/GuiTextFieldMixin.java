@@ -1,0 +1,184 @@
+package dev.xhyrom.brigo.mixin.client;
+
+import com.google.common.base.Predicate;
+import dev.xhyrom.brigo.accessor.GuiTextFieldExtras;
+import dev.xhyrom.brigo.config.BrigoConfig;
+import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiPageButtonList;
+import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.util.math.MathHelper;
+import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.function.BiFunction;
+
+@Mixin(GuiTextField.class)
+public abstract class GuiTextFieldMixin implements GuiTextFieldExtras {
+    @Shadow private String text;
+    @Shadow @Final private FontRenderer fontRenderer;
+    @Shadow public int x;
+    @Shadow public int y;
+    @Shadow @Final private int width;
+    @Shadow @Final private int height;
+    @Shadow private int cursorPosition;
+    @Shadow private int lineScrollOffset;
+    @Shadow private int selectionEnd;
+    @Shadow private boolean isFocused;
+    @Shadow private int cursorCounter;
+    @Shadow private boolean isEnabled;
+    @Shadow private int enabledColor;
+    @Shadow private int disabledColor;
+    @Shadow private boolean enableBackgroundDrawing;
+    @Shadow private Predicate<String> validator;
+    @Shadow private GuiPageButtonList.GuiResponder guiResponder;
+    @Shadow @Final private int id;
+
+    @Shadow public abstract void setText(String textIn);
+    @Shadow public abstract boolean getVisible();
+    @Shadow public abstract boolean getEnableBackgroundDrawing();
+    @Shadow public abstract int getWidth();
+    @Shadow public abstract int getMaxStringLength();
+    @Shadow protected abstract void drawSelectionBox(int startX, int startY, int endX, int endY);
+    @Shadow public abstract void setResponderEntryValue(int idIn, String textIn);
+
+    @Unique private String brigo$currentSuggestion;
+    @Unique private BiFunction<String, Integer, String> brigo$textFormatter = (text, pos) -> text;
+
+    @Inject(method = "setText", at = @At("TAIL"))
+    private void onTextSet(String text, CallbackInfo ci) {
+        if (!BrigoConfig.isEnabled()) return;
+
+        if (this.validator.apply(this.text)) {
+            this.setResponderEntryValue(this.id, this.text);
+        }
+    }
+
+    @Inject(method = "drawTextBox", at = @At("HEAD"), cancellable = true)
+    private void renderCustomTextBox(CallbackInfo ci) {
+        if (!BrigoConfig.isEnabled()) {
+            return;
+        }
+
+        if (!this.getVisible()) {
+            ci.cancel();
+            return;
+        }
+
+        this.brigo$renderBackground();
+
+        int textColor = this.isEnabled ? this.enabledColor : this.disabledColor;
+        int cursorPos = this.cursorPosition - this.lineScrollOffset;
+        int selectionEnd = this.selectionEnd - this.lineScrollOffset;
+
+        String visibleText = this.fontRenderer.trimStringToWidth(
+                this.text.substring(this.lineScrollOffset),
+                this.getWidth()
+        );
+        int visibleLength = visibleText.length();
+
+        boolean shouldShowCursor = cursorPos >= 0 && cursorPos <= visibleLength;
+        boolean showBlinkingCursor = this.isFocused && this.cursorCounter / 6 % 2 == 0 && shouldShowCursor;
+
+        int textX = this.enableBackgroundDrawing ? this.x + 4 : this.x;
+        int textY = this.enableBackgroundDrawing ? this.y + (this.height - 8) / 2 : this.y;
+        int renderX = textX;
+
+        selectionEnd = MathHelper.clamp(selectionEnd, 0, visibleLength);
+
+        if (!visibleText.isEmpty()) {
+            String textBeforeCursor = shouldShowCursor ? visibleText.substring(0, cursorPos) : visibleText;
+            renderX = this.fontRenderer.drawStringWithShadow(
+                    this.brigo$textFormatter.apply(textBeforeCursor, this.lineScrollOffset),
+                    (float) textX,
+                    (float) textY,
+                    textColor
+            );
+        }
+
+        boolean moreTextAfterCursor = this.cursorPosition < this.text.length() || this.text.length() >= this.getMaxStringLength();
+        int cursorX = renderX;
+
+        if (!shouldShowCursor) {
+            cursorX = cursorPos > 0 ? textX + this.getWidth() : textX;
+        } else if (moreTextAfterCursor) {
+            cursorX = renderX - 1;
+            renderX--;
+        }
+
+        if (!visibleText.isEmpty() && shouldShowCursor && cursorPos < visibleLength) {
+            renderX = this.fontRenderer.drawStringWithShadow(
+                    this.brigo$textFormatter.apply(
+                            visibleText.substring(cursorPos),
+                            this.lineScrollOffset + cursorPos
+                    ),
+                    (float) renderX,
+                    (float) textY,
+                    textColor
+            );
+        }
+
+        if (!moreTextAfterCursor && this.brigo$currentSuggestion != null) {
+            this.fontRenderer.drawStringWithShadow(
+                    this.brigo$currentSuggestion,
+                    (float) renderX,
+                    (float) textY,
+                    -8355712
+            );
+        }
+
+        if (showBlinkingCursor) {
+            if (moreTextAfterCursor) {
+                Gui.drawRect(cursorX, textY - 1, cursorX + 1, textY + 1 + this.fontRenderer.FONT_HEIGHT, -3092272);
+            } else {
+                this.fontRenderer.drawStringWithShadow("_", (float) cursorX, (float) textY, textColor);
+            }
+        }
+
+        if (selectionEnd != cursorPos) {
+            int selectionX = textX + this.fontRenderer.getStringWidth(visibleText.substring(0, selectionEnd));
+            this.drawSelectionBox(cursorX, textY - 1, selectionX - 1, textY + 1 + this.fontRenderer.FONT_HEIGHT);
+        }
+
+        ci.cancel();
+    }
+
+    @Unique
+    private void brigo$renderBackground() {
+        if (this.getEnableBackgroundDrawing()) {
+            Gui.drawRect(this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, -6250336);
+            Gui.drawRect(this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
+        }
+    }
+
+    @Unique
+    @Override
+    public void brigo$suggestion(@Nullable String suggestion) {
+        this.brigo$currentSuggestion = suggestion;
+    }
+
+    @Unique
+    @Override
+    public void brigo$textFormatter(BiFunction<String, Integer, String> formatter) {
+        this.brigo$textFormatter = formatter;
+    }
+
+    @Unique
+    @Override
+    public int brigo$screenX(int position) {
+        int baseX = this.x + (this.enableBackgroundDrawing ? 4 : 0);
+        int pos = MathHelper.clamp(position, 0, this.text.length());
+
+        if (pos <= this.lineScrollOffset) {
+            return baseX;
+        }
+
+        return baseX + this.fontRenderer.getStringWidth(this.text.substring(this.lineScrollOffset, pos));
+    }
+}

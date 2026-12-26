@@ -12,6 +12,8 @@ import org.tinylog.Logger;
 import org.tinylog.TaggedLogger;
 
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -20,28 +22,33 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 /**
  * Version-scoped catalog of command definitions.
  *
- * <p>The bundled definitions currently form the baseline Minecraft 1.12.2
- * catalog. Vanilla definitions are selected through a version scope and are
- * resolved by command literal; mod definitions are selected through the
- * {@code modLoaded} predicate and keep class-name compatibility for Baubles and
- * Thaumcraft.</p>
+ * <p>Vanilla definitions are selected through per-command min/max version
+ * scopes stored in {@code assets/brigo/commands/scopes.properties}; definitions
+ * whose syntax did not change between releases are shared, while version-only
+ * commands and mod definitions are scoped explicitly. Entries are resolved by
+ * command literal with class-name compatibility retained for adapters and mod
+ * definitions (Baubles and Thaumcraft remain scoped to Minecraft 1.12.2).</p>
  */
 public final class VersionedDefinitions {
     public static final String BASELINE_MINECRAFT_VERSION = "1.12.2";
+
+    private static final String SCOPES_RESOURCE = "/assets/brigo/commands/scopes.properties";
+    private static final String DEFAULT_MINECRAFT_MIN_VERSION = "1.11.2";
 
     private static final TaggedLogger LOGGER = Logger.tag("brigo");
     private static final CommodoreFileReader COMMAND_READER = CommodoreFileReader.builder()
             .withArgumentTypeParser(BrigadierArgumentTypeParser.INSTANCE)
             .withArgumentTypeParser(BrigoArgumentTypeParser.INSTANCE)
             .build();
+    private static final Properties SCOPES = loadScopes();
 
     private final String minecraftVersion;
     private final Map<String, LiteralCommandNode<ISuggestionProvider>> commandsByLiteral = new LinkedHashMap<>();
@@ -131,14 +138,43 @@ public final class VersionedDefinitions {
     }
 
     /**
-     * Baseline 1.12.2 definitions apply to 1.12.2 and newer; Baubles and
-     * Thaumcraft definitions are scoped to 1.12.2 only.
+     * Minecraft definitions use the default shared scope from
+     * {@code scopes.properties}, overridden per command class by optional
+     * {@code <class>.min} / {@code <class>.max} entries. Baubles and Thaumcraft
+     * definitions remain scoped to 1.12.2 only.
      */
     private static DefinitionScope scopeFor(CompatMod mod, String commandClass) {
-        if ("minecraft".equals(mod.identifier())) {
-            return new DefinitionScope(BASELINE_MINECRAFT_VERSION, null);
+        if (!"minecraft".equals(mod.identifier())) {
+            return new DefinitionScope(BASELINE_MINECRAFT_VERSION, BASELINE_MINECRAFT_VERSION);
         }
-        return new DefinitionScope(BASELINE_MINECRAFT_VERSION, BASELINE_MINECRAFT_VERSION);
+
+        String defaultMin = SCOPES.getProperty("minecraft.min", DEFAULT_MINECRAFT_MIN_VERSION);
+        String defaultMax = SCOPES.getProperty("minecraft.max");
+
+        String classMin = SCOPES.getProperty(commandClass + ".min");
+        String classMax = SCOPES.getProperty(commandClass + ".max");
+
+        return new DefinitionScope(
+                classMin != null ? classMin : defaultMin,
+                classMax != null ? classMax : defaultMax
+        );
+    }
+
+    private static Properties loadScopes() {
+        Properties properties = new Properties();
+        InputStream stream = VersionedDefinitions.class.getResourceAsStream(SCOPES_RESOURCE);
+        if (stream == null) {
+            LOGGER.warn("Missing command definition scope metadata: {}", SCOPES_RESOURCE);
+            return properties;
+        }
+
+        try (InputStream in = stream;
+             InputStreamReader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+            properties.load(reader);
+        } catch (Exception e) {
+            LOGGER.error("Failed to load command definition scope metadata", e);
+        }
+        return properties;
     }
 
     private static String normalizeVersion(String minecraftVersion) {

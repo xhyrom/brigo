@@ -18,6 +18,7 @@ public class MinecraftMod implements CompatMod {
     public Collection<String> commands() {
         return Arrays.asList(
                 // Server commands
+                "net.minecraft.command.server.CommandAchievement",
                 "net.minecraft.command.server.CommandBanIp",
                 "net.minecraft.command.server.CommandBanPlayer",
                 "net.minecraft.command.server.CommandBroadcast",

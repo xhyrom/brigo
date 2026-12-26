@@ -35,6 +35,10 @@ public interface ISuggestionProvider {
         return Collections.emptyList();
     }
 
+    default boolean isBooleanGameRule(String rule) {
+        return false;
+    }
+
     CompletableFuture<Suggestions> getSuggestionsFromServer(CommandContext<ISuggestionProvider> context, SuggestionsBuilder suggestionsBuilder);
     CompletableFuture<Suggestions> getSuggestionsFromServer();
 

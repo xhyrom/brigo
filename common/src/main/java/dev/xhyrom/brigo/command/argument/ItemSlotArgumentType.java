@@ -1,15 +1,40 @@
 package dev.xhyrom.brigo.command.argument;
 
 import com.google.common.collect.Lists;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.ParsedCommandNode;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 public final class ItemSlotArgumentType extends BrigoArgumentType {
     private static final ItemSlotArgumentType INSTANCE = new ItemSlotArgumentType();
-    private static final Collection<String> SLOTS = createSlots();
+    private static final Collection<String> BLOCK_SLOTS;
+    private static final Collection<String> ENTITY_SLOTS;
+
+    static {
+        List<String> blockSlots = Lists.newArrayList();
+        addRange(blockSlots, "slot.container.", 0, 53);
+        BLOCK_SLOTS = Collections.unmodifiableList(blockSlots);
+
+        List<String> entitySlots = Lists.newArrayList();
+        entitySlots.addAll(Arrays.asList(
+                "slot.weapon", "slot.weapon.mainhand", "slot.weapon.offhand",
+                "slot.armor.head", "slot.armor.chest", "slot.armor.legs", "slot.armor.feet",
+                "slot.horse", "slot.horse.saddle", "slot.horse.armor", "slot.horse.chest"
+        ));
+        addRange(entitySlots, "slot.hotbar.", 0, 8);
+        addRange(entitySlots, "slot.inventory.", 0, 26);
+        addRange(entitySlots, "slot.enderchest.", 0, 26);
+        addRange(entitySlots, "slot.horse.", 0, 14);
+        addRange(entitySlots, "slot.villager.", 0, 7);
+        ENTITY_SLOTS = Collections.unmodifiableList(entitySlots);
+    }
 
     private ItemSlotArgumentType() {
     }
@@ -19,24 +44,24 @@ public final class ItemSlotArgumentType extends BrigoArgumentType {
     }
 
     @Override
-    protected Collection<String> getCandidates(Object source) {
-        return SLOTS;
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        boolean block = false;
+        boolean entity = false;
+        for (ParsedCommandNode<S> node : context.getNodes()) {
+            String name = node.getNode().getName();
+            if ("block".equals(name)) block = true;
+            else if ("entity".equals(name)) entity = true;
+        }
+
+        if (block) suggest(builder, BLOCK_SLOTS);
+        else if (entity) suggest(builder, ENTITY_SLOTS);
+        else suggest(builder, ENTITY_SLOTS);
+        return builder.buildFuture();
     }
 
-    private static Collection<String> createSlots() {
-        List<String> slots = Lists.newArrayList();
-        slots.addAll(Arrays.asList(
-                "slot.weapon", "slot.weapon.mainhand", "slot.weapon.offhand",
-                "slot.armor.head", "slot.armor.chest", "slot.armor.legs", "slot.armor.feet",
-                "slot.horse.saddle", "slot.horse.armor", "slot.horse.chest", "slot.horse"
-        ));
-        addRange(slots, "slot.hotbar.", 0, 8);
-        addRange(slots, "slot.inventory.", 0, 26);
-        addRange(slots, "slot.enderchest.", 0, 26);
-        addRange(slots, "slot.container.", 0, 53);
-        addRange(slots, "slot.horse.", 0, 14);
-        addRange(slots, "slot.villager.", 0, 7);
-        return Collections.unmodifiableList(slots);
+    @Override
+    protected Collection<String> getCandidates(Object source) {
+        return ENTITY_SLOTS;
     }
 
     private static void addRange(List<String> slots, String prefix, int min, int max) {

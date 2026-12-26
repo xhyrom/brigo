@@ -6,6 +6,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -39,6 +40,23 @@ public abstract class BrigoArgumentType implements ArgumentType<String> {
 
     protected Collection<String> getCandidates(Object source) {
         return Collections.emptyList();
+    }
+
+    @Nullable
+    @SuppressWarnings("unchecked")
+    protected static <T> T findArgument(CommandContext<?> context, String name, Class<T> type) {
+        CommandContext<?> current = context;
+        while (current != null) {
+            try {
+                Object argument = current.getArgument(name, Object.class);
+                if (type.isInstance(argument)) {
+                    return (T) argument;
+                }
+            } catch (IllegalArgumentException ignored) {
+            }
+            current = current.getChild();
+        }
+        return null;
     }
 
     protected static void suggest(SuggestionsBuilder builder, Collection<String> candidates) {

@@ -173,7 +173,7 @@ scoreboard {
             }
             team brigo:team {
                 option brigo:team_option {
-                    value brigadier:string single_word;
+                    value brigo:team_option_value;
                 }
             }
         }

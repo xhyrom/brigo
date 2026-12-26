@@ -156,6 +156,18 @@ public class ClientSuggestionProvider implements ISuggestionProvider {
     }
 
     @Override
+    public boolean isBooleanGameRule(String rule) {
+        try {
+            return this.mc != null
+                    && this.mc.world != null
+                    && rule != null
+                    && this.mc.world.getGameRules().areSameType(rule, net.minecraft.world.GameRules.ValueType.BOOLEAN_VALUE);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    @Override
     public BlockPos getTargetedBlockPos() {
         try {
             if (this.mc != null && this.mc.objectMouseOver != null &&

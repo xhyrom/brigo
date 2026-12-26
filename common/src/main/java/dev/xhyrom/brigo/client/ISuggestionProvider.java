@@ -37,6 +37,10 @@ public interface ISuggestionProvider {
         return Collections.emptyList();
     }
 
+    default boolean isBooleanGameRule(String rule) {
+        return false;
+    }
+
     default BlockPos getTargetedBlockPos() {
         return null;
     }

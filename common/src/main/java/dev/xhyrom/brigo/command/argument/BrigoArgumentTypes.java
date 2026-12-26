@@ -46,6 +46,8 @@ public final class BrigoArgumentTypes {
         register("team_option", TeamOptionArgumentType.class, TeamOptionArgumentType::teamOption);
         register("scoreboard_criteria", ScoreCriteriaArgumentType.class, ScoreCriteriaArgumentType::scoreCriteria);
         register("stats_type", StatTypeArgumentType.class, StatTypeArgumentType::statType);
+        register("team_option_value", TeamOptionValueArgumentType.class, TeamOptionValueArgumentType::teamOptionValue);
+        register("gamerule_value", GameRuleValueArgumentType.class, GameRuleValueArgumentType::gameRuleValue);
     }
 
     private BrigoArgumentTypes() {

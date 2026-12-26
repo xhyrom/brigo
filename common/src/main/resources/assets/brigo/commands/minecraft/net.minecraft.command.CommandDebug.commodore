@@ -1,0 +1,4 @@
+debug {
+    start;
+    stop;
+}

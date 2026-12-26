@@ -1,0 +1,37 @@
+worldborder {
+    add {
+        distance brigadier:double;
+        distance brigadier:double {
+            time brigadier:integer;
+        }
+    }
+    set {
+        distance brigadier:double;
+        distance brigadier:double {
+            time brigadier:integer;
+        }
+    }
+    center {
+        x brigo:coordinate;
+        x brigo:coordinate {
+            z brigo:coordinate;
+        }
+    }
+    damage {
+        buffer {
+            distance brigadier:double;
+        }
+        amount {
+            damagePerBlock brigadier:float;
+        }
+    }
+    get;
+    warning {
+        distance {
+            distance brigadier:integer;
+        }
+        time {
+            time brigadier:integer;
+        }
+    }
+}

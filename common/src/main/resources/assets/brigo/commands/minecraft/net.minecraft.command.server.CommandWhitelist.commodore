@@ -3,10 +3,10 @@ whitelist {
     off;
     list;
     add {
-        player brigadier:string single_word;
+        player brigo:player;
     }
     remove {
-        player brigadier:string single_word;
+        player brigo:player;
     }
     reload;
 }

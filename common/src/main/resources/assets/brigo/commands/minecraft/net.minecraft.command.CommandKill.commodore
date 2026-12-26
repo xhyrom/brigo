@@ -1,0 +1,3 @@
+kill {
+    player brigo:entity;
+}

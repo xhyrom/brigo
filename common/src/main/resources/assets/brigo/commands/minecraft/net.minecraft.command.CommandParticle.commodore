@@ -1,0 +1,146 @@
+particle {
+    name brigo:particle;
+    name brigo:particle {
+        x brigo:coordinate;
+    }
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate;
+        }
+    }
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate;
+            }
+        }
+    }
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    xd brigadier:double;
+                }
+            }
+        }
+    }
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    xd brigadier:double {
+                        yd brigadier:double;
+                    }
+                }
+            }
+        }
+    }
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    xd brigadier:double {
+                        yd brigadier:double {
+                            zd brigadier:double;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    xd brigadier:double {
+                        yd brigadier:double {
+                            zd brigadier:double {
+                                speed brigadier:double;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    xd brigadier:double {
+                        yd brigadier:double {
+                            zd brigadier:double {
+                                speed brigadier:double {
+                                    count brigadier:integer;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    xd brigadier:double {
+                        yd brigadier:double {
+                            zd brigadier:double {
+                                speed brigadier:double {
+                                    count brigadier:integer {
+                                        mode brigo:particle_mode;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    xd brigadier:double {
+                        yd brigadier:double {
+                            zd brigadier:double {
+                                speed brigadier:double {
+                                    count brigadier:integer {
+                                        mode brigo:particle_mode {
+                                            player brigo:player;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    name brigo:particle {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    xd brigadier:double {
+                        yd brigadier:double {
+                            zd brigadier:double {
+                                speed brigadier:double {
+                                    count brigadier:integer {
+                                        mode brigo:particle_mode {
+                                            player brigo:player {
+                                                params brigadier:string greedy_phrase;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

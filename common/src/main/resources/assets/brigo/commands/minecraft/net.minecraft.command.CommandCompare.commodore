@@ -1,0 +1,102 @@
+testforblocks {
+    x1 brigo:coordinate;
+    x1 brigo:coordinate {
+        y1 brigo:coordinate;
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate;
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate;
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate;
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate;
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            x brigo:coordinate;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            x brigo:coordinate {
+                                y brigo:coordinate;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            x brigo:coordinate {
+                                y brigo:coordinate {
+                                    z brigo:coordinate;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            x brigo:coordinate {
+                                y brigo:coordinate {
+                                    z brigo:coordinate {
+                                        mode brigo:compare_mode;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

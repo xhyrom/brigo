@@ -1,0 +1,44 @@
+stats {
+    entity {
+        selector brigo:entity;
+        selector brigo:entity {
+            set {
+                stat brigo:stats_type {
+                    selector brigo:entity {
+                        objective brigo:objective;
+                    }
+                }
+            }
+            clear {
+                stat brigo:stats_type;
+            }
+        }
+    }
+    block {
+        x brigo:coordinate;
+        x brigo:coordinate {
+            y brigo:coordinate;
+        }
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate;
+            }
+        }
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    set {
+                        stat brigo:stats_type {
+                            selector brigo:entity {
+                                objective brigo:objective;
+                            }
+                        }
+                    }
+                    clear {
+                        stat brigo:stats_type;
+                    }
+                }
+            }
+        }
+    }
+}

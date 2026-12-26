@@ -1,0 +1,181 @@
+scoreboard {
+    objectives {
+        list;
+        add {
+            name brigadier:string single_word;
+            name brigadier:string single_word {
+                criteria brigo:scoreboard_criteria;
+            }
+            name brigadier:string single_word {
+                criteria brigo:scoreboard_criteria {
+                    displayName brigadier:string greedy_phrase;
+                }
+            }
+        }
+        remove {
+            objective brigo:objective;
+        }
+        setdisplay {
+            slot brigo:scoreboard_slot;
+            slot brigo:scoreboard_slot {
+                objective brigo:objective;
+            }
+        }
+    }
+    players {
+        list;
+        list {
+            player brigo:player;
+        }
+        set {
+            player brigo:player;
+            player brigo:player {
+                objective brigo:objective;
+            }
+            player brigo:player {
+                objective brigo:objective {
+                    score brigadier:integer {
+                        dataTag brigadier:string greedy_phrase;
+                    }
+                }
+            }
+        }
+        add {
+            player brigo:player;
+            player brigo:player {
+                objective brigo:objective;
+            }
+            player brigo:player {
+                objective brigo:objective {
+                    count brigadier:integer {
+                        dataTag brigadier:string greedy_phrase;
+                    }
+                }
+            }
+        }
+        remove {
+            player brigo:player;
+            player brigo:player {
+                objective brigo:objective;
+            }
+            player brigo:player {
+                objective brigo:objective {
+                    count brigadier:integer {
+                        dataTag brigadier:string greedy_phrase;
+                    }
+                }
+            }
+        }
+        reset {
+            player brigo:player;
+            player brigo:player {
+                objective brigo:objective;
+            }
+        }
+        enable {
+            player brigo:player;
+            player brigo:player {
+                trigger brigo:objective;
+            }
+        }
+        test {
+            player brigo:player;
+            player brigo:player {
+                objective brigo:objective;
+            }
+            player brigo:player {
+                objective brigo:objective {
+                    min brigadier:integer;
+                }
+            }
+            player brigo:player {
+                objective brigo:objective {
+                    min brigadier:integer {
+                        max brigadier:integer;
+                    }
+                }
+            }
+        }
+        tag {
+            selector brigo:entity;
+            selector brigo:entity {
+                list;
+                add {
+                    tag brigadier:string single_word {
+                        dataTag brigadier:string greedy_phrase;
+                    }
+                }
+                remove {
+                    tag brigadier:string single_word {
+                        dataTag brigadier:string greedy_phrase;
+                    }
+                }
+            }
+        }
+        operation {
+            targetName brigo:score_holder;
+            targetName brigo:score_holder {
+                targetObjective brigo:objective;
+            }
+            targetName brigo:score_holder {
+                targetObjective brigo:objective {
+                    operation brigo:scoreboard_operation;
+                }
+            }
+            targetName brigo:score_holder {
+                targetObjective brigo:objective {
+                    operation brigo:scoreboard_operation {
+                        selector brigo:entity;
+                    }
+                }
+            }
+            targetName brigo:score_holder {
+                targetObjective brigo:objective {
+                    operation brigo:scoreboard_operation {
+                        selector brigo:entity {
+                            objective brigo:objective;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    teams {
+        list;
+        list {
+            team brigo:team;
+        }
+        add {
+            team brigo:team;
+            team brigo:team {
+                displayName brigadier:string greedy_phrase;
+            }
+        }
+        remove {
+            team brigo:team;
+        }
+        empty {
+            team brigo:team;
+        }
+        join {
+            team brigo:team;
+            team brigo:team {
+                player brigo:player;
+            }
+        }
+        leave {
+            player brigo:player;
+        }
+        option {
+            team brigo:team;
+            team brigo:team {
+                option brigo:team_option;
+            }
+            team brigo:team {
+                option brigo:team_option {
+                    value brigadier:string single_word;
+                }
+            }
+        }
+    }
+}

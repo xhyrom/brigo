@@ -1,0 +1,13 @@
+function {
+    name brigadier:string single_word;
+    name brigadier:string single_word {
+        if {
+            selector brigo:entity;
+        }
+    }
+    name brigadier:string single_word {
+        unless {
+            selector brigo:entity;
+        }
+    }
+}

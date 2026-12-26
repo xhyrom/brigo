@@ -36,7 +36,13 @@ public class SuggestionProviders {
     }
 
     public static SuggestionProvider<ISuggestionProvider> safelySwap(SuggestionProvider<ISuggestionProvider> suggestionProvider) {
+        if (suggestionProvider == null) return ASK_SERVER;
         return suggestionProvider instanceof Wrapper ? suggestionProvider : ASK_SERVER;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <S extends ISuggestionProvider> SuggestionProvider<S> askServer() {
+        return (SuggestionProvider<S>) ASK_SERVER;
     }
 
     static {

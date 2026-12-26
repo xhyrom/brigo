@@ -1,0 +1,38 @@
+testforblock {
+    x brigo:coordinate;
+    x brigo:coordinate {
+        y brigo:coordinate;
+    }
+    x brigo:coordinate {
+        y brigo:coordinate {
+            z brigo:coordinate;
+        }
+    }
+    x brigo:coordinate {
+        y brigo:coordinate {
+            z brigo:coordinate {
+                block brigo:block;
+            }
+        }
+    }
+    x brigo:coordinate {
+        y brigo:coordinate {
+            z brigo:coordinate {
+                block brigo:block {
+                    dataValue brigadier:integer;
+                }
+            }
+        }
+    }
+    x brigo:coordinate {
+        y brigo:coordinate {
+            z brigo:coordinate {
+                block brigo:block {
+                    dataValue brigadier:integer {
+                        dataTag brigadier:string greedy_phrase;
+                    }
+                }
+            }
+        }
+    }
+}

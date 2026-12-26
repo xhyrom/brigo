@@ -1,0 +1,171 @@
+clone {
+    x1 brigo:coordinate;
+    x1 brigo:coordinate {
+        y1 brigo:coordinate;
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate;
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate;
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate;
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate;
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            x brigo:coordinate;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            x brigo:coordinate {
+                                y brigo:coordinate;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            x brigo:coordinate {
+                                y brigo:coordinate {
+                                    z brigo:coordinate;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            x brigo:coordinate {
+                                y brigo:coordinate {
+                                    z brigo:coordinate {
+                                        maskMode brigo:clone_mask_mode;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            x brigo:coordinate {
+                                y brigo:coordinate {
+                                    z brigo:coordinate {
+                                        maskMode brigo:clone_mask_mode {
+                                            cloneMode brigo:clone_mode;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            x brigo:coordinate {
+                                y brigo:coordinate {
+                                    z brigo:coordinate {
+                                        maskMode brigo:clone_mask_mode {
+                                            cloneMode brigo:clone_mode {
+                                                tileName brigo:block;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            x brigo:coordinate {
+                                y brigo:coordinate {
+                                    z brigo:coordinate {
+                                        maskMode brigo:clone_mask_mode {
+                                            cloneMode brigo:clone_mode {
+                                                tileName brigo:block {
+                                                    tileData brigadier:integer;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

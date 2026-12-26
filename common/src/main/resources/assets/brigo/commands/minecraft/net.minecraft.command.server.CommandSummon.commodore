@@ -1,0 +1,27 @@
+summon {
+    entityName brigo:entity_name;
+    entityName brigo:entity_name {
+        x brigo:coordinate;
+    }
+    entityName brigo:entity_name {
+        x brigo:coordinate {
+            y brigo:coordinate;
+        }
+    }
+    entityName brigo:entity_name {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate;
+            }
+        }
+    }
+    entityName brigo:entity_name {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    dataTag brigadier:string greedy_phrase;
+                }
+            }
+        }
+    }
+}

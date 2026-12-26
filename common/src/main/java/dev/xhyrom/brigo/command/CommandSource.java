@@ -5,7 +5,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import dev.xhyrom.brigo.client.ISuggestionProvider;
 import net.minecraft.command.ICommandSender;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -23,18 +23,24 @@ public class CommandSource implements ISuggestionProvider {
         return new CommandSource(sender);
     }
 
+    public ICommandSender getSender() {
+        return this.sender;
+    }
+
     @Override
     public Collection<String> getPlayerNames() {
-        return Arrays.asList(this.sender.getServer().getOnlinePlayerNames());
+        MinecraftServer server = this.sender == null ? null : this.sender.getServer();
+        String[] names = server == null ? null : server.getOnlinePlayerNames();
+        return names == null ? Collections.emptyList() : Arrays.asList(names);
     }
 
     @Override
     public CompletableFuture<Suggestions> getSuggestionsFromServer(CommandContext<ISuggestionProvider> context, SuggestionsBuilder suggestionsBuilder) {
-        return null;
+        return suggestionsBuilder.buildFuture();
     }
 
     @Override
     public CompletableFuture<Suggestions> getSuggestionsFromServer() {
-        return null;
+        return Suggestions.empty();
     }
 }

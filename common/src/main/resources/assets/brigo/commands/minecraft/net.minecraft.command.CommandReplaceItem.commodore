@@ -1,0 +1,106 @@
+replaceitem {
+    block {
+        x brigo:coordinate;
+        x brigo:coordinate {
+            y brigo:coordinate;
+        }
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate;
+            }
+        }
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    slot brigo:item_slot;
+                }
+            }
+        }
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    slot brigo:item_slot {
+                        item brigo:item;
+                    }
+                }
+            }
+        }
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    slot brigo:item_slot {
+                        item brigo:item {
+                            amount brigadier:integer;
+                        }
+                    }
+                }
+            }
+        }
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    slot brigo:item_slot {
+                        item brigo:item {
+                            amount brigadier:integer {
+                                data brigadier:integer;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    slot brigo:item_slot {
+                        item brigo:item {
+                            amount brigadier:integer {
+                                data brigadier:integer {
+                                    dataTag brigadier:string greedy_phrase;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    entity {
+        selector brigo:entity;
+        selector brigo:entity {
+            slot brigo:item_slot;
+        }
+        selector brigo:entity {
+            slot brigo:item_slot {
+                item brigo:item;
+            }
+        }
+        selector brigo:entity {
+            slot brigo:item_slot {
+                item brigo:item {
+                    amount brigadier:integer;
+                }
+            }
+        }
+        selector brigo:entity {
+            slot brigo:item_slot {
+                item brigo:item {
+                    amount brigadier:integer {
+                        data brigadier:integer;
+                    }
+                }
+            }
+        }
+        selector brigo:entity {
+            slot brigo:item_slot {
+                item brigo:item {
+                    amount brigadier:integer {
+                        data brigadier:integer {
+                            dataTag brigadier:string greedy_phrase;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

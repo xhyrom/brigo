@@ -1,0 +1,38 @@
+teleport {
+    entity brigo:entity;
+    entity brigo:entity {
+        x brigo:coordinate;
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate;
+        }
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate;
+            }
+        }
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    yRot brigo:coordinate;
+                }
+            }
+        }
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    yRot brigo:coordinate {
+                        xRot brigo:coordinate;
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,132 @@
+execute {
+    entity brigo:entity;
+    entity brigo:entity {
+        x brigo:coordinate;
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate;
+        }
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate;
+            }
+        }
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    detect;
+                }
+            }
+        }
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    detect {
+                        x brigo:coordinate;
+                    }
+                }
+            }
+        }
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    detect {
+                        x brigo:coordinate {
+                            y brigo:coordinate;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    detect {
+                        x brigo:coordinate {
+                            y brigo:coordinate {
+                                z brigo:coordinate;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    detect {
+                        x brigo:coordinate {
+                            y brigo:coordinate {
+                                z brigo:coordinate {
+                                    block brigo:block;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    detect {
+                        x brigo:coordinate {
+                            y brigo:coordinate {
+                                z brigo:coordinate {
+                                    block brigo:block {
+                                        dataValue brigadier:integer;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    detect {
+                        x brigo:coordinate {
+                            y brigo:coordinate {
+                                z brigo:coordinate {
+                                    block brigo:block {
+                                        dataValue brigadier:integer {
+                                            command brigadier:string greedy_phrase;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
+                    command brigadier:string greedy_phrase;
+                }
+            }
+        }
+    }
+}

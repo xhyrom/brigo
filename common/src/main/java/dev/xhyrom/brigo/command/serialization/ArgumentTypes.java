@@ -2,6 +2,7 @@ package dev.xhyrom.brigo.command.serialization;
 
 import com.google.common.collect.Maps;
 import com.mojang.brigadier.arguments.*;
+import dev.xhyrom.brigo.command.argument.*;
 import dev.xhyrom.brigo.command.serialization.serializers.*;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.ResourceLocation;
@@ -39,6 +40,14 @@ public class ArgumentTypes {
         register("brigadier:integer", IntegerArgumentType.class, new IntegerArgumentSerializer());
         register("brigadier:long", LongArgumentType.class, new LongArgumentSerializer());
         register("brigadier:string", StringArgumentType.class, new StringArgumentSerializer());
+
+        for (BrigoArgumentTypes.Entry<?> entry : BrigoArgumentTypes.entries()) {
+            registerBrigo(entry);
+        }
+    }
+
+    private static <T extends ArgumentType<?>> void registerBrigo(BrigoArgumentTypes.Entry<T> entry) {
+        register("brigo:" + entry.getName(), entry.getType(), new EmptyArgumentSerializer<>(entry.getFactory()));
     }
 
     @Nullable

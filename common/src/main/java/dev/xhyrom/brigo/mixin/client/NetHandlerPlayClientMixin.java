@@ -4,13 +4,15 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
-import com.mojang.brigadier.context.StringRange;
 import com.mojang.brigadier.suggestion.Suggestion;
-import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import com.mojang.brigadier.tree.RootCommandNode;
+import dev.xhyrom.brigo.BrigoClient;
 import dev.xhyrom.brigo.accessor.NetHandlerPlayClientExtras;
 import dev.xhyrom.brigo.client.ClientSuggestionProvider;
 import dev.xhyrom.brigo.client.ISuggestionProvider;
 import dev.xhyrom.brigo.client.network.CommandsPacket;
+import dev.xhyrom.brigo.compat.CompatRegistry;
 import dev.xhyrom.brigo.util.SuggestionProviders;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.NetHandlerPlayClient;
@@ -24,10 +26,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Mixin(NetHandlerPlayClient.class)
 public class NetHandlerPlayClientMixin implements NetHandlerPlayClientExtras {
@@ -47,41 +45,54 @@ public class NetHandlerPlayClientMixin implements NetHandlerPlayClientExtras {
 
     @Inject(method = "handleTabComplete", at = @At("TAIL"))
     private void handleTabComplete(SPacketTabComplete packetIn, CallbackInfo ci) {
-        String command = ClientSuggestionProvider.command;
-        String[] matches = packetIn.getMatches();
-
-        int lastSpace = command.lastIndexOf(' ');
-        int replaceStart = (lastSpace == -1) ? 0 : lastSpace + 1;
-        int replaceEnd = command.length();
-        StringRange replacementRange = StringRange.between(replaceStart, replaceEnd);
-
-        List<Suggestion> suggestions = Arrays.stream(matches)
-                .map(match -> new Suggestion(replacementRange, match))
-                .collect(Collectors.toList());
-
-        this.brigo$suggestionsProvider.completeCustomSuggestions(
-                new Suggestions(replacementRange, suggestions)
-        );
+        if (this.brigo$suggestionsProvider != null) {
+            this.brigo$suggestionsProvider.handleTabComplete(packetIn.getMatches());
+        }
     }
-
 
     @Inject(method = "handleCustomPayload", at = @At("TAIL"))
     private void handleCustomPayload(SPacketCustomPayload packetIn, CallbackInfo ci) {
-        if (!packetIn.getChannelName().equals(CommandsPacket.COMMANDS_CHANNEL)) return;
+        if (!CommandsPacket.COMMANDS_CHANNEL.equals(packetIn.getChannelName())) return;
 
-        this.brigo$commands = new CommandDispatcher<>(CommandsPacket.read(packetIn.getBufferData()));
+        if (packetIn.getBufferData() == null) {
+            BrigoClient.LOGGER.error("Received an empty Brigo command tree payload");
+            return;
+        }
+
+        try {
+            RootCommandNode<ISuggestionProvider> root = CommandsPacket.read(packetIn.getBufferData());
+            this.brigo$commands = new CommandDispatcher<>(root);
+        } catch (Throwable t) {
+            BrigoClient.LOGGER.error("Failed to read Brigo command tree from server", t);
+        }
     }
 
-    // Register all commands from vanilla server
+    // Register all commands from vanilla server when Brigo is not installed server-side
     @Inject(method = "handleEntityStatus", at = @At("TAIL"))
     private void handleEntityStatus(SPacketEntityStatus packetIn, CallbackInfo ci) {
         if (!this.brigo$commands.getRoot().getChildren().isEmpty() || brigo$entityStatusReceived) return;
 
         brigo$entityStatusReceived = true;
         brigo$suggestionsProvider().getSuggestionsFromServer().thenAccept(commands -> {
+            if (commands == null || !this.brigo$commands.getRoot().getChildren().isEmpty()) return;
+
             for (Suggestion suggestion : commands.getList()) {
+                String text = suggestion.getText();
+                if (text == null || text.isEmpty()) continue;
+
+                String name = text.startsWith("/") ? text.substring(1) : text;
+                if (name.isEmpty()) continue;
+
+                LiteralCommandNode<ISuggestionProvider> compatCommand =
+                        CompatRegistry.createClientCommand(name);
+
+                if (compatCommand != null) {
+                    brigo$commands.getRoot().addChild(compatCommand);
+                    continue;
+                }
+
                 brigo$commands.register(
-                        LiteralArgumentBuilder.<ISuggestionProvider>literal(suggestion.getText().substring(1))
+                        LiteralArgumentBuilder.<ISuggestionProvider>literal(name)
                                 .then(
                                         RequiredArgumentBuilder.<ISuggestionProvider, String>argument("params", StringArgumentType.greedyString())
                                                 .suggests(SuggestionProviders.ASK_SERVER)

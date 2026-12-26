@@ -1,0 +1,6 @@
+testfor {
+    player brigo:entity;
+    player brigo:entity {
+        dataTag brigadier:string greedy_phrase;
+    }
+}

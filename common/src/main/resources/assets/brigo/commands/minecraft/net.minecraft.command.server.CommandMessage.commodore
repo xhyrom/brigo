@@ -1,0 +1,6 @@
+tell {
+    player brigo:player;
+    player brigo:player {
+        message brigadier:string greedy_phrase;
+    }
+}

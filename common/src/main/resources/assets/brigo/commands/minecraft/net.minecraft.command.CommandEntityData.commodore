@@ -1,0 +1,6 @@
+entitydata {
+    entity brigo:entity;
+    entity brigo:entity {
+        dataTag brigadier:string greedy_phrase;
+    }
+}

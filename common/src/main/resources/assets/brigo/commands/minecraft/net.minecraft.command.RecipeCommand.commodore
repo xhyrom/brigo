@@ -1,0 +1,20 @@
+recipe {
+    give {
+        player brigo:player;
+        player brigo:player {
+            recipe brigo:recipe;
+        }
+        player brigo:player {
+            *;
+        }
+    }
+    take {
+        player brigo:player;
+        player brigo:player {
+            recipe brigo:recipe;
+        }
+        player brigo:player {
+            *;
+        }
+    }
+}

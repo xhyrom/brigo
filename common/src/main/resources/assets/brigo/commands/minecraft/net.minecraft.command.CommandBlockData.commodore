@@ -1,0 +1,18 @@
+blockdata {
+    x brigo:coordinate;
+    x brigo:coordinate {
+        y brigo:coordinate;
+    }
+    x brigo:coordinate {
+        y brigo:coordinate {
+            z brigo:coordinate;
+        }
+    }
+    x brigo:coordinate {
+        y brigo:coordinate {
+            z brigo:coordinate {
+                dataTag brigadier:string greedy_phrase;
+            }
+        }
+    }
+}

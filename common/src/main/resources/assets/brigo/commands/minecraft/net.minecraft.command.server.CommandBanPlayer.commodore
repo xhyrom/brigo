@@ -1,0 +1,6 @@
+ban {
+    player brigo:player;
+    player brigo:player {
+        reason brigadier:string greedy_phrase;
+    }
+}

@@ -1,0 +1,6 @@
+stopsound {
+    player brigo:player;
+    player brigo:player {
+        sound brigo:sound;
+    }
+}

@@ -1,0 +1,11 @@
+enchant {
+    player brigo:player;
+    player brigo:player {
+        enchantment brigo:enchantment;
+    }
+    player brigo:player {
+        enchantment brigo:enchantment {
+            level brigadier:integer;
+        }
+    }
+}

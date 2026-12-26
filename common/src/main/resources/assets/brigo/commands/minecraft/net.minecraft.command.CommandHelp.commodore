@@ -1,0 +1,4 @@
+help {
+    command brigo:command_name;
+    page brigadier:integer;
+}

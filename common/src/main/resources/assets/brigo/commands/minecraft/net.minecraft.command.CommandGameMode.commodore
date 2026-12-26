@@ -1,14 +1,14 @@
 gamemode {
     survival {
-        player brigadier:string single_word;
+        player brigo:player;
     }
     creative {
-        player brigadier:string single_word;
+        player brigo:player;
     }
     adventure {
-        player brigadier:string single_word;
+        player brigo:player;
     }
     spectator {
-        player brigadier:string single_word;
+        player brigo:player;
     }
 }

@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -20,6 +21,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.network.play.server.SPacketCustomPayload;
+import net.minecraft.util.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -166,6 +168,10 @@ public class CommandsPacket {
 
         private PacketReader readEntries() {
             int entryCount = buffer.readVarInt();
+            if (entryCount < 0 || entryCount > buffer.readableBytes()) {
+                throw new IllegalArgumentException("Invalid command tree entry count: " + entryCount);
+            }
+
             for (int i = 0; i < entryCount; i++) {
                 entries.add(readNodeEntry());
             }
@@ -174,6 +180,9 @@ public class CommandsPacket {
 
         private PacketReader readRootIndex() {
             rootIndex = buffer.readVarInt();
+            if (rootIndex < 0 || rootIndex >= entries.size()) {
+                throw new IllegalArgumentException("Invalid command tree root index: " + rootIndex);
+            }
             return this;
         }
 
@@ -198,6 +207,10 @@ public class CommandsPacket {
             int[] childIndices = buffer.readVarIntArray();
             int redirectIndex = (flags & FLAG_HAS_REDIRECT) != 0 ? buffer.readVarInt() : -1;
 
+            if (childIndices == null) {
+                throw new IllegalArgumentException("Invalid child index array");
+            }
+
             ArgumentBuilder<ISuggestionProvider, ?> builder = createBuilder(flags);
 
             return new NodeEntry(builder, flags, redirectIndex, childIndices);
@@ -208,6 +221,9 @@ public class CommandsPacket {
             int nodeType = flags & 3;
 
             switch (nodeType) {
+                case NODE_TYPE_ROOT:
+                    return null;
+
                 case NODE_TYPE_LITERAL:
                     return LiteralArgumentBuilder.literal(buffer.readString(32767));
 
@@ -215,7 +231,7 @@ public class CommandsPacket {
                     return createArgumentBuilder(flags);
 
                 default:
-                    return null; // Root node
+                    throw new IllegalArgumentException("Unknown command node type: " + nodeType);
             }
         }
 
@@ -223,14 +239,22 @@ public class CommandsPacket {
         private RequiredArgumentBuilder<ISuggestionProvider, ?> createArgumentBuilder(byte flags) {
             String name = buffer.readString(32767);
             ArgumentType<?> argumentType = ArgumentTypes.deserialize(buffer);
+            ResourceLocation suggestionsId = (flags & FLAG_HAS_SUGGESTIONS) != 0
+                    ? buffer.readResourceLocation()
+                    : null;
 
-            if (argumentType == null) return null;
+            if (argumentType == null) {
+                // Unknown argument types are still usable as a greedy argument with
+                // server-provided suggestions instead of dropping the whole branch and
+                // leaving the buffer out of sync.
+                argumentType = StringArgumentType.greedyString();
+            }
 
             RequiredArgumentBuilder<ISuggestionProvider, ?> builder =
                     RequiredArgumentBuilder.argument(name, argumentType);
 
-            if ((flags & FLAG_HAS_SUGGESTIONS) != 0) {
-                builder.suggests(SuggestionProviders.get(buffer.readResourceLocation()));
+            if (suggestionsId != null) {
+                builder.suggests(SuggestionProviders.get(suggestionsId));
             }
 
             return builder;
@@ -255,11 +279,18 @@ public class CommandsPacket {
         boolean tryBuild(List<NodeEntry> allEntries) {
             if (node != null) return true;
 
+            if (redirectIndex >= allEntries.size()) {
+                throw new IllegalArgumentException("Invalid redirect index: " + redirectIndex);
+            }
+
             if (redirectIndex >= 0 && allEntries.get(redirectIndex).node == null) {
                 return false;
             }
 
             for (int childIndex : childIndices) {
+                if (childIndex < 0 || childIndex >= allEntries.size()) {
+                    throw new IllegalArgumentException("Invalid child index: " + childIndex);
+                }
                 if (allEntries.get(childIndex).node == null) {
                     return false;
                 }

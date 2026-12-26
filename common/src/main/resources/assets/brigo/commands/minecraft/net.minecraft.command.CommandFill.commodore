@@ -1,0 +1,142 @@
+fill {
+    x1 brigo:coordinate;
+    x1 brigo:coordinate {
+        y1 brigo:coordinate;
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate;
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate;
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate;
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate;
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            block brigo:block;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            block brigo:block {
+                                dataValue brigadier:integer;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            block brigo:block {
+                                dataValue brigadier:integer {
+                                    oldBlockHandling brigo:fill_mode;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            block brigo:block {
+                                dataValue brigadier:integer {
+                                    oldBlockHandling brigo:fill_mode {
+                                        dataTag brigadier:string greedy_phrase;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            block brigo:block {
+                                dataValue brigadier:integer {
+                                    oldBlockHandling brigo:fill_mode {
+                                        replaceTileName brigo:block;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    x1 brigo:coordinate {
+        y1 brigo:coordinate {
+            z1 brigo:coordinate {
+                x2 brigo:coordinate {
+                    y2 brigo:coordinate {
+                        z2 brigo:coordinate {
+                            block brigo:block {
+                                dataValue brigadier:integer {
+                                    oldBlockHandling brigo:fill_mode {
+                                        replaceTileName brigo:block {
+                                            replaceDataValue brigadier:integer;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

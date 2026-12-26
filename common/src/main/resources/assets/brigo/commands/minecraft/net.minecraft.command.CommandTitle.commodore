@@ -1,0 +1,22 @@
+title {
+    player brigo:player {
+        clear;
+        reset;
+        title {
+            title brigadier:string greedy_phrase;
+        }
+        subtitle {
+            title brigadier:string greedy_phrase;
+        }
+        actionbar {
+            title brigadier:string greedy_phrase;
+        }
+        times {
+            fadeIn brigadier:integer {
+                stay brigadier:integer {
+                    fadeOut brigadier:integer;
+                }
+            }
+        }
+    }
+}

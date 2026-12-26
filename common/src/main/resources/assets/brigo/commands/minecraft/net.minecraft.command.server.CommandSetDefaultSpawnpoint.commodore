@@ -1,0 +1,11 @@
+setworldspawn {
+    x brigo:coordinate;
+    x brigo:coordinate {
+        y brigo:coordinate;
+    }
+    x brigo:coordinate {
+        y brigo:coordinate {
+            z brigo:coordinate;
+        }
+    }
+}

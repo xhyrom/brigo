@@ -1,0 +1,3 @@
+say {
+    message brigadier:string greedy_phrase;
+}

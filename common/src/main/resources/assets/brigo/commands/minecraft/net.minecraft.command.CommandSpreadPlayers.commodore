@@ -1,0 +1,38 @@
+spreadplayers {
+    x brigo:coordinate;
+    x brigo:coordinate {
+        z brigo:coordinate;
+    }
+    x brigo:coordinate {
+        z brigo:coordinate {
+            spreadDistance brigadier:float;
+        }
+    }
+    x brigo:coordinate {
+        z brigo:coordinate {
+            spreadDistance brigadier:float {
+                maxRange brigadier:float;
+            }
+        }
+    }
+    x brigo:coordinate {
+        z brigo:coordinate {
+            spreadDistance brigadier:float {
+                maxRange brigadier:float {
+                    respectTeams brigadier:bool;
+                }
+            }
+        }
+    }
+    x brigo:coordinate {
+        z brigo:coordinate {
+            spreadDistance brigadier:float {
+                maxRange brigadier:float {
+                    respectTeams brigadier:bool {
+                        player brigo:player;
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,35 @@
+effect {
+    player brigo:player;
+    player brigo:player {
+        effect brigo:effect;
+    }
+    player brigo:player {
+        effect brigo:effect {
+            seconds brigadier:integer;
+        }
+    }
+    player brigo:player {
+        effect brigo:effect {
+            seconds brigadier:integer {
+                amplifier brigadier:integer;
+            }
+        }
+    }
+    player brigo:player {
+        effect brigo:effect {
+            seconds brigadier:integer {
+                amplifier brigadier:integer {
+                    hideParticles brigadier:bool;
+                }
+            }
+        }
+    }
+    player brigo:player {
+        clear;
+    }
+    player brigo:player {
+        clear {
+            effect brigo:effect;
+        }
+    }
+}

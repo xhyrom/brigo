@@ -1,0 +1,27 @@
+clear {
+    player brigo:player;
+    player brigo:player {
+        item brigo:item;
+    }
+    player brigo:player {
+        item brigo:item {
+            data brigadier:integer;
+        }
+    }
+    player brigo:player {
+        item brigo:item {
+            data brigadier:integer {
+                maxCount brigadier:integer;
+            }
+        }
+    }
+    player brigo:player {
+        item brigo:item {
+            data brigadier:integer {
+                maxCount brigadier:integer {
+                    dataTag brigadier:string greedy_phrase;
+                }
+            }
+        }
+    }
+}

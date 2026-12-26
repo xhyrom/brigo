@@ -1,0 +1,6 @@
+ban-ip {
+    ip brigadier:string single_word;
+    ip brigadier:string single_word {
+        reason brigadier:string greedy_phrase;
+    }
+}

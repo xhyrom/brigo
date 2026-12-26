@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+
+- Added complete command definitions for all vanilla Minecraft 1.12.2 commands with typed argument suggestions and syntax highlighting
+- Added client-side fallback command trees for vanilla servers without Brigo installed, plus server command tree sync with permission filtering and live Tab refresh
+- Added local suggestions for command names, players and entity selectors, items, blocks, entities, effects, enchantments, sounds, particles, scoreboard objectives/teams/operations/slots, recipes, advancements, gamerules, item slots and command modes
+- Added context-aware suggestions for targeted block coordinates and `~`, gamerule booleans, scoreboard team option values and block/entity `replaceitem` slots
+- Scoreboard objective suggestions now query the server so newly created objectives appear before they are displayed
+- Added configurable client settings in `config/brigo.properties` for enabling Brigo, auto-opening suggestions, line limit, anchor position, fill color, ghost preview, usage hints and server suggestion requests
+- Improved suggestion UI with click-outside dismissal, scrolling anywhere, visible selection tracking and left-click-only selection
+- Fixed command tree handling for unknown and custom argument types, offline player list updates and Forge's Java 9+ module descriptor compatibility
+- Fixed `/stats`, `/scoreboard`, `/advancement`, `/teleport` and trailing-whitespace command parsing and suggestion issues
+
 ## 1.1.1
 
 - Fixed history scrolling to skip commands when no suggestions are shown

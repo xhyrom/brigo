@@ -8,6 +8,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import dev.xhyrom.brigo.command.serialization.ArgumentTypes;
@@ -134,6 +135,10 @@ public final class BrigoRuntime {
      * old/incompatible Brigo versions and malformed bytes are rejected and the
      * local dispatcher stays intact, so local/vanilla fallback handling
      * continues without desynchronizing.</p>
+     *
+     * <p>Thread safety: call from the packet-handler thread; the dispatcher
+     * reference is swapped atomically (never mutated in place), so the client
+     * thread can keep parsing the previous tree.</p>
      */
     public static void handlePayload(byte[] bytes) {
         if (dispatcher == null) {
@@ -145,20 +150,34 @@ public final class BrigoRuntime {
             return;
         }
 
+        RootCommandNode<ISuggestionProvider> root;
         try {
-            RootCommandNode<ISuggestionProvider> root = CommandTreeCodec.decode(bytes);
-            dispatcher = new CommandDispatcher<>(root);
-            LOGGER.info("Loaded server command tree ({} root commands).", root.getChildren().size());
+            root = CommandTreeCodec.decode(bytes);
         } catch (ProtocolException e) {
             // Old/incompatible/malformed payload: keep the local dispatcher so
             // local and vanilla handling continue.
             LOGGER.warn(e, "Ignoring incompatible Brigo command tree payload: {}", e.getMessage());
+            return;
         }
+
+        // Swap the whole dispatcher (never mutate a live tree): the client
+        // thread may be parsing the previous one right now.
+        synchronized (BrigoRuntime.class) {
+            dispatcher = new CommandDispatcher<>(root);
+        }
+        LOGGER.info("Loaded server command tree ({} root commands).", root.getChildren().size());
     }
 
     /**
      * Drains the oldest pending server tab-completion request with the
      * server's matches. Extra responses without a pending request are ignored.
+     *
+     * <p>Thread safety: call this from the thread that owns the suggestion
+     * session (the client thread the packet handler schedules onto). The queue
+     * itself is synchronized, but completions run inline on the calling
+     * thread — the suggestion session updates its UI state and fallback
+     * registration swaps the dispatcher, so no live command tree is ever
+     * mutated in place.</p>
      */
     public static void handleTabComplete(String[] matches) {
         TAB_COMPLETES.complete(matches);
@@ -184,8 +203,10 @@ public final class BrigoRuntime {
      * when no command tree payload has arrived (vanilla servers without Brigo).
      *
      * <p>Known commands reuse their compatibility definition; everything else
-     * gets a generic greedy argument with server-side suggestions. Only fires
-     * once per runtime initialization and only while the dispatcher is empty.</p>
+     * gets a generic greedy argument with server-side suggestions. Fires while
+     * the dispatcher is empty and no fallback attempt is in flight; an attempt
+     * that yields nothing usable (including a send that failed) allows a later
+     * call to retry.</p>
      */
     public static synchronized void ensureFallbackCommands() {
         CommandDispatcher<ISuggestionProvider> current = dispatcher;
@@ -201,7 +222,6 @@ public final class BrigoRuntime {
             return;
         }
 
-        fallbackRequested = true;
         LOGGER.info("Requesting the server command list for local fallback commands.");
 
         // The response is drained like any other tab completion; the version
@@ -209,37 +229,61 @@ public final class BrigoRuntime {
         CompletableFuture<Suggestions> pending = TAB_COMPLETES.request("/",
                 command -> currentBackend.sendForcedSuggestions());
 
+        // Marks the in-flight attempt so later calls do not re-send; the
+        // completion below re-arms the retry when nothing usable came back
+        // (including a send that failed and was completed empty by the queue).
+        fallbackRequested = true;
+
         pending.whenComplete((commands, throwable) -> {
-            if (throwable != null || commands == null) return;
+            if (throwable != null || commands == null || commands.isEmpty()) {
+                // Nothing usable came back: allow a later call to try again.
+                fallbackRequested = false;
+                return;
+            }
             registerFallbackCommands(commands);
         });
     }
 
     private static void registerFallbackCommands(Suggestions commands) {
-        CommandDispatcher<ISuggestionProvider> current = dispatcher;
-        if (current == null) return;
+        // Fallback registration races with tree payloads and with the client
+        // thread parsing the dispatcher, so build a fresh root and swap the
+        // whole dispatcher under the same lock handlePayload uses, never
+        // mutating a live tree.
+        synchronized (BrigoRuntime.class) {
+            CommandDispatcher<ISuggestionProvider> current = dispatcher;
+            if (current == null) return;
 
-        // A tree payload may have arrived while the request was in flight.
-        if (!current.getRoot().getChildren().isEmpty()) return;
+            RootCommandNode<ISuggestionProvider> currentRoot = current.getRoot();
+            // A tree payload may have arrived while the request was in flight.
+            if (!currentRoot.getChildren().isEmpty()) return;
 
-        for (Suggestion suggestion : commands.getList()) {
-            String text = suggestion.getText();
-            if (text == null || text.isEmpty()) continue;
-
-            String name = text.startsWith("/") ? text.substring(1) : text;
-            if (name.isEmpty()) continue;
-
-            LiteralCommandNode<ISuggestionProvider> compatCommand = CompatRegistry.createClientCommand(name);
-
-            if (compatCommand != null) {
-                current.getRoot().addChild(compatCommand);
-                continue;
+            RootCommandNode<ISuggestionProvider> replacement = new RootCommandNode<>();
+            for (CommandNode<ISuggestionProvider> child : currentRoot.getChildren()) {
+                replacement.addChild(child);
             }
 
-            current.register(LiteralArgumentBuilder.<ISuggestionProvider>literal(name)
-                    .then(RequiredArgumentBuilder.<ISuggestionProvider, String>argument("params",
-                            StringArgumentType.greedyString())
-                            .suggests(SuggestionProviders.ASK_SERVER)));
+            for (Suggestion suggestion : commands.getList()) {
+                String text = suggestion.getText();
+                if (text == null || text.isEmpty()) continue;
+
+                String name = text.startsWith("/") ? text.substring(1) : text;
+                if (name.isEmpty()) continue;
+
+                LiteralCommandNode<ISuggestionProvider> compatCommand = CompatRegistry.createClientCommand(name);
+
+                if (compatCommand != null) {
+                    replacement.addChild(compatCommand);
+                    continue;
+                }
+
+                replacement.addChild(LiteralArgumentBuilder.<ISuggestionProvider>literal(name)
+                        .then(RequiredArgumentBuilder.<ISuggestionProvider, String>argument("params",
+                                StringArgumentType.greedyString())
+                                .suggests(SuggestionProviders.ASK_SERVER))
+                        .build());
+            }
+
+            dispatcher = new CommandDispatcher<>(replacement);
         }
     }
 

@@ -128,6 +128,54 @@ class TabCompleteQueueTest {
         assertEquals(Collections.singletonList("a"), texts(future.join()));
     }
 
+    @Test
+    void throwingSenderDrainsTheEntryAndKeepsTheQueueUsable() {
+        TabCompleteQueue queue = new TabCompleteQueue();
+
+        CompletableFuture<Suggestions> failed = queue.request("/fail ", command -> {
+            throw new IllegalStateException("connection gone");
+        });
+
+        // The failed request resolves empty instead of dangling at the head.
+        assertTrue(failed.isDone());
+        assertTrue(failed.join().getList().isEmpty());
+
+        // The next response must pair with the next real request, never with
+        // the drained one.
+        List<String> sent = new ArrayList<>();
+        CompletableFuture<Suggestions> real = queue.request("/give ", sent::add);
+
+        assertEquals(Collections.singletonList("/give "), sent);
+        assertFalse(real.isDone());
+
+        queue.complete(new String[]{"diamond"});
+
+        assertTrue(real.isDone());
+        assertEquals(StringRange.between(6, 6), real.join().getRange());
+        assertEquals(Collections.singletonList("diamond"), texts(real.join()));
+    }
+
+    @Test
+    void responseRacingAFailedSendStillCompletesTheRequest() {
+        TabCompleteQueue queue = new TabCompleteQueue();
+
+        // The sender "fails" after the response was already drained: the real
+        // response must win and the failure cleanup must not overwrite it.
+        CompletableFuture<Suggestions> future = queue.request("/give ", command -> {
+            queue.complete(new String[]{"diamond"});
+            throw new IllegalStateException("send failed after write");
+        });
+
+        assertTrue(future.isDone());
+        assertEquals(Collections.singletonList("diamond"), texts(future.join()));
+
+        // The queue stayed consistent: the next request pairs with the next response.
+        CompletableFuture<Suggestions> next = queue.request("/tp ", ignored -> {
+        });
+        queue.complete(new String[]{"somewhere"});
+        assertEquals(Collections.singletonList("somewhere"), texts(next.join()));
+    }
+
     private static List<String> texts(Suggestions suggestions) {
         List<String> result = new ArrayList<>();
         for (Suggestion suggestion : suggestions.getList()) {

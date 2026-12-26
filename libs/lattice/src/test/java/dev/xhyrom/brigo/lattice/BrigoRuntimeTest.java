@@ -32,6 +32,7 @@ import java.util.concurrent.CompletableFuture;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -130,10 +131,14 @@ class BrigoRuntimeTest {
 
         BrigoRuntime.ensureFallbackCommands();
 
-        assertTrue(backend.forcedSuggestionsSent);
+        assertEquals(1, backend.forcedSuggestionsSent);
         assertTrue(backend.sentTabRequests.isEmpty());
 
+        CommandDispatcher<ISuggestionProvider> liveDispatcher = BrigoRuntime.dispatcher();
         BrigoRuntime.handleTabComplete(new String[]{"worldborder", "myplugin_home"});
+
+        // Registration swaps a fresh root instead of mutating the live tree.
+        assertNotSame(liveDispatcher, BrigoRuntime.dispatcher());
 
         RootCommandNode<ISuggestionProvider> root = BrigoRuntime.dispatcher().getRoot();
 
@@ -155,7 +160,7 @@ class BrigoRuntimeTest {
 
         int sizeAfterFirstRun = root.getChildren().size();
         BrigoRuntime.ensureFallbackCommands();
-        assertEquals(sizeAfterFirstRun, root.getChildren().size());
+        assertEquals(sizeAfterFirstRun, BrigoRuntime.dispatcher().getRoot().getChildren().size());
     }
 
     @Test
@@ -167,7 +172,7 @@ class BrigoRuntimeTest {
         BrigoRuntime.handlePayload(CommandTreeCodec.encode(tree("ping")));
         BrigoRuntime.ensureFallbackCommands();
 
-        assertFalse(backend.forcedSuggestionsSent);
+        assertEquals(0, backend.forcedSuggestionsSent);
         assertEquals(1, BrigoRuntime.dispatcher().getRoot().getChildren().size());
 
         // Empty and null server responses register nothing and never throw.
@@ -184,6 +189,42 @@ class BrigoRuntimeTest {
         BrigoRuntime.ensureFallbackCommands();
         BrigoRuntime.handleTabComplete(null);
         assertEquals(0, BrigoRuntime.dispatcher().getRoot().getChildren().size());
+    }
+
+    @Test
+    void fallbackRetriesAfterAnUnusableResponse() {
+        FakeBackend backend = new FakeBackend();
+        BrigoRuntime.init(platform(tempDir), backend);
+
+        // A failed send completes empty: nothing registers and a later call
+        // must be able to retry instead of being disabled for this init.
+        backend.failNextForcedSend = true;
+        BrigoRuntime.ensureFallbackCommands();
+        assertEquals(1, backend.forcedSuggestionsSent);
+        assertEquals(0, BrigoRuntime.dispatcher().getRoot().getChildren().size());
+
+        BrigoRuntime.ensureFallbackCommands();
+        assertEquals(2, backend.forcedSuggestionsSent);
+        BrigoRuntime.handleTabComplete(new String[]{"myplugin_home"});
+
+        assertNotNull(BrigoRuntime.dispatcher().getRoot().getChild("myplugin_home"));
+    }
+
+    @Test
+    void requestTabCompleteSurvivesAFailingSend() {
+        FakeBackend backend = new FakeBackend();
+        backend.failNextTabSend = true;
+        BrigoRuntime.init(platform(tempDir), backend);
+
+        CompletableFuture<Suggestions> pending = BrigoRuntime.requestTabComplete("/give ");
+
+        // The failed send resolves empty instead of leaving a dangling entry.
+        assertTrue(pending.isDone());
+        assertTrue(pending.join().getList().isEmpty());
+
+        // The runtime stays usable and the dispatcher untouched.
+        assertNotNull(BrigoRuntime.dispatcher());
+        assertTrue(BrigoRuntime.dispatcher().getRoot().getChildren().isEmpty());
     }
 
     @Test
@@ -263,16 +304,26 @@ class BrigoRuntimeTest {
 
     private static final class FakeBackend implements ClientBackend {
         final List<String> sentTabRequests = new ArrayList<>();
-        boolean forcedSuggestionsSent;
+        int forcedSuggestionsSent;
+        boolean failNextForcedSend;
+        boolean failNextTabSend;
 
         @Override
         public void sendTabCompleteRequest(String command) {
+            if (this.failNextTabSend) {
+                this.failNextTabSend = false;
+                throw new IllegalStateException("connection gone");
+            }
             this.sentTabRequests.add(command);
         }
 
         @Override
         public void sendForcedSuggestions() {
-            this.forcedSuggestionsSent = true;
+            this.forcedSuggestionsSent++;
+            if (this.failNextForcedSend) {
+                this.failNextForcedSend = false;
+                throw new IllegalStateException("send failed");
+            }
         }
     }
 }

@@ -23,12 +23,18 @@ public interface ClientBackend extends SuggestionDataProvider {
     void sendTabCompleteRequest(String command);
 
     /**
-     * Sends the version-specific "report your full command list" request used
-     * to build local fallback commands before any command tree payload has
-     * arrived (a bare {@code "/"} tab completion in the vanilla protocol).
+     * Sends the request that makes the server report its full command list, so
+     * local fallback commands can be built before any command tree payload has
+     * arrived.
      *
-     * <p>The server's response is drained like any other tab completion;
-     * adapters without such a hook may leave this empty.</p>
+     * <p>This must actually send a request whose response is drained through
+     * {@link BrigoRuntime#handleTabComplete(String[])}: the runtime pairs that
+     * response with the queued fallback request. Every target can serve this
+     * with the bare {@code "/"} tab-complete packet, so adapters without a
+     * version-specific hook should send exactly that (for example by calling
+     * {@code sendTabCompleteRequest("/")}). Never leave this empty: a silent
+     * no-op would leave the fallback request dangling at the head of the FIFO
+     * queue, mis-pairing the next real response.</p>
      */
     void sendForcedSuggestions();
 

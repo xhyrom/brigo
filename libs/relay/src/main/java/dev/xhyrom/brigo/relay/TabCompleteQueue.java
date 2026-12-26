@@ -3,6 +3,8 @@ package dev.xhyrom.brigo.relay;
 import com.mojang.brigadier.context.StringRange;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
+import org.tinylog.Logger;
+import org.tinylog.TaggedLogger;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -17,15 +19,25 @@ import java.util.function.Consumer;
  * <p>Each {@link #request} enqueues a pending request and immediately asks the
  * caller (via {@code sendPacket}) to transmit the request packet; responses
  * arriving later are drained in request order by {@link #complete}, so a
- * response can never be matched to the wrong request.
+ * response can never be matched to the wrong request.</p>
+ *
+ * <p>If sending throws, the just-enqueued entry is drained and the returned
+ * future completes with an empty result, so a later response can never pair
+ * with a request that never reached the server.</p>
  */
 public final class TabCompleteQueue {
+    private static final TaggedLogger LOGGER = Logger.tag("brigo");
+
     private final Deque<PendingRequest> pendingRequests = new ArrayDeque<>();
 
     /**
      * Requests server suggestions for {@code command}. The command is handed to
      * {@code sendPacket} to transmit; the returned future completes when the
      * matching response is drained from the queue.
+     *
+     * <p>A {@code sendPacket} that throws never leaves a pending entry behind:
+     * the entry is removed and the returned future completes empty, keeping the
+     * FIFO pairing intact for later requests.</p>
      */
     public CompletableFuture<Suggestions> request(String command, Consumer<String> sendPacket) {
         if (sendPacket == null) {
@@ -40,7 +52,21 @@ public final class TabCompleteQueue {
             this.pendingRequests.addLast(request);
         }
 
-        sendPacket.accept(normalized);
+        try {
+            sendPacket.accept(normalized);
+        } catch (Exception e) {
+            // The request never reached the server. Drain the just-enqueued
+            // entry so the next response cannot pair with it, and resolve the
+            // caller's future with an empty result instead of leaving it
+            // pending forever. If a response already drained this entry, the
+            // removal and the empty completion are both no-ops.
+            synchronized (this.pendingRequests) {
+                this.pendingRequests.remove(request);
+            }
+            request.complete(new String[0]);
+            LOGGER.warn(e, "Failed to send tab-complete request for {}", normalized);
+        }
+
         return request.future;
     }
 

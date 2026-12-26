@@ -18,6 +18,8 @@ import net.minecraft.client.network.NetworkPlayerInfo;
 import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.network.play.client.CPacketTabComplete;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.RayTraceResult;
 
 import java.util.ArrayDeque;
 import java.util.Arrays;
@@ -162,6 +164,18 @@ public class ClientSuggestionProvider implements ISuggestionProvider {
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    @Override
+    public BlockPos getTargetedBlockPos() {
+        try {
+            if (this.mc != null && this.mc.objectMouseOver != null &&
+                    this.mc.objectMouseOver.typeOfHit == RayTraceResult.Type.BLOCK) {
+                return this.mc.objectMouseOver.getBlockPos();
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
     }
 
     public CompletableFuture<Suggestions> getSuggestionsFromServer(CommandContext<ISuggestionProvider> context, SuggestionsBuilder suggestionsBuilder) {

@@ -254,6 +254,53 @@ class ArgumentSuggestionTest {
     }
 
     @Test
+    void letsProvidersNarrowSelectorTeamAndItemSlotSuggestions() throws Exception {
+        FakeProvider provider = new FakeProvider();
+        provider.legacy = true;
+        CommandDispatcher<ISuggestionProvider> dispatcher = dispatcher();
+        dispatcher.register(LiteralArgumentBuilder.<ISuggestionProvider>literal("kill")
+                .then(RequiredArgumentBuilder.<ISuggestionProvider, String>argument(
+                        "targets", EntityArgumentType.entity())));
+        dispatcher.register(LiteralArgumentBuilder.<ISuggestionProvider>literal("tp")
+                .then(RequiredArgumentBuilder.<ISuggestionProvider, String>argument(
+                        "targets", PlayerArgumentType.player())));
+        dispatcher.register(LiteralArgumentBuilder.<ISuggestionProvider>literal("team")
+                .then(RequiredArgumentBuilder.<ISuggestionProvider, String>argument(
+                        "option", TeamOptionArgumentType.teamOption())));
+        dispatcher.register(LiteralArgumentBuilder.<ISuggestionProvider>literal("replaceitem")
+                .then(LiteralArgumentBuilder.<ISuggestionProvider>literal("entity")
+                        .then(RequiredArgumentBuilder.<ISuggestionProvider, String>argument(
+                                "selector", EntityArgumentType.entity())
+                                .then(RequiredArgumentBuilder.<ISuggestionProvider, String>argument(
+                                        "slot", ItemSlotArgumentType.itemSlot())))));
+
+        List<String> entityShorthands = complete(dispatcher, "kill @", provider);
+        assertTrue(entityShorthands.contains("@a"));
+        assertTrue(entityShorthands.contains("@p"));
+        assertTrue(entityShorthands.contains("@r"));
+        assertTrue(entityShorthands.contains("@e"));
+        assertFalse(entityShorthands.contains("@s"));
+
+        List<String> playerShorthands = complete(dispatcher, "tp @", provider);
+        assertTrue(playerShorthands.contains("@a"));
+        assertFalse(playerShorthands.contains("@e"));
+        assertFalse(playerShorthands.contains("@s"));
+
+        List<String> selectorOptions = complete(dispatcher, "kill @e[", provider);
+        assertTrue(selectorOptions.contains("@e[type="));
+        assertFalse(selectorOptions.contains("@e[tag="));
+
+        List<String> teamOptions = complete(dispatcher, "team ", provider);
+        assertTrue(teamOptions.contains("color"));
+        assertFalse(teamOptions.contains("collisionRule"));
+
+        List<String> slots = complete(dispatcher, "replaceitem entity @e[type=zombie] ", provider);
+        assertTrue(slots.contains("slot.weapon"));
+        assertFalse(slots.contains("slot.weapon.mainhand"));
+        assertFalse(slots.contains("slot.weapon.offhand"));
+    }
+
+    @Test
     void suggestsCoordinateTargetValuesAndTildeWithoutTarget() throws Exception {
         FakeProvider provider = new FakeProvider();
         CommandDispatcher<ISuggestionProvider> dispatcher = dispatcher();
@@ -454,6 +501,7 @@ class ArgumentSuggestionTest {
     private static final class FakeProvider implements ISuggestionProvider {
         private String serverSuggestion;
         private int serverRequests;
+        private boolean legacy;
         private BlockCoordinates targetedBlock = new BlockCoordinates(10, 64, -5);
 
         @Override
@@ -530,6 +578,34 @@ class ArgumentSuggestionTest {
             values.put("color", Arrays.asList("red", "blue"));
             values.put("friendlyfire", Arrays.asList("true", "false"));
             return values.getOrDefault(option, Collections.emptyList());
+        }
+
+        @Override
+        public Collection<String> getEntitySelectorOptions() {
+            if (!legacy) return Collections.emptyList();
+            return Arrays.asList("x", "y", "z", "r", "rm", "rx", "rxm", "ry", "rym",
+                    "dx", "dy", "dz", "l", "lm", "c", "m", "team", "name", "type");
+        }
+
+        @Override
+        public Collection<String> getEntitySelectorShorthands() {
+            if (!legacy) return Collections.emptyList();
+            return Arrays.asList("@a", "@p", "@r", "@e");
+        }
+
+        @Override
+        public Collection<String> getTeamOptions() {
+            if (!legacy) return Collections.emptyList();
+            return Arrays.asList("color", "friendlyfire", "seeFriendlyInvisibles",
+                    "nametagVisibility", "deathMessageVisibility");
+        }
+
+        @Override
+        public Collection<String> getItemSlots(boolean block) {
+            if (!legacy) return Collections.emptyList();
+            return block
+                    ? Collections.singletonList("slot.container.0")
+                    : Arrays.asList("slot.weapon", "slot.armor.head", "slot.hotbar.0");
         }
 
         @Override

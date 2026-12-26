@@ -6,7 +6,6 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import dev.xhyrom.brigo.glyph.SuggestionDataProvider;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -39,7 +38,8 @@ public final class ScoreHolderArgumentType extends BrigoArgumentType {
         if (players != null) {
             candidates.addAll(players);
         }
-        candidates.addAll(Arrays.asList("@a", "@p", "@r", "@s", "@e", "*"));
+        candidates.addAll(EntitySelectorSuggestions.supportedShorthands(source));
+        candidates.add("*");
         return candidates;
     }
 }

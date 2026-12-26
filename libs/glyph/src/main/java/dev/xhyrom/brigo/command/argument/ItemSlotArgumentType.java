@@ -5,6 +5,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.ParsedCommandNode;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import dev.xhyrom.brigo.glyph.SuggestionDataProvider;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -46,22 +47,28 @@ public final class ItemSlotArgumentType extends BrigoArgumentType {
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
         boolean block = false;
-        boolean entity = false;
         for (ParsedCommandNode<S> node : context.getNodes()) {
             String name = node.getNode().getName();
             if ("block".equals(name)) block = true;
-            else if ("entity".equals(name)) entity = true;
         }
 
-        if (block) suggest(builder, BLOCK_SLOTS);
-        else if (entity) suggest(builder, ENTITY_SLOTS);
-        else suggest(builder, ENTITY_SLOTS);
+        suggest(builder, slotsFor(context.getSource(), block));
         return builder.buildFuture();
     }
 
     @Override
     protected Collection<String> getCandidates(Object source) {
-        return ENTITY_SLOTS;
+        return slotsFor(source, false);
+    }
+
+    private static Collection<String> slotsFor(Object source, boolean block) {
+        if (source instanceof SuggestionDataProvider) {
+            Collection<String> values = ((SuggestionDataProvider) source).getItemSlots(block);
+            if (values != null && !values.isEmpty()) {
+                return values;
+            }
+        }
+        return block ? BLOCK_SLOTS : ENTITY_SLOTS;
     }
 
     private static void addRange(List<String> slots, String prefix, int min, int max) {

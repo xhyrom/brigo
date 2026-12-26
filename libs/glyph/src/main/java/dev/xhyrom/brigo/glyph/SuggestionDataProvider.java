@@ -60,6 +60,41 @@ public interface SuggestionDataProvider {
         return Collections.emptyList();
     }
 
+    /**
+     * Entity selector option names accepted by this Minecraft version
+     * (for example {@code tag} is unavailable in 1.8.9). Returning
+     * {@code null} or empty falls back to the baseline option set.
+     */
+    default Collection<String> getEntitySelectorOptions() {
+        return Collections.emptyList();
+    }
+
+    /**
+     * Entity selector shorthands accepted by this Minecraft version (for
+     * example {@code @s} is unavailable in 1.8.9). Returning {@code null} or
+     * empty falls back to the baseline shorthand set.
+     */
+    default Collection<String> getEntitySelectorShorthands() {
+        return Collections.emptyList();
+    }
+
+    /**
+     * Scoreboard team option names accepted by this Minecraft version (for
+     * example {@code collisionRule} is unavailable in 1.8.9). Returning
+     * {@code null} or empty falls back to the baseline option set.
+     */
+    default Collection<String> getTeamOptions() {
+        return Collections.emptyList();
+    }
+
+    /**
+     * Replace-item slot suggestions for block or entity syntax. Returning
+     * {@code null} or empty falls back to the baseline slot set.
+     */
+    default Collection<String> getItemSlots(boolean block) {
+        return Collections.emptyList();
+    }
+
     default boolean isBooleanGameRule(String rule) {
         return false;
     }

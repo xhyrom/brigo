@@ -1,5 +1,6 @@
 package dev.xhyrom.brigo;
 
+import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.xhyrom.brigo.compat.VersionedDefinitions;
 import dev.xhyrom.brigo.glyph.ISuggestionProvider;
@@ -21,6 +22,73 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VersionedDefinitionsTest {
+    @Test
+    void minecraft189DefinitionsMatchVanillaCommandFixture() throws Exception {
+        VersionedDefinitions definitions = VersionedDefinitions.load("1.8.9", modId -> false);
+
+        assertEquals("1.8.9", definitions.getMinecraftVersion());
+        Set<String> expected = readFixture("/version-commands/1.8.9.txt");
+        assertEquals(expected, definitions.getCommandNames());
+
+        // Commands introduced after 1.8.9 must stay out of the catalog.
+        assertFalse(definitions.getCommandNames().contains("stopsound"));
+        assertFalse(definitions.getCommandNames().contains("teleport"));
+        assertFalse(definitions.getCommandNames().contains("locate"));
+        assertFalse(definitions.getCommandNames().contains("advancement"));
+        assertFalse(definitions.getCommandNames().contains("function"));
+        assertFalse(definitions.getCommandNames().contains("recipe"));
+        assertFalse(definitions.getCommandNames().contains("reload"));
+        assertNull(definitions.getCompatCommand("stopsound"));
+        assertNull(definitions.getCompatCommand("teleport"));
+        assertNull(definitions.getCompatCommand("locate"));
+        assertNull(definitions.getCompatCommand("advancement"));
+        assertNull(definitions.getCompatCommand("function"));
+        assertNull(definitions.getCompatCommand("recipe"));
+        assertNull(definitions.getCompatCommand("reload"));
+
+        // In 1.8.9 /tp is implemented by server.CommandTeleport (CommandTP and
+        // /teleport arrived in 1.10.2).
+        LiteralCommandNode<ISuggestionProvider> tp = definitions.getCompatCommand("tp");
+        assertNotNull(tp);
+        assertSame(tp, definitions.getCompatCommandForClass("net.minecraft.command.server.CommandTeleport"));
+        assertNull(definitions.getCompatCommandForClass("net.minecraft.command.CommandTP"));
+
+        // /title has clear/reset in 1.8.9 but no actionbar action.
+        LiteralCommandNode<ISuggestionProvider> title = definitions.getCompatCommand("title");
+        assertNotNull(title.getChild("player"));
+        assertNotNull(title.getChild("player").getChild("clear"));
+        assertNotNull(title.getChild("player").getChild("reset"));
+        assertNull(title.getChild("player").getChild("actionbar"));
+
+        // 1.8.9 /playsound has no sound source category.
+        LiteralCommandNode<ISuggestionProvider> playsound = definitions.getCompatCommand("playsound");
+        assertNotNull(playsound.getChild("sound"));
+        assertNull(playsound.getChild("sound").getChild("source"));
+        assertNotNull(playsound.getChild("sound").getChild("player"));
+
+        // 1.8.9 /particle stops at mode (no player/params arguments).
+        LiteralCommandNode<ISuggestionProvider> particle = definitions.getCompatCommand("particle");
+        CommandNode<ISuggestionProvider> mode = child(particle,
+                "name", "x", "y", "z", "xd", "yd", "zd", "speed", "count", "mode");
+        assertNotNull(mode);
+        assertNull(mode.getChild("player"));
+
+        // 1.8.9 /scoreboard has no players tag subcommand.
+        LiteralCommandNode<ISuggestionProvider> scoreboard = definitions.getCompatCommand("scoreboard");
+        assertNotNull(scoreboard.getChild("players"));
+        assertNotNull(scoreboard.getChild("players").getChild("operation"));
+        assertNull(scoreboard.getChild("players").getChild("tag"));
+
+        // Vanilla commands shared with 1.9.4 remain available.
+        assertNotNull(definitions.getCompatCommand("achievement"));
+        assertNotNull(definitions.getCompatCommand("give"));
+        assertNotNull(definitions.getCompatCommand("tell"));
+        LiteralCommandNode<ISuggestionProvider> tell = definitions.getCompatCommand("tell");
+        assertSame(tell, definitions.getCompatCommand("msg"));
+        assertSame(tell, definitions.getCompatCommand("w"));
+        assertSame(definitions.getCompatCommand("help"), definitions.getCompatCommand("?"));
+    }
+
     @Test
     void minecraft194DefinitionsMatchVanillaCommandFixture() throws Exception {
         VersionedDefinitions definitions = VersionedDefinitions.load("1.9.4", modId -> false);
@@ -152,6 +220,16 @@ class VersionedDefinitionsTest {
     }
 
     @Test
+    void minecraft189DoesNotLoad1122ModDefinitions() {
+        VersionedDefinitions definitions = VersionedDefinitions.load("1.8.9", modId -> true);
+
+        assertFalse(definitions.getCommandNames().contains("baubles"));
+        assertFalse(definitions.getCommandNames().contains("thaumcraft"));
+        assertNull(definitions.getCompatCommandForClass("baubles.common.event.CommandBaubles"));
+        assertNull(definitions.getCompatCommandForClass("thaumcraft.common.lib.CommandThaumcraft"));
+    }
+
+    @Test
     void minecraft194DoesNotLoad1122ModDefinitions() {
         VersionedDefinitions definitions = VersionedDefinitions.load("1.9.4", modId -> true);
 
@@ -224,5 +302,15 @@ class VersionedDefinitionsTest {
             }
         }
         return names;
+    }
+
+    private static CommandNode<ISuggestionProvider> child(CommandNode<ISuggestionProvider> root,
+                                                          String... path) {
+        CommandNode<ISuggestionProvider> current = root;
+        for (String segment : path) {
+            if (current == null) return null;
+            current = current.getChild(segment);
+        }
+        return current;
     }
 }

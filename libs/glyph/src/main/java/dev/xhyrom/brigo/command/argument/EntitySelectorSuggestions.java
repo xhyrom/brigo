@@ -12,12 +12,17 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Lightweight suggestions for the 1.12.2 entity selector syntax (e.g. @e[type=zombie]).
+ * Lightweight suggestions for legacy Minecraft entity selector syntax
+ * (e.g. @e[type=zombie]). The supported options and shorthands can be
+ * narrowed by the version's {@link SuggestionDataProvider}.
  */
 final class EntitySelectorSuggestions {
     private static final List<String> OPTIONS = Arrays.asList(
             "x", "y", "z", "r", "rm", "rx", "rxm", "ry", "rym",
             "dx", "dy", "dz", "l", "lm", "c", "m", "team", "name", "type", "tag"
+    );
+    private static final Collection<String> SHORTHANDS = Arrays.asList(
+            "@a", "@p", "@r", "@s", "@e"
     );
     private static final Collection<String> GAMEMODES = Arrays.asList(
             "survival", "creative", "adventure", "spectator"
@@ -26,15 +31,38 @@ final class EntitySelectorSuggestions {
     private EntitySelectorSuggestions() {
     }
 
+    static Collection<String> supportedShorthands(Object source) {
+        if (source instanceof SuggestionDataProvider) {
+            Collection<String> values =
+                    ((SuggestionDataProvider) source).getEntitySelectorShorthands();
+            if (values != null && !values.isEmpty()) {
+                return values;
+            }
+        }
+        return SHORTHANDS;
+    }
+
+    private static Collection<String> supportedOptions(Object source) {
+        if (source instanceof SuggestionDataProvider) {
+            Collection<String> values =
+                    ((SuggestionDataProvider) source).getEntitySelectorOptions();
+            if (values != null && !values.isEmpty()) {
+                return values;
+            }
+        }
+        return OPTIONS;
+    }
+
     static boolean suggest(CommandContext<?> context, SuggestionsBuilder builder, boolean allowEntities) {
         String remaining = builder.getRemaining();
         if (remaining == null || !remaining.startsWith("@")) {
             return false;
         }
 
+        Object source = context.getSource();
         int bracket = remaining.indexOf('[');
         if (bracket < 0) {
-            if (isCompleteSelector(remaining, allowEntities)) {
+            if (isCompleteSelector(remaining, allowEntities, source)) {
                 builder.suggest(remaining + "[");
                 return true;
             }
@@ -42,7 +70,7 @@ final class EntitySelectorSuggestions {
         }
 
         String selector = remaining.substring(0, bracket);
-        if (!isCompleteSelector(selector, allowEntities)) {
+        if (!isCompleteSelector(selector, allowEntities, source)) {
             return false;
         }
 
@@ -62,7 +90,7 @@ final class EntitySelectorSuggestions {
             boolean inverted = valuePrefix.startsWith("!");
             String search = (inverted ? valuePrefix.substring(1) : valuePrefix).toLowerCase(Locale.ROOT);
 
-            Collection<String> values = getValues(key, context.getSource());
+            Collection<String> values = getValues(key, source);
             if (values != null) {
                 boolean exact = false;
                 for (String candidate : values) {
@@ -92,7 +120,7 @@ final class EntitySelectorSuggestions {
             builder.suggest(base + "]");
         }
 
-        for (String option : OPTIONS) {
+        for (String option : supportedOptions(source)) {
             if (option.startsWith(typed)) {
                 builder.suggest(base + option + "=");
             }
@@ -128,21 +156,21 @@ final class EntitySelectorSuggestions {
         }
     }
 
-    private static boolean isCompleteSelector(String selector, boolean allowEntities) {
+    private static boolean isCompleteSelector(String selector, boolean allowEntities, Object source) {
         if (selector == null || selector.length() != 2 || selector.charAt(0) != '@') {
             return false;
         }
 
-        switch (selector.charAt(1)) {
-            case 'p':
-            case 'a':
-            case 'r':
-            case 's':
-                return true;
-            case 'e':
-                return allowEntities;
-            default:
-                return false;
+        char kind = selector.charAt(1);
+        if (kind == 'e' && !allowEntities) {
+            return false;
         }
+
+        for (String shorthand : supportedShorthands(source)) {
+            if (shorthand != null && shorthand.equalsIgnoreCase(selector)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

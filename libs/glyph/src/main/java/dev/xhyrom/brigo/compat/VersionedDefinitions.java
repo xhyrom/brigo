@@ -41,7 +41,7 @@ public final class VersionedDefinitions {
     public static final String BASELINE_MINECRAFT_VERSION = "1.12.2";
 
     private static final String SCOPES_RESOURCE = "/assets/brigo/commands/scopes.properties";
-    private static final String DEFAULT_MINECRAFT_MIN_VERSION = "1.9.4";
+    private static final String DEFAULT_MINECRAFT_MIN_VERSION = "1.8.9";
 
     private static final TaggedLogger LOGGER = Logger.tag("brigo");
     private static final CommodoreFileReader COMMAND_READER = CommodoreFileReader.builder()

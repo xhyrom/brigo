@@ -396,6 +396,26 @@ public final class BrigoRuntime {
         }
 
         @Override
+        public Collection<String> getEntitySelectorOptions() {
+            return backend.getEntitySelectorOptions();
+        }
+
+        @Override
+        public Collection<String> getEntitySelectorShorthands() {
+            return backend.getEntitySelectorShorthands();
+        }
+
+        @Override
+        public Collection<String> getTeamOptions() {
+            return backend.getTeamOptions();
+        }
+
+        @Override
+        public Collection<String> getItemSlots(boolean block) {
+            return backend.getItemSlots(block);
+        }
+
+        @Override
         public boolean isBooleanGameRule(String rule) {
             return backend.isBooleanGameRule(rule);
         }

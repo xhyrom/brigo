@@ -342,7 +342,7 @@ public class CommandSuggestions {
 
     @Nullable
     public static <S> CommandSyntaxException getParseException(ParseResults<S> result) {
-        if (!result.getReader().canRead()) {
+        if (!result.getReader().canRead() || result.getReader().getRemaining().trim().isEmpty()) {
             return null;
         } else if (result.getExceptions().size() == 1) {
             return result.getExceptions().values().iterator().next();

@@ -3,6 +3,8 @@ package dev.xhyrom.brigo.client;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.minecraft.util.math.BlockPos;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Locale;
@@ -33,6 +35,10 @@ public interface ISuggestionProvider {
 
     default Collection<String> getGameRules() {
         return Collections.emptyList();
+    }
+
+    default BlockPos getTargetedBlockPos() {
+        return null;
     }
 
     CompletableFuture<Suggestions> getSuggestionsFromServer(CommandContext<ISuggestionProvider> context, SuggestionsBuilder suggestionsBuilder);

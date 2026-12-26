@@ -121,6 +121,8 @@ publishMods {
         accessToken.set(curseforgeToken)
         projectId.set("1312795")
         minecraftVersions.addAll(versions)
+        clientRequired.set(true)
+        serverRequired.set(true)
     }
 
     val mrOptions = modrinthOptions {

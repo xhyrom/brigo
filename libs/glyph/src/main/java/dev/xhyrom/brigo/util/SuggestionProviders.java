@@ -31,8 +31,11 @@ public class SuggestionProviders {
         if (REGISTRY.containsKey(id)) {
             throw new IllegalArgumentException("A command suggestion provider is already registered with the name " + id);
         }
-        REGISTRY.put(id, suggestionProvider);
-        return (SuggestionProvider<S>) new Wrapper(id, suggestionProvider);
+        SuggestionProvider<ISuggestionProvider> wrapper = new Wrapper(id, suggestionProvider);
+        // Store the wrapper, not the raw provider, so get(id) keeps its id and
+        // tree payloads round-trip suggestion identities losslessly.
+        REGISTRY.put(id, wrapper);
+        return (SuggestionProvider<S>) wrapper;
     }
 
     public static SuggestionProvider<ISuggestionProvider> get(String id) {

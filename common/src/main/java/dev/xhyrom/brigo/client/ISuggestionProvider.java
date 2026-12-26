@@ -4,11 +4,28 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
 public interface ISuggestionProvider {
     Collection<String> getPlayerNames();
+
+    default Collection<String> getScoreboardObjectives() {
+        return Collections.emptyList();
+    }
+
+    default Collection<String> getScoreboardTeams() {
+        return Collections.emptyList();
+    }
+
+    default Collection<String> getRecipes() {
+        return Collections.emptyList();
+    }
+
+    default Collection<String> getAdvancements() {
+        return Collections.emptyList();
+    }
 
     CompletableFuture<Suggestions> getSuggestionsFromServer(CommandContext<ISuggestionProvider> context, SuggestionsBuilder suggestionsBuilder);
     CompletableFuture<Suggestions> getSuggestionsFromServer();

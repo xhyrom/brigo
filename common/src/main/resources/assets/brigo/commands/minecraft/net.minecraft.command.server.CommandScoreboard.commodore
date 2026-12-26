@@ -13,12 +13,12 @@ scoreboard {
             }
         }
         remove {
-            objective brigadier:string single_word;
+            objective brigo:objective;
         }
         setdisplay {
-            slot brigadier:string single_word;
-            slot brigadier:string single_word {
-                objective brigadier:string single_word;
+            slot brigo:scoreboard_slot;
+            slot brigo:scoreboard_slot {
+                objective brigo:objective;
             }
         }
     }
@@ -30,10 +30,10 @@ scoreboard {
         set {
             player brigo:player;
             player brigo:player {
-                objective brigadier:string single_word;
+                objective brigo:objective;
             }
             player brigo:player {
-                objective brigadier:string single_word {
+                objective brigo:objective {
                     score brigadier:integer;
                 }
             }
@@ -41,10 +41,10 @@ scoreboard {
         add {
             player brigo:player;
             player brigo:player {
-                objective brigadier:string single_word;
+                objective brigo:objective;
             }
             player brigo:player {
-                objective brigadier:string single_word {
+                objective brigo:objective {
                     count brigadier:integer;
                 }
             }
@@ -52,10 +52,10 @@ scoreboard {
         remove {
             player brigo:player;
             player brigo:player {
-                objective brigadier:string single_word;
+                objective brigo:objective;
             }
             player brigo:player {
-                objective brigadier:string single_word {
+                objective brigo:objective {
                     count brigadier:integer;
                 }
             }
@@ -63,27 +63,27 @@ scoreboard {
         reset {
             player brigo:player;
             player brigo:player {
-                objective brigadier:string single_word;
+                objective brigo:objective;
             }
         }
         enable {
             player brigo:player;
             player brigo:player {
-                trigger brigadier:string single_word;
+                trigger brigo:objective;
             }
         }
         test {
             player brigo:player;
             player brigo:player {
-                objective brigadier:string single_word;
+                objective brigo:objective;
             }
             player brigo:player {
-                objective brigadier:string single_word {
+                objective brigo:objective {
                     min brigadier:integer;
                 }
             }
             player brigo:player {
-                objective brigadier:string single_word {
+                objective brigo:objective {
                     min brigadier:integer {
                         max brigadier:integer;
                     }
@@ -91,27 +91,27 @@ scoreboard {
             }
         }
         operation {
-            targetName brigadier:string single_word;
-            targetName brigadier:string single_word {
+            targetName brigo:score_holder;
+            targetName brigo:score_holder {
                 targetObjective brigadier:string single_word;
             }
-            targetName brigadier:string single_word {
+            targetName brigo:score_holder {
                 targetObjective brigadier:string single_word {
-                    operation brigadier:string single_word;
+                    operation brigo:scoreboard_operation;
                 }
             }
-            targetName brigadier:string single_word {
+            targetName brigo:score_holder {
                 targetObjective brigadier:string single_word {
-                    operation brigadier:string single_word {
+                    operation brigo:scoreboard_operation {
                         selector brigo:entity;
                     }
                 }
             }
-            targetName brigadier:string single_word {
+            targetName brigo:score_holder {
                 targetObjective brigadier:string single_word {
-                    operation brigadier:string single_word {
+                    operation brigo:scoreboard_operation {
                         selector brigo:entity {
-                            objective brigadier:string single_word;
+                            objective brigo:objective;
                         }
                     }
                 }
@@ -121,23 +121,23 @@ scoreboard {
     teams {
         list;
         list {
-            team brigadier:string single_word;
+            team brigo:team;
         }
         add {
-            team brigadier:string single_word;
-            team brigadier:string single_word {
+            team brigo:team;
+            team brigo:team {
                 displayName brigadier:string greedy_phrase;
             }
         }
         remove {
-            team brigadier:string single_word;
+            team brigo:team;
         }
         empty {
-            team brigadier:string single_word;
+            team brigo:team;
         }
         join {
-            team brigadier:string single_word;
-            team brigadier:string single_word {
+            team brigo:team;
+            team brigo:team {
                 player brigo:player;
             }
         }
@@ -145,11 +145,11 @@ scoreboard {
             player brigo:player;
         }
         option {
-            team brigadier:string single_word;
-            team brigadier:string single_word {
+            team brigo:team;
+            team brigo:team {
                 option brigadier:string single_word;
             }
-            team brigadier:string single_word {
+            team brigo:team {
                 option brigadier:string single_word {
                     value brigadier:string single_word;
                 }

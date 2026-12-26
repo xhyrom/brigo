@@ -54,6 +54,20 @@ public class BrigoArgumentTypeParser implements ArgumentTypeParser {
                 return SoundCategoryArgumentType.soundCategory();
             case "locate_feature":
                 return LocateFeatureArgumentType.locateFeature();
+            case "objective":
+                return ObjectiveArgumentType.objective();
+            case "team":
+                return TeamArgumentType.team();
+            case "recipe":
+                return RecipeArgumentType.recipe();
+            case "advancement":
+                return AdvancementArgumentType.advancement();
+            case "score_holder":
+                return ScoreHolderArgumentType.scoreHolder();
+            case "scoreboard_operation":
+                return ScoreboardOperationArgumentType.operation();
+            case "scoreboard_slot":
+                return ScoreboardSlotArgumentType.scoreboardSlot();
             default:
                 return null;
         }

@@ -1,11 +1,11 @@
 trigger {
-    objective brigadier:string single_word;
-    objective brigadier:string single_word {
+    objective brigo:objective;
+    objective brigo:objective {
         add {
             value brigadier:integer;
         }
     }
-    objective brigadier:string single_word {
+    objective brigo:objective {
         set {
             value brigadier:integer;
         }

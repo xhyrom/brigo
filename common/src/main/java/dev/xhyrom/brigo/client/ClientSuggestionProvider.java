@@ -6,13 +6,18 @@ import com.mojang.brigadier.context.StringRange;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientAdvancementManager;
 import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.client.network.NetworkPlayerInfo;
+import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.network.play.client.CPacketTabComplete;
+import net.minecraft.util.ResourceLocation;
 
 import java.util.ArrayDeque;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -47,6 +52,66 @@ public class ClientSuggestionProvider implements ISuggestionProvider {
         }
 
         return list;
+    }
+
+    @Override
+    public Collection<String> getScoreboardObjectives() {
+        try {
+            if (this.mc != null && this.mc.world != null) {
+                return this.mc.world.getScoreboard().getObjectiveNames();
+            }
+        } catch (Throwable ignored) {
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
+    public Collection<String> getScoreboardTeams() {
+        try {
+            if (this.mc != null && this.mc.world != null) {
+                return this.mc.world.getScoreboard().getTeamNames();
+            }
+        } catch (Throwable ignored) {
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
+    public Collection<String> getRecipes() {
+        try {
+            List<String> names = Lists.newArrayList();
+            for (ResourceLocation key : CraftingManager.REGISTRY.getKeys()) {
+                if (key != null) names.add(key.toString());
+            }
+            return names;
+        } catch (Throwable ignored) {
+            return Collections.emptyList();
+        }
+    }
+
+    @Override
+    public Collection<String> getAdvancements() {
+        try {
+            if (this.connection == null) return Collections.emptyList();
+
+            ClientAdvancementManager manager = this.connection.getAdvancementManager();
+            if (manager == null || manager.getAdvancementList() == null) {
+                return Collections.emptyList();
+            }
+
+            List<String> names = Lists.newArrayList();
+            Iterable<Advancement> advancements = manager.getAdvancementList().getAdvancements();
+            if (advancements != null) {
+                for (Advancement advancement : advancements) {
+                    if (advancement != null && advancement.getId() != null) {
+                        names.add(advancement.getId().toString());
+                    }
+                }
+            }
+            return names;
+        } catch (Throwable ignored) {
+            return Collections.emptyList();
+        }
     }
 
     public CompletableFuture<Suggestions> getSuggestionsFromServer(CommandContext<ISuggestionProvider> context, SuggestionsBuilder suggestionsBuilder) {

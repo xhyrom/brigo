@@ -3,16 +3,16 @@ advancement {
         player brigo:player {
             everything;
             only {
-                advancement brigadier:string greedy_phrase;
+                advancement brigo:advancement;
             }
             until {
-                advancement brigadier:string greedy_phrase;
+                advancement brigo:advancement;
             }
             from {
-                advancement brigadier:string greedy_phrase;
+                advancement brigo:advancement;
             }
             through {
-                advancement brigadier:string greedy_phrase;
+                advancement brigo:advancement;
             }
         }
     }
@@ -20,23 +20,23 @@ advancement {
         player brigo:player {
             everything;
             only {
-                advancement brigadier:string greedy_phrase;
+                advancement brigo:advancement;
             }
             until {
-                advancement brigadier:string greedy_phrase;
+                advancement brigo:advancement;
             }
             from {
-                advancement brigadier:string greedy_phrase;
+                advancement brigo:advancement;
             }
             through {
-                advancement brigadier:string greedy_phrase;
+                advancement brigo:advancement;
             }
         }
     }
     test {
         player brigo:player {
-            advancement brigadier:string greedy_phrase;
-            advancement brigadier:string greedy_phrase {
+            advancement brigo:advancement;
+            advancement brigo:advancement {
                 criterion brigadier:string single_word;
             }
         }

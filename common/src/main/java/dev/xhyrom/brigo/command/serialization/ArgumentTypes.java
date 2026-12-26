@@ -54,6 +54,13 @@ public class ArgumentTypes {
         register("brigo:sound", SoundArgumentType.class, new EmptyArgumentSerializer<>(SoundArgumentType::sound));
         register("brigo:sound_category", SoundCategoryArgumentType.class, new EmptyArgumentSerializer<>(SoundCategoryArgumentType::soundCategory));
         register("brigo:locate_feature", LocateFeatureArgumentType.class, new EmptyArgumentSerializer<>(LocateFeatureArgumentType::locateFeature));
+        register("brigo:objective", ObjectiveArgumentType.class, new EmptyArgumentSerializer<>(ObjectiveArgumentType::objective));
+        register("brigo:team", TeamArgumentType.class, new EmptyArgumentSerializer<>(TeamArgumentType::team));
+        register("brigo:recipe", RecipeArgumentType.class, new EmptyArgumentSerializer<>(RecipeArgumentType::recipe));
+        register("brigo:advancement", AdvancementArgumentType.class, new EmptyArgumentSerializer<>(AdvancementArgumentType::advancement));
+        register("brigo:score_holder", ScoreHolderArgumentType.class, new EmptyArgumentSerializer<>(ScoreHolderArgumentType::scoreHolder));
+        register("brigo:scoreboard_operation", ScoreboardOperationArgumentType.class, new EmptyArgumentSerializer<>(ScoreboardOperationArgumentType::operation));
+        register("brigo:scoreboard_slot", ScoreboardSlotArgumentType.class, new EmptyArgumentSerializer<>(ScoreboardSlotArgumentType::scoreboardSlot));
     }
 
     @Nullable

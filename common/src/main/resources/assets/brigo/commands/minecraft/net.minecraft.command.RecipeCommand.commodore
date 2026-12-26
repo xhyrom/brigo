@@ -2,7 +2,7 @@ recipe {
     give {
         player brigo:player;
         player brigo:player {
-            recipe brigadier:string single_word;
+            recipe brigo:recipe;
         }
         player brigo:player {
             *;
@@ -11,7 +11,7 @@ recipe {
     take {
         player brigo:player;
         player brigo:player {
-            recipe brigadier:string single_word;
+            recipe brigo:recipe;
         }
         player brigo:player {
             *;

@@ -4,10 +4,10 @@ scoreboard {
         add {
             name brigadier:string single_word;
             name brigadier:string single_word {
-                criteria brigo:score_criteria;
+                criteria brigo:scoreboard_criteria;
             }
             name brigadier:string single_word {
-                criteria brigo:score_criteria {
+                criteria brigo:scoreboard_criteria {
                     displayName brigadier:string greedy_phrase;
                 }
             }

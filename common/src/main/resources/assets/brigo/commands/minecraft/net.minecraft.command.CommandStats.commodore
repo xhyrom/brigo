@@ -3,14 +3,14 @@ stats {
         selector brigo:entity;
         selector brigo:entity {
             set {
-                stat brigo:stat_type {
+                stat brigo:stats_type {
                     selector brigo:entity {
                         objective brigo:objective;
                     }
                 }
             }
             clear {
-                stat brigo:stat_type;
+                stat brigo:stats_type;
             }
         }
     }
@@ -28,14 +28,14 @@ stats {
             y brigo:coordinate {
                 z brigo:coordinate {
                     set {
-                        stat brigo:stat_type {
+                        stat brigo:stats_type {
                             selector brigo:entity {
                                 objective brigo:objective;
                             }
                         }
                     }
                     clear {
-                        stat brigo:stat_type;
+                        stat brigo:stats_type;
                     }
                 }
             }

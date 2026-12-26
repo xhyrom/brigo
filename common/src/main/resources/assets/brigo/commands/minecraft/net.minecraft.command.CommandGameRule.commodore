@@ -1,6 +1,6 @@
 gamerule {
-    rule brigo:game_rule;
-    rule brigo:game_rule {
+    rule brigo:gamerule;
+    rule brigo:gamerule {
         value brigadier:string single_word;
     }
 }

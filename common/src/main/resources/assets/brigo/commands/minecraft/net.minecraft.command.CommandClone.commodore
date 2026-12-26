@@ -89,7 +89,7 @@ clone {
                             x brigo:coordinate {
                                 y brigo:coordinate {
                                     z brigo:coordinate {
-                                        maskMode brigo:clone_mask;
+                                        maskMode brigo:clone_mask_mode;
                                     }
                                 }
                             }
@@ -108,7 +108,7 @@ clone {
                             x brigo:coordinate {
                                 y brigo:coordinate {
                                     z brigo:coordinate {
-                                        maskMode brigo:clone_mask {
+                                        maskMode brigo:clone_mask_mode {
                                             cloneMode brigo:clone_mode;
                                         }
                                     }
@@ -129,7 +129,7 @@ clone {
                             x brigo:coordinate {
                                 y brigo:coordinate {
                                     z brigo:coordinate {
-                                        maskMode brigo:clone_mask {
+                                        maskMode brigo:clone_mask_mode {
                                             cloneMode brigo:clone_mode {
                                                 tileName brigo:block;
                                             }
@@ -152,7 +152,7 @@ clone {
                             x brigo:coordinate {
                                 y brigo:coordinate {
                                     z brigo:coordinate {
-                                        maskMode brigo:clone_mask {
+                                        maskMode brigo:clone_mask_mode {
                                             cloneMode brigo:clone_mode {
                                                 tileName brigo:block {
                                                     tileData brigadier:integer;

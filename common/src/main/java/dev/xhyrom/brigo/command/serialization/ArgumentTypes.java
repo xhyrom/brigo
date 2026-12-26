@@ -41,37 +41,13 @@ public class ArgumentTypes {
         register("brigadier:long", LongArgumentType.class, new LongArgumentSerializer());
         register("brigadier:string", StringArgumentType.class, new StringArgumentSerializer());
 
-        register("brigo:coordinate", CoordinateArgumentType.class, new EmptyArgumentSerializer<>(CoordinateArgumentType::coordinate));
-        register("brigo:player", PlayerArgumentType.class, new EmptyArgumentSerializer<>(PlayerArgumentType::player));
-        register("brigo:entity", EntityArgumentType.class, new EmptyArgumentSerializer<>(EntityArgumentType::entity));
-        register("brigo:entity_name", EntityNameArgumentType.class, new EmptyArgumentSerializer<>(EntityNameArgumentType::entityName));
-        register("brigo:item", ItemArgumentType.class, new EmptyArgumentSerializer<>(ItemArgumentType::item));
-        register("brigo:block", BlockArgumentType.class, new EmptyArgumentSerializer<>(BlockArgumentType::block));
-        register("brigo:enchantment", EnchantmentArgumentType.class, new EmptyArgumentSerializer<>(EnchantmentArgumentType::enchantment));
-        register("brigo:effect", EffectArgumentType.class, new EmptyArgumentSerializer<>(EffectArgumentType::effect));
-        register("brigo:particle", ParticleArgumentType.class, new EmptyArgumentSerializer<>(ParticleArgumentType::particle));
-        register("brigo:particle_mode", ParticleModeArgumentType.class, new EmptyArgumentSerializer<>(ParticleModeArgumentType::particleMode));
-        register("brigo:sound", SoundArgumentType.class, new EmptyArgumentSerializer<>(SoundArgumentType::sound));
-        register("brigo:sound_category", SoundCategoryArgumentType.class, new EmptyArgumentSerializer<>(SoundCategoryArgumentType::soundCategory));
-        register("brigo:locate_feature", LocateFeatureArgumentType.class, new EmptyArgumentSerializer<>(LocateFeatureArgumentType::locateFeature));
-        register("brigo:objective", ObjectiveArgumentType.class, new EmptyArgumentSerializer<>(ObjectiveArgumentType::objective));
-        register("brigo:team", TeamArgumentType.class, new EmptyArgumentSerializer<>(TeamArgumentType::team));
-        register("brigo:recipe", RecipeArgumentType.class, new EmptyArgumentSerializer<>(RecipeArgumentType::recipe));
-        register("brigo:advancement", AdvancementArgumentType.class, new EmptyArgumentSerializer<>(AdvancementArgumentType::advancement));
-        register("brigo:score_holder", ScoreHolderArgumentType.class, new EmptyArgumentSerializer<>(ScoreHolderArgumentType::scoreHolder));
-        register("brigo:scoreboard_operation", ScoreboardOperationArgumentType.class, new EmptyArgumentSerializer<>(ScoreboardOperationArgumentType::operation));
-        register("brigo:scoreboard_slot", ScoreboardSlotArgumentType.class, new EmptyArgumentSerializer<>(ScoreboardSlotArgumentType::scoreboardSlot));
-        register("brigo:command", CommandNameArgumentType.class, new EmptyArgumentSerializer<>(CommandNameArgumentType::command));
-        register("brigo:game_rule", GameRuleArgumentType.class, new EmptyArgumentSerializer<>(GameRuleArgumentType::gameRule));
-        register("brigo:item_slot", ItemSlotArgumentType.class, new EmptyArgumentSerializer<>(ItemSlotArgumentType::itemSlot));
-        register("brigo:fill_mode", FillModeArgumentType.class, new EmptyArgumentSerializer<>(FillModeArgumentType::fillMode));
-        register("brigo:setblock_mode", SetBlockModeArgumentType.class, new EmptyArgumentSerializer<>(SetBlockModeArgumentType::setBlockMode));
-        register("brigo:clone_mask", CloneMaskArgumentType.class, new EmptyArgumentSerializer<>(CloneMaskArgumentType::cloneMask));
-        register("brigo:clone_mode", CloneModeArgumentType.class, new EmptyArgumentSerializer<>(CloneModeArgumentType::cloneMode));
-        register("brigo:compare_mode", CompareModeArgumentType.class, new EmptyArgumentSerializer<>(CompareModeArgumentType::compareMode));
-        register("brigo:team_option", TeamOptionArgumentType.class, new EmptyArgumentSerializer<>(TeamOptionArgumentType::teamOption));
-        register("brigo:score_criteria", ScoreCriteriaArgumentType.class, new EmptyArgumentSerializer<>(ScoreCriteriaArgumentType::scoreCriteria));
-        register("brigo:stat_type", StatTypeArgumentType.class, new EmptyArgumentSerializer<>(StatTypeArgumentType::statType));
+        for (BrigoArgumentTypes.Entry<?> entry : BrigoArgumentTypes.entries()) {
+            registerBrigo(entry);
+        }
+    }
+
+    private static <T extends ArgumentType<?>> void registerBrigo(BrigoArgumentTypes.Entry<T> entry) {
+        register("brigo:" + entry.getName(), entry.getType(), new EmptyArgumentSerializer<>(entry.getFactory()));
     }
 
     @Nullable

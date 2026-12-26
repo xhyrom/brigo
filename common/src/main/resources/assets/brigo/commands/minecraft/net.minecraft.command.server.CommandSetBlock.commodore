@@ -29,7 +29,7 @@ setblock {
             z brigo:coordinate {
                 block brigo:block {
                     dataValue brigadier:integer {
-                        oldBlockHandling brigo:setblock_mode;
+                        oldBlockHandling brigo:set_block_mode;
                     }
                 }
             }
@@ -40,7 +40,7 @@ setblock {
             z brigo:coordinate {
                 block brigo:block {
                     dataValue brigadier:integer {
-                        oldBlockHandling brigo:setblock_mode {
+                        oldBlockHandling brigo:set_block_mode {
                             dataTag brigadier:string greedy_phrase;
                         }
                     }

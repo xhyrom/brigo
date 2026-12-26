@@ -250,6 +250,32 @@ class BrigoRuntimeTest {
     }
 
     @Test
+    void reinitializingClearsPendingTabRequestsAndTree() {
+        FakeBackend firstBackend = new FakeBackend();
+        BrigoRuntime.init(platform(tempDir), firstBackend);
+        BrigoRuntime.handlePayload(CommandTreeCodec.encode(tree("old")));
+
+        CompletableFuture<Suggestions> stale = BrigoRuntime.requestTabComplete("/give ");
+        assertFalse(stale.isDone());
+
+        FakeBackend nextBackend = new FakeBackend();
+        BrigoRuntime.init(platform(tempDir), nextBackend);
+
+        // The old connection's pending request resolves empty instead of
+        // stealing the first response on the new connection.
+        assertTrue(stale.isDone());
+        assertTrue(stale.join().getList().isEmpty());
+        assertTrue(BrigoRuntime.dispatcher().getRoot().getChildren().isEmpty());
+
+        CompletableFuture<Suggestions> fresh = BrigoRuntime.requestTabComplete("/tp ");
+        assertEquals(Collections.singletonList("/tp "), nextBackend.sentTabRequests);
+        BrigoRuntime.handleTabComplete(new String[]{"somewhere"});
+
+        assertTrue(fresh.isDone());
+        assertEquals(Collections.singletonList("somewhere"), texts(fresh.join()));
+    }
+
+    @Test
     void handlersAreSafeBeforeInitialization() {
         assertNull(BrigoRuntime.dispatcher());
         assertNull(BrigoRuntime.suggestions());

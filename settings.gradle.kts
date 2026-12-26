@@ -43,13 +43,3 @@ for (target in brigoTargets) {
     include(projectPath)
     project(projectPath).projectDir = file("versions/$minecraft/$loader")
 }
-
-// Legacy modules stay included until the 1.12.2 migration is complete.
-sequenceOf(
-    "common",
-    "fabric",
-    "forge",
-    "ornithe"
-).forEach {
-    include(":$it")
-}

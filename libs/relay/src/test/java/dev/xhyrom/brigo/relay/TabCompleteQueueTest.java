@@ -176,6 +176,32 @@ class TabCompleteQueueTest {
         assertEquals(Collections.singletonList("somewhere"), texts(next.join()));
     }
 
+    @Test
+    void clearCompletesPendingRequestsAndKeepsQueueUsable() {
+        TabCompleteQueue queue = new TabCompleteQueue();
+
+        CompletableFuture<Suggestions> first = queue.request("/give ", ignored -> {
+        });
+        CompletableFuture<Suggestions> second = queue.request("/tp ", ignored -> {
+        });
+
+        queue.clear();
+
+        assertTrue(first.isDone());
+        assertTrue(second.isDone());
+        assertTrue(first.join().getList().isEmpty());
+        assertTrue(second.join().getList().isEmpty());
+
+        // A response arriving after the reset must not pay out a cleared request.
+        queue.complete(new String[]{"stale"});
+
+        CompletableFuture<Suggestions> fresh = queue.request("/help ", ignored -> {
+        });
+        assertFalse(fresh.isDone());
+        queue.complete(new String[]{"list"});
+        assertEquals(Collections.singletonList("list"), texts(fresh.join()));
+    }
+
     private static List<String> texts(Suggestions suggestions) {
         List<String> result = new ArrayList<>();
         for (Suggestion suggestion : suggestions.getList()) {

@@ -71,6 +71,24 @@ public final class TabCompleteQueue {
     }
 
     /**
+     * Clears every pending request, completing its future with an empty
+     * result. Used when the owning connection is replaced so responses from a
+     * new connection can never pair with requests sent on the old one.
+     */
+    public void clear() {
+        List<PendingRequest> drained;
+        synchronized (this.pendingRequests) {
+            if (this.pendingRequests.isEmpty()) return;
+            drained = new ArrayList<>(this.pendingRequests);
+            this.pendingRequests.clear();
+        }
+
+        for (PendingRequest request : drained) {
+            request.complete(new String[0]);
+        }
+    }
+
+    /**
      * Completes the oldest pending request with the server's matches. Extra
      * responses arriving without a pending request are ignored.
      */

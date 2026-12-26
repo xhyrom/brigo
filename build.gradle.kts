@@ -1,7 +1,6 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.gradle.api.plugins.ExtraPropertiesExtension
 import org.gradle.kotlin.dsl.named
-import org.gradle.kotlin.dsl.support.uppercaseFirstChar
 import xyz.wagyourtail.unimined.api.UniminedExtension
 import xyz.wagyourtail.unimined.api.minecraft.task.RemapJarTask
 
@@ -33,11 +32,10 @@ allprojects {
 }
 
 subprojects {
-    val isLegacyModule = path in setOf(":common", ":fabric", ":forge", ":ornithe")
     val target = brigoTargets.firstOrNull {
         ":targets:${it["minecraft"]}-${it["loader"]}" == path
     }
-    val isModProject = target != null || isLegacyModule
+    val isModProject = target != null
 
     apply(plugin = "java")
     if (isModProject) {
@@ -77,18 +75,11 @@ subprojects {
         exclude("**/module-info.class")
     }
 
-    if (isModProject && name != "common") {
-        if (target != null) {
-            configurations.create("shadowBundle")
-        }
+    if (isModProject) {
+        configurations.create("shadowBundle")
 
         sourceSets.main {
             output.setResourcesDir(sourceSets.main.flatMap { it.java.classesDirectory })
-            if (target == null) {
-                resources {
-                    srcDirs(project(":common").sourceSets["main"].resources)
-                }
-            }
         }
 
         tasks.named<ShadowJar>("shadowJar") {
@@ -135,6 +126,7 @@ subprojects {
             when (loader) {
                 "forge" -> minecraftForge {
                     loader(target["forge"] as String)
+                    mixinConfig("${modId}.mixins.json")
                 }
                 "fabric" -> legacyFabric {
                     loader(target["fabricLoader"] as String)
@@ -162,17 +154,32 @@ subprojects {
         }
 
         dependencies {
+            "implementation"(project(":libs:lattice"))
+            "shadowBundle"(project(":libs:lattice"))
+            "shadowBundle"("org.tinylog:tinylog-impl:2.7.0")
+            "compileOnly"("org.spongepowered:mixin:0.7.11-SNAPSHOT")
+
             when (loader) {
                 "forge" -> {
                     val unimixins = target["unimixins"] as String
                     "implementation"(unimixins) { isTransitive = false }
-                    "annotationProcessor"(unimixins) { isTransitive = false }
                 }
                 "ornithe" -> {
                     val osl = target["osl"] as String
                     for (module in unimined.osl(minecraft, osl)) {
                         "modImplementation"(module)
                     }
+                }
+            }
+        }
+
+        if (loader == "forge") {
+            tasks.withType<Jar>().configureEach {
+                manifest.attributes.run {
+                    this["FMLCorePluginContainsFMLMod"] = "true"
+                    this["ForceLoadAsMod"] = "true"
+                    this["TweakClass"] = "org.spongepowered.asm.launch.MixinTweaker"
+                    this["MixinConfigs"] = "${modId}.mixins.json"
                 }
             }
         }
@@ -233,17 +240,18 @@ publishMods {
         minecraftVersions.addAll(versions)
     }
 
+    // Temporary 1.12.2-only publishing blocks; Task 11 expands this to every target.
     curseforge("curseforgeForge") {
         from(cfOptions)
 
-        val proj = project(":forge")
+        val proj = project(":targets:1.12.2-forge")
         val remapJarProvider = proj.provider {
             proj.tasks.named<RemapJarTask>("remapJar")
                 .flatMap { it.asJar.archiveFile }
         }.flatMap { it }
 
         file.set(remapJarProvider)
-        displayName = "Brigo ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
+        displayName = "Brigo Forge ${modVersion}+1.12.2"
 
         modLoaders.add("forge")
         requires("unimixins")
@@ -252,14 +260,14 @@ publishMods {
     modrinth("modrinthFabric") {
         from(mrOptions)
 
-        val proj = project(":fabric")
+        val proj = project(":targets:1.12.2-fabric")
         val remapJarProvider = proj.provider {
             proj.tasks.named<RemapJarTask>("remapJar")
                 .flatMap { it.asJar.archiveFile }
         }.flatMap { it }
 
         file.set(remapJarProvider)
-        displayName = "Brigo ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
+        displayName = "Brigo Fabric ${modVersion}+1.12.2"
 
         modLoaders.add("legacy-fabric")
         requires {
@@ -270,14 +278,14 @@ publishMods {
     modrinth("modrinthOrnithe") {
         from(mrOptions)
 
-        val proj = project(":ornithe")
+        val proj = project(":targets:1.12.2-ornithe")
         val remapJarProvider = proj.provider {
             proj.tasks.named<RemapJarTask>("remapJar")
                 .flatMap { it.asJar.archiveFile }
         }.flatMap { it }
 
         file.set(remapJarProvider)
-        displayName = "Brigo ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
+        displayName = "Brigo Ornithe ${modVersion}+1.12.2"
 
         modLoaders.add("ornithe")
         requires {
@@ -288,14 +296,14 @@ publishMods {
     modrinth("modrinthForge") {
         from(mrOptions)
 
-        val proj = project(":forge")
+        val proj = project(":targets:1.12.2-forge")
         val remapJarProvider = proj.provider {
             proj.tasks.named<RemapJarTask>("remapJar")
                 .flatMap { it.asJar.archiveFile }
         }.flatMap { it }
 
         file.set(remapJarProvider)
-        displayName = "Brigo ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
+        displayName = "Brigo Forge ${modVersion}+1.12.2"
 
         modLoaders.add("forge")
 

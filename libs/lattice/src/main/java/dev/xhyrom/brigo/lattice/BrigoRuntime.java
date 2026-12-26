@@ -72,6 +72,9 @@ public final class BrigoRuntime {
 
         BrigoRuntime.platform = platform;
         BrigoRuntime.backend = clientBackend;
+        // Drop pending requests from a previous connection before arming the
+        // new runtime state; their resolves complete empty.
+        TAB_COMPLETES.clear();
         BrigoRuntime.fallbackRequested = false;
 
         loadConfig(platform.configDir());
@@ -291,6 +294,7 @@ public final class BrigoRuntime {
      * Test hook: clears every runtime field. Package-private on purpose.
      */
     static synchronized void resetForTests() {
+        TAB_COMPLETES.clear();
         platform = null;
         backend = null;
         definitions = null;

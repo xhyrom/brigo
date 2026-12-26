@@ -1,0 +1,148 @@
+package dev.xhyrom.brigo.command.argument;
+
+import com.google.common.collect.Lists;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import dev.xhyrom.brigo.client.ISuggestionProvider;
+import net.minecraft.entity.EntityList;
+import net.minecraft.util.ResourceLocation;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Lightweight suggestions for the 1.12.2 entity selector syntax (e.g. @e[type=zombie]).
+ */
+final class EntitySelectorSuggestions {
+    private static final List<String> OPTIONS = Arrays.asList(
+            "x", "y", "z", "r", "rm", "rx", "rxm", "ry", "rym",
+            "dx", "dy", "dz", "l", "lm", "c", "m", "team", "name", "type", "tag"
+    );
+    private static final Collection<String> GAMEMODES = Arrays.asList(
+            "survival", "creative", "adventure", "spectator"
+    );
+
+    private EntitySelectorSuggestions() {
+    }
+
+    static boolean suggest(CommandContext<?> context, SuggestionsBuilder builder, boolean allowEntities) {
+        String remaining = builder.getRemaining();
+        if (remaining == null || !remaining.startsWith("@")) {
+            return false;
+        }
+
+        int bracket = remaining.indexOf('[');
+        if (bracket < 0) {
+            if (isCompleteSelector(remaining, allowEntities)) {
+                builder.suggest(remaining + "[");
+                return true;
+            }
+            return false;
+        }
+
+        String selector = remaining.substring(0, bracket);
+        if (!isCompleteSelector(selector, allowEntities)) {
+            return false;
+        }
+
+        if (remaining.indexOf(']', bracket) >= 0) {
+            return true;
+        }
+
+        String options = remaining.substring(bracket + 1);
+        int lastComma = options.lastIndexOf(',');
+        String base = selector + "[" + (lastComma >= 0 ? options.substring(0, lastComma + 1) : "");
+        String current = lastComma >= 0 ? options.substring(lastComma + 1) : options;
+
+        int equals = current.indexOf('=');
+        if (equals >= 0) {
+            String key = current.substring(0, equals);
+            String valuePrefix = current.substring(equals + 1);
+            boolean inverted = valuePrefix.startsWith("!");
+            String search = (inverted ? valuePrefix.substring(1) : valuePrefix).toLowerCase(Locale.ROOT);
+
+            Collection<String> values = getValues(key, context.getSource());
+            if (values != null) {
+                boolean exact = false;
+                for (String candidate : values) {
+                    if (candidate == null || candidate.isEmpty()) continue;
+                    if (!BrigoArgumentType.matches(candidate, search)) continue;
+
+                    String fullValue = (inverted ? "!" : "") + candidate;
+                    String full = base + current.substring(0, equals + 1) + fullValue;
+                    builder.suggest(full);
+
+                    if (candidate.toLowerCase(Locale.ROOT).equals(search)) {
+                        exact = true;
+                    }
+                }
+
+                if (exact) {
+                    String fullCurrent = base + current;
+                    builder.suggest(fullCurrent + ",");
+                    builder.suggest(fullCurrent + "]");
+                }
+            }
+            return true;
+        }
+
+        String typed = current.toLowerCase(Locale.ROOT);
+        if (typed.isEmpty() && base.endsWith("[")) {
+            builder.suggest(base + "]");
+        }
+
+        for (String option : OPTIONS) {
+            if (option.startsWith(typed)) {
+                builder.suggest(base + option + "=");
+            }
+        }
+        return true;
+    }
+
+    private static Collection<String> getValues(String key, Object source) {
+        switch (key.toLowerCase(Locale.ROOT)) {
+            case "type": {
+                List<String> names = Lists.newArrayList();
+                for (ResourceLocation entityName : EntityList.getEntityNameList()) {
+                    if (entityName != null) names.add(entityName.toString());
+                }
+                return names;
+            }
+            case "name":
+                if (source instanceof ISuggestionProvider) {
+                    return ((ISuggestionProvider) source).getPlayerNames();
+                }
+                return Collections.emptyList();
+            case "team":
+                if (source instanceof ISuggestionProvider) {
+                    return ((ISuggestionProvider) source).getScoreboardTeams();
+                }
+                return Collections.emptyList();
+            case "m":
+                return GAMEMODES;
+            default:
+                return null;
+        }
+    }
+
+    private static boolean isCompleteSelector(String selector, boolean allowEntities) {
+        if (selector == null || selector.length() != 2 || selector.charAt(0) != '@') {
+            return false;
+        }
+
+        switch (selector.charAt(1)) {
+            case 'p':
+            case 'a':
+            case 'r':
+            case 's':
+                return true;
+            case 'e':
+                return allowEntities;
+            default:
+                return false;
+        }
+    }
+}

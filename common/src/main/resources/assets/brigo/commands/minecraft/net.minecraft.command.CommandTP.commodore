@@ -1,9 +1,5 @@
 tp {
-    destination brigo:entity;
     entity brigo:entity;
-    entity brigo:entity {
-        destination brigo:entity;
-    }
     entity brigo:entity {
         x brigo:coordinate;
     }
@@ -38,5 +34,8 @@ tp {
                 }
             }
         }
+    }
+    entity brigo:entity {
+        destination brigo:entity;
     }
 }

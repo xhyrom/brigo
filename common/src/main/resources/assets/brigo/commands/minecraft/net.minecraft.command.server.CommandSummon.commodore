@@ -1,24 +1,24 @@
 summon {
     entityName brigo:entity_name;
     entityName brigo:entity_name {
-        x brigadier:double;
+        x brigo:coordinate;
     }
     entityName brigo:entity_name {
-        x brigadier:double {
-            y brigadier:double;
+        x brigo:coordinate {
+            y brigo:coordinate;
         }
     }
     entityName brigo:entity_name {
-        x brigadier:double {
-            y brigadier:double {
-                z brigadier:double;
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate;
             }
         }
     }
     entityName brigo:entity_name {
-        x brigadier:double {
-            y brigadier:double {
-                z brigadier:double {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate {
                     dataTag brigadier:string greedy_phrase;
                 }
             }

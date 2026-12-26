@@ -1,6 +1,8 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import org.gradle.api.plugins.ExtraPropertiesExtension
 import org.gradle.kotlin.dsl.named
 import org.gradle.kotlin.dsl.support.uppercaseFirstChar
+import xyz.wagyourtail.unimined.api.UniminedExtension
 import xyz.wagyourtail.unimined.api.minecraft.task.RemapJarTask
 
 plugins {
@@ -16,6 +18,11 @@ val supportedMinecraftVersions: String = property("supported_minecraft_versions"
 val modId: String = property("mod_id") as String
 val modVersion: String = property("mod_version") as String
 
+@Suppress("UNCHECKED_CAST")
+val brigoTargets: List<Map<String, Any?>> =
+    gradle.extensions.getByType(ExtraPropertiesExtension::class.java)
+        .get("brigoTargets") as List<Map<String, Any?>>
+
 version = modVersion
 group = "dev.xhyrom.brigo"
 
@@ -26,9 +33,17 @@ allprojects {
 }
 
 subprojects {
+    val isLegacyModule = path in setOf(":common", ":fabric", ":forge", ":ornithe")
+    val target = brigoTargets.firstOrNull {
+        ":targets:${it["minecraft"]}-${it["loader"]}" == path
+    }
+    val isModProject = target != null || isLegacyModule
+
     apply(plugin = "java")
-    apply(plugin = "me.modmuss50.mod-publish-plugin")
-    apply(plugin = "com.github.johnrengelman.shadow")
+    if (isModProject) {
+        apply(plugin = "me.modmuss50.mod-publish-plugin")
+        apply(plugin = "com.github.johnrengelman.shadow")
+    }
 
     project.version = rootProject.version
     project.group = rootProject.group
@@ -40,16 +55,18 @@ subprojects {
         maven("https://raw.githubusercontent.com/BleachDev/cursed-mappings/main/")
     }
 
-    base {
-        archivesName.set("${baseName}_${name}-${modVersion}+${supportedMinecraftVersions}")
-    }
+    if (isModProject) {
+        base {
+            archivesName.set("${baseName}_${name}-${modVersion}+${supportedMinecraftVersions}")
+        }
 
-    tasks.processResources {
-        inputs.property("version", modVersion)
-        inputs.property("mod_id", modId)
+        tasks.processResources {
+            inputs.property("version", modVersion)
+            inputs.property("mod_id", modId)
 
-        filesMatching(listOf("mcmod.info", "fabric.mod.json", "${modId}.mixins.json")) {
-            expand(inputs.properties)
+            filesMatching(listOf("mcmod.info", "fabric.mod.json", "${modId}.mixins.json")) {
+                expand(inputs.properties)
+            }
         }
     }
 
@@ -60,11 +77,17 @@ subprojects {
         exclude("**/module-info.class")
     }
 
-    if (name != "common") {
+    if (isModProject && name != "common") {
+        if (target != null) {
+            configurations.create("shadowBundle")
+        }
+
         sourceSets.main {
             output.setResourcesDir(sourceSets.main.flatMap { it.java.classesDirectory })
-            resources {
-                srcDirs(project(":common").sourceSets["main"].resources)
+            if (target == null) {
+                resources {
+                    srcDirs(project(":common").sourceSets["main"].resources)
+                }
             }
         }
 
@@ -85,6 +108,85 @@ subprojects {
             relocate("com.mojang.brigadier", "dev.xhyrom.brigo.shadow.brigadier")
 
             mergeServiceFiles()
+        }
+    }
+
+    if (target != null) {
+        val minecraft = target["minecraft"] as String
+        val loader = target["loader"] as String
+        val mcp = target["mcp"] as String
+
+        base {
+            archivesName.set("${baseName}_${loader}-${modVersion}+${minecraft}")
+        }
+
+        apply(plugin = "xyz.wagyourtail.unimined")
+
+        sourceSets.main {
+            java.srcDir(rootProject.file("versions/$minecraft/shared/src/main/java"))
+            resources.srcDir(rootProject.file("versions/$minecraft/shared/src/main/resources"))
+        }
+
+        val unimined = extensions.getByType(UniminedExtension::class.java)
+
+        unimined.minecraft {
+            version(minecraft)
+
+            when (loader) {
+                "forge" -> minecraftForge {
+                    loader(target["forge"] as String)
+                }
+                "fabric" -> legacyFabric {
+                    loader(target["fabricLoader"] as String)
+                }
+                "ornithe" -> ornitheFabric {
+                    loader(target["fabricLoader"] as String)
+                }
+                else -> error("Unknown loader $loader for $path")
+            }
+
+            mappings {
+                searge()
+                mcp("stable", mcp)
+            }
+
+            defaultRemapJar = true
+        }
+
+        repositories {
+            when (loader) {
+                "forge" -> maven("https://jitpack.io")
+                "fabric" -> unimined.legacyFabricMaven()
+                "ornithe" -> unimined.ornitheMaven()
+            }
+        }
+
+        dependencies {
+            when (loader) {
+                "forge" -> {
+                    val unimixins = target["unimixins"] as String
+                    "implementation"(unimixins) { isTransitive = false }
+                    "annotationProcessor"(unimixins) { isTransitive = false }
+                }
+                "ornithe" -> {
+                    val osl = target["osl"] as String
+                    for (module in unimined.osl(minecraft, osl)) {
+                        "modImplementation"(module)
+                    }
+                }
+            }
+        }
+
+        tasks.named<RemapJarTask>("remapJar") {
+            dependsOn(tasks.named("shadowJar"))
+            asJar {
+                inputFile.set(tasks.named<ShadowJar>("shadowJar").get().archiveFile)
+                archiveFileName = "${base.archivesName.get()}.jar"
+            }
+        }
+
+        tasks.build {
+            dependsOn(tasks.named("remapJar"))
         }
     }
 

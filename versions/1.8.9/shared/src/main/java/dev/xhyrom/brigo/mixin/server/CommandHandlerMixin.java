@@ -31,14 +31,22 @@ public abstract class CommandHandlerMixin implements CommandHandlerExtras {
 
     @Inject(method = "registerCommand", at = @At("HEAD"))
     private void onRegisterCommand(ICommand command, CallbackInfoReturnable<ICommand> cir) {
+        ServerBridge bridge = null;
         try {
-            ServerBridge bridge = brigo$serverBridge();
+            bridge = brigo$serverBridge();
             bridge.registerCommand(command);
-            // 1.8.9 CommandHandler has no server reference; the static
-            // MinecraftServer accessor is shared by Forge and Fabric.
-            bridge.resendCommands(MinecraftServer.getServer());
         } catch (Throwable t) {
             BrigoClient.LOGGER.error("Failed to register Brigo compatibility for command {}", command.getCommandName(), t);
+        }
+
+        if (bridge != null) {
+            try {
+                // 1.8.9 CommandHandler has no server reference; the static
+                // MinecraftServer accessor is shared by Forge and Fabric.
+                bridge.resendCommands(MinecraftServer.getServer());
+            } catch (Throwable t) {
+                BrigoClient.LOGGER.error("Failed to resend Brigo command tree after command {}", command.getCommandName(), t);
+            }
         }
     }
 

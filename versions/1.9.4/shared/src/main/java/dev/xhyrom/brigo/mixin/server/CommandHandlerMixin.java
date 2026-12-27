@@ -35,12 +35,20 @@ public abstract class CommandHandlerMixin implements CommandHandlerExtras {
 
     @Inject(method = "registerCommand", at = @At("HEAD"))
     private void onRegisterCommand(ICommand command, CallbackInfoReturnable<ICommand> cir) {
+        ServerBridge bridge = null;
         try {
-            ServerBridge bridge = brigo$serverBridge();
+            bridge = brigo$serverBridge();
             bridge.registerCommand(command);
-            bridge.resendCommands(getServer());
         } catch (Throwable t) {
             BrigoClient.LOGGER.error("Failed to register Brigo compatibility for command {}", command.getCommandName(), t);
+        }
+
+        if (bridge != null) {
+            try {
+                bridge.resendCommands(getServer());
+            } catch (Throwable t) {
+                BrigoClient.LOGGER.error("Failed to resend Brigo command tree after command {}", command.getCommandName(), t);
+            }
         }
     }
 

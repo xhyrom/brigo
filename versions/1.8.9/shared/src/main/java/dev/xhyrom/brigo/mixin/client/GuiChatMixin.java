@@ -2,6 +2,7 @@ package dev.xhyrom.brigo.mixin.client;
 
 import dev.xhyrom.brigo.accessor.GuiScreenExtras;
 import dev.xhyrom.brigo.config.BrigoConfig;
+import dev.xhyrom.brigo.lattice.BrigoRuntime;
 import dev.xhyrom.brigo.lattice.ui.SuggestionSession;
 import dev.xhyrom.brigo.version.v1_8_9.GuiSuggestionUiAdapter;
 import net.minecraft.client.Minecraft;
@@ -33,6 +34,7 @@ public class GuiChatMixin extends GuiScreen implements GuiScreenExtras {
     private void onInitGui(CallbackInfo ci) {
         if (!BrigoConfig.isEnabled()) return;
 
+        BrigoRuntime.ensureFallbackCommands();
         this.brigo$setupInputResponder();
         this.brigo$initializeSuggestionSession();
     }

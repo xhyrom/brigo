@@ -7,6 +7,7 @@ import dev.xhyrom.brigo.relay.PayloadChannel;
 import dev.xhyrom.brigo.version.v1_7_10.ClientBridge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.NetHandlerPlayClient;
+import net.minecraft.network.play.server.S01PacketJoinGame;
 import net.minecraft.network.play.server.S19PacketEntityStatus;
 import net.minecraft.network.play.server.S3APacketTabComplete;
 import net.minecraft.network.play.server.S3FPacketCustomPayload;
@@ -38,6 +39,13 @@ public class NetHandlerPlayClientMixin {
         } catch (Throwable t) {
             BrigoClient.LOGGER.error("Failed to initialize Brigo runtime for connection", t);
         }
+    }
+
+    // Vanilla 1.7.10 never sends the 1.9+ login entity status packets, so
+    // request the server command list as soon as the player joins.
+    @Inject(method = "handleJoinGame", at = @At("TAIL"))
+    private void handleJoinGame(S01PacketJoinGame packetIn, CallbackInfo ci) {
+        BrigoRuntime.ensureFallbackCommands();
     }
 
     @Inject(method = "handleTabComplete", at = @At("TAIL"))

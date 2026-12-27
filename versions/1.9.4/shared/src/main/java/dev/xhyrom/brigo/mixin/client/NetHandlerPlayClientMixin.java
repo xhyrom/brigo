@@ -10,6 +10,7 @@ import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.network.play.server.SPacketCustomPayload;
 import net.minecraft.network.play.server.SPacketEntityStatus;
+import net.minecraft.network.play.server.SPacketJoinGame;
 import net.minecraft.network.play.server.SPacketTabComplete;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -40,6 +41,11 @@ public class NetHandlerPlayClientMixin {
         } catch (Throwable t) {
             BrigoClient.LOGGER.error("Failed to initialize Brigo runtime for connection", t);
         }
+    }
+
+    @Inject(method = "handleJoinGame", at = @At("TAIL"))
+    private void handleJoinGame(SPacketJoinGame packetIn, CallbackInfo ci) {
+        BrigoRuntime.ensureFallbackCommands();
     }
 
     @Inject(method = "handleTabComplete", at = @At("TAIL"))

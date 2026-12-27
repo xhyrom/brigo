@@ -1,0 +1,10 @@
+time {
+    set {
+        day;
+        night;
+        time brigadier:integer;
+    }
+    add {
+        time brigadier:integer;
+    }
+}

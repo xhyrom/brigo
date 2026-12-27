@@ -27,6 +27,7 @@ public class MinecraftMod implements CompatMod {
                 "net.minecraft.command.server.CommandListBans",
                 "net.minecraft.command.server.CommandListPlayers",
                 "net.minecraft.command.server.CommandMessage",
+                "net.minecraft.command.server.CommandNetstat",
                 "net.minecraft.command.server.CommandMessageRaw",
                 "net.minecraft.command.server.CommandOp",
                 "net.minecraft.command.server.CommandPardonIp",

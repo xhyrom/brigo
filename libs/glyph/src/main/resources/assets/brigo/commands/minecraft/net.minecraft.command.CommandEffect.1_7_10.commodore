@@ -1,0 +1,21 @@
+effect {
+    player brigo:player;
+    player brigo:player {
+        effect brigo:effect;
+    }
+    player brigo:player {
+        effect brigo:effect {
+            seconds brigadier:integer;
+        }
+    }
+    player brigo:player {
+        effect brigo:effect {
+            seconds brigadier:integer {
+                amplifier brigadier:integer;
+            }
+        }
+    }
+    player brigo:player {
+        clear;
+    }
+}

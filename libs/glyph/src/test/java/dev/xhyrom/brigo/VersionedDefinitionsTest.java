@@ -23,6 +23,141 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VersionedDefinitionsTest {
     @Test
+    void minecraft1710DefinitionsMatchVanillaCommandFixture() throws Exception {
+        VersionedDefinitions definitions = VersionedDefinitions.load("1.7.10", modId -> false);
+
+        assertEquals("1.7.10", definitions.getMinecraftVersion());
+        Set<String> expected = readFixture("/version-commands/1.7.10.txt");
+        assertEquals(48, expected.size());
+        assertEquals(expected, definitions.getCommandNames());
+
+        // Commands introduced in 1.8.x or later must stay out of the catalog.
+        String[] absent = {
+                "blockdata", "clone", "entitydata", "execute", "fill", "particle",
+                "replaceitem", "stats", "testforblocks", "title", "trigger", "worldborder",
+                "stopsound", "teleport", "locate", "advancement", "function", "recipe", "reload"
+        };
+        for (String command : absent) {
+            assertFalse(definitions.getCommandNames().contains(command), command);
+            assertNull(definitions.getCompatCommand(command), command);
+        }
+        assertNull(definitions.getCompatCommandForClass("net.minecraft.command.CommandBlockData"));
+        assertNull(definitions.getCompatCommandForClass("net.minecraft.command.CommandTitle"));
+        assertNull(definitions.getCompatCommandForClass("net.minecraft.command.CommandParticle"));
+
+        // /netstat existed only in 1.7.10.
+        LiteralCommandNode<ISuggestionProvider> netstat = definitions.getCompatCommand("netstat");
+        assertNotNull(netstat);
+        assertSame(netstat, definitions.getCompatCommandForClass("net.minecraft.command.server.CommandNetstat"));
+        assertNotNull(netstat.getChild("hottest-read"));
+        assertNotNull(netstat.getChild("packet-read").getChild("id"));
+
+        // In 1.7.10 /tp is implemented by server.CommandTeleport; it has no
+        // rotation arguments yet.
+        LiteralCommandNode<ISuggestionProvider> tp = definitions.getCompatCommand("tp");
+        assertNotNull(tp);
+        assertSame(tp, definitions.getCompatCommandForClass("net.minecraft.command.server.CommandTeleport"));
+        assertNull(definitions.getCompatCommandForClass("net.minecraft.command.CommandTP"));
+        CommandNode<ISuggestionProvider> tpCoordinates = child(tp, "entity", "x", "y", "z");
+        assertNotNull(tpCoordinates);
+        assertNull(tpCoordinates.getChild("yRot"));
+        assertNotNull(child(tp, "entity", "destination"));
+
+        // 1.7.10 /effect has no hideParticles argument and /clear removes all.
+        LiteralCommandNode<ISuggestionProvider> effect = definitions.getCompatCommand("effect");
+        assertNotNull(effect);
+        CommandNode<ISuggestionProvider> amplifier = child(effect,
+                "player", "effect", "seconds", "amplifier");
+        assertNotNull(amplifier);
+        assertNull(amplifier.getChild("hideParticles"));
+        CommandNode<ISuggestionProvider> effectClear = child(effect, "player", "clear");
+        assertNotNull(effectClear);
+        assertNull(effectClear.getChild("effect"));
+
+        // 1.7.10 /playsound has no sound source category.
+        LiteralCommandNode<ISuggestionProvider> playsound = definitions.getCompatCommand("playsound");
+        assertNotNull(playsound);
+        assertNull(playsound.getChild("sound").getChild("source"));
+        assertNotNull(playsound.getChild("sound").getChild("player"));
+
+        // 1.7.10 /scoreboard is the older subset without players
+        // enable/test/tag/operation and without trailing score dataTags.
+        LiteralCommandNode<ISuggestionProvider> scoreboard = definitions.getCompatCommand("scoreboard");
+        assertNotNull(scoreboard);
+        CommandNode<ISuggestionProvider> players = scoreboard.getChild("players");
+        assertNotNull(players);
+        assertNotNull(players.getChild("list"));
+        assertNotNull(players.getChild("set"));
+        assertNotNull(players.getChild("add"));
+        assertNotNull(players.getChild("remove"));
+        assertNotNull(players.getChild("reset"));
+        assertNull(players.getChild("enable"));
+        assertNull(players.getChild("test"));
+        assertNull(players.getChild("tag"));
+        assertNull(players.getChild("operation"));
+        CommandNode<ISuggestionProvider> scoreSet = child(players, "set", "player", "objective", "score");
+        assertNotNull(scoreSet);
+        assertNull(scoreSet.getChild("dataTag"));
+        assertNotNull(child(players, "reset", "player"));
+        assertNull(child(players, "reset", "player", "objective"));
+
+        // 1.7.10 /time has no query subcommand.
+        LiteralCommandNode<ISuggestionProvider> time = definitions.getCompatCommand("time");
+        assertNotNull(time);
+        assertNotNull(time.getChild("set"));
+        assertNotNull(time.getChild("add"));
+        assertNull(time.getChild("query"));
+
+        // 1.7.10 /kill takes no target argument.
+        LiteralCommandNode<ISuggestionProvider> kill = definitions.getCompatCommand("kill");
+        assertNotNull(kill);
+        assertNull(kill.getChild("player"));
+
+        // 1.7.10 has no spectator game mode.
+        LiteralCommandNode<ISuggestionProvider> gamemode = definitions.getCompatCommand("gamemode");
+        assertNotNull(gamemode);
+        assertNotNull(gamemode.getChild("adventure"));
+        assertNull(gamemode.getChild("spectator"));
+        LiteralCommandNode<ISuggestionProvider> defaultgamemode = definitions.getCompatCommand("defaultgamemode");
+        assertNotNull(defaultgamemode);
+        assertNotNull(defaultgamemode.getChild("adventure"));
+        assertNull(defaultgamemode.getChild("spectator"));
+
+        // 1.7.10 /achievement only has give.
+        LiteralCommandNode<ISuggestionProvider> achievement = definitions.getCompatCommand("achievement");
+        assertNotNull(achievement);
+        assertNotNull(achievement.getChild("give"));
+        assertNull(achievement.getChild("take"));
+
+        // 1.7.10 /clear has no maxCount/dataTag arguments.
+        LiteralCommandNode<ISuggestionProvider> clear = definitions.getCompatCommand("clear");
+        assertNotNull(clear);
+        CommandNode<ISuggestionProvider> clearData = child(clear, "player", "item", "data");
+        assertNotNull(clearData);
+        assertNull(clearData.getChild("maxCount"));
+
+        // 1.7.10 /testfor has no dataTag argument.
+        LiteralCommandNode<ISuggestionProvider> testfor = definitions.getCompatCommand("testfor");
+        assertNotNull(testfor);
+        assertNotNull(testfor.getChild("player"));
+        assertNull(testfor.getChild("player").getChild("dataTag"));
+
+        // Shared definitions and aliases remain available.
+        assertNotNull(definitions.getCompatCommand("give"));
+        assertNotNull(definitions.getCompatCommand("tell"));
+        LiteralCommandNode<ISuggestionProvider> tell = definitions.getCompatCommand("tell");
+        assertSame(tell, definitions.getCompatCommand("msg"));
+        assertSame(tell, definitions.getCompatCommand("w"));
+        assertSame(definitions.getCompatCommand("help"), definitions.getCompatCommand("?"));
+
+        VersionedDefinitions withMods = VersionedDefinitions.load("1.7.10", modId -> true);
+        assertFalse(withMods.getCommandNames().contains("baubles"));
+        assertFalse(withMods.getCommandNames().contains("thaumcraft"));
+        assertNull(withMods.getCompatCommandForClass("baubles.common.event.CommandBaubles"));
+        assertNull(withMods.getCompatCommandForClass("thaumcraft.common.lib.CommandThaumcraft"));
+    }
+
+    @Test
     void minecraft189DefinitionsMatchVanillaCommandFixture() throws Exception {
         VersionedDefinitions definitions = VersionedDefinitions.load("1.8.9", modId -> false);
 

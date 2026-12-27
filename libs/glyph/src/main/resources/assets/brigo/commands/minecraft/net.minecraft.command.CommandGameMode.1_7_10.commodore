@@ -1,0 +1,11 @@
+gamemode {
+    survival {
+        player brigo:player;
+    }
+    creative {
+        player brigo:player;
+    }
+    adventure {
+        player brigo:player;
+    }
+}

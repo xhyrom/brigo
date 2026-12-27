@@ -1,0 +1,5 @@
+defaultgamemode {
+    survival;
+    creative;
+    adventure;
+}

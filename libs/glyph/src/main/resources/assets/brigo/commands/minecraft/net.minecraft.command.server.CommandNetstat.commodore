@@ -10,7 +10,5 @@ netstat {
         id brigadier:integer;
     }
     read-count;
-    total-read-count;
     write-count;
-    total-write-count;
 }

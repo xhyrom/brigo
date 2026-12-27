@@ -51,6 +51,9 @@ class VersionedDefinitionsTest {
         assertSame(netstat, definitions.getCompatCommandForClass("net.minecraft.command.server.CommandNetstat"));
         assertNotNull(netstat.getChild("hottest-read"));
         assertNotNull(netstat.getChild("packet-read").getChild("id"));
+        // Only output prefixes in CommandNetstat, never accepted as arguments.
+        assertNull(netstat.getChild("total-read-count"));
+        assertNull(netstat.getChild("total-write-count"));
 
         // In 1.7.10 /tp is implemented by server.CommandTeleport; it has no
         // rotation arguments yet.

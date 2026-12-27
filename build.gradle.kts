@@ -1,5 +1,7 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import org.gradle.api.file.RegularFile
 import org.gradle.api.plugins.ExtraPropertiesExtension
+import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.named
 import xyz.wagyourtail.unimined.api.UniminedExtension
 import xyz.wagyourtail.unimined.api.minecraft.task.RemapJarTask
@@ -261,6 +263,16 @@ publishMods {
     val modrinthToken = providers.gradleProperty("modrinth.token")
         .orElse(providers.environmentVariable("MODRINTH_TOKEN"))
 
+    val githubToken = providers.gradleProperty("github.token")
+        .orElse(providers.environmentVariable("GITHUB_TOKEN"))
+        .orElse(providers.environmentVariable("GH_TOKEN"))
+        .orElse(
+            providers.exec {
+                commandLine("gh", "auth", "token")
+                isIgnoreExitValue = true
+            }.standardOutput.asText.map { it.trim() }
+        )
+
     val cfOptions = curseforgeOptions {
         accessToken.set(curseforgeToken)
         projectId.set("1312795")
@@ -272,6 +284,14 @@ publishMods {
         accessToken.set(modrinthToken)
         projectId.set("aUlP5oV2")
     }
+
+    val ghOptions = githubOptions {
+        accessToken.set(githubToken)
+        repository.set("xhyrom/brigo")
+        commitish.set("main")
+    }
+
+    val targetJars = mutableListOf<Provider<RegularFile>>()
 
     for (target in brigoTargets) {
         val minecraft = target["minecraft"] as String
@@ -297,6 +317,7 @@ publishMods {
             proj.tasks.named<RemapJarTask>("remapJar")
                 .flatMap { it.asJar.archiveFile }
         }.flatMap { it }
+        targetJars.add(remapJarProvider)
 
         modrinth("modrinth${loaderLabel}_${safeMinecraft}") {
             from(mrOptions)
@@ -330,6 +351,16 @@ publishMods {
                 requires("unimixins")
             }
         }
+    }
+
+    github("github") {
+        from(ghOptions)
+
+        file.set(targetJars.first())
+        additionalFiles.from(targetJars.drop(1))
+        version.set(modVersion)
+        tagName.set(modVersion)
+        displayName = "Brigo $modVersion"
     }
 }
 

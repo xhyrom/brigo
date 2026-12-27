@@ -250,6 +250,12 @@ public final class SuggestionDataProviderImpl implements SuggestionDataProvider 
     }
 
     @Override
+    public Collection<String> getEntitySelectorShorthands() {
+        // 1.9.4 EntitySelector accepts @a, @p, @r and @e (no @s until 1.12).
+        return Arrays.asList("@a", "@p", "@r", "@e");
+    }
+
+    @Override
     public boolean isBooleanGameRule(String rule) {
         try {
             return this.mc != null

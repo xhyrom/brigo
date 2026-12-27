@@ -406,6 +406,11 @@ public final class BrigoRuntime {
         }
 
         @Override
+        public Collection<String> getEntitySelectorGameModes() {
+            return backend.getEntitySelectorGameModes();
+        }
+
+        @Override
         public Collection<String> getTeamOptions() {
             return backend.getTeamOptions();
         }

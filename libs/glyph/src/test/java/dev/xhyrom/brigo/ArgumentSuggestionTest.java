@@ -203,6 +203,34 @@ class ArgumentSuggestionTest {
     }
 
     @Test
+    void advancementFallsBackToServerWhenNoLocalAdvancements() throws Exception {
+        FakeProvider provider = new FakeProvider();
+        CommandDispatcher<ISuggestionProvider> dispatcher = dispatcher();
+        dispatcher.register(LiteralArgumentBuilder.<ISuggestionProvider>literal("achievement")
+                .then(LiteralArgumentBuilder.<ISuggestionProvider>literal("give")
+                        .then(RequiredArgumentBuilder.<ISuggestionProvider, String>argument(
+                                "advancement", AdvancementArgumentType.advancement()))));
+
+        // Local data is used when present without asking the server.
+        assertEquals(Collections.singletonList("minecraft:story/root"),
+                complete(dispatcher, "achievement give ", provider));
+        assertEquals(0, provider.serverRequests);
+
+        // Pre-1.12 versions have no local advancements; use server suggestions.
+        provider.advancements = Collections.emptyList();
+        provider.serverSuggestion = "legacyAchievement";
+        assertEquals(Collections.singletonList("legacyAchievement"),
+                complete(dispatcher, "achievement give ", provider));
+        assertEquals(1, provider.serverRequests);
+
+        // An empty server response still resolves without throwing.
+        provider.serverSuggestion = null;
+        assertEquals(Collections.emptyList(),
+                complete(dispatcher, "achievement give ", provider));
+        assertEquals(2, provider.serverRequests);
+    }
+
+    @Test
     void suggestsItemSlotsBasedOnCommandContext() throws Exception {
         FakeProvider provider = new FakeProvider();
         CommandDispatcher<ISuggestionProvider> dispatcher = dispatcher();
@@ -250,6 +278,15 @@ class ArgumentSuggestionTest {
         assertTrue(complete(dispatcher, "kill @e[team=red", provider).contains("@e[team=redTeam"));
         assertTrue(complete(dispatcher, "kill @e[m=cre", provider).contains("@e[m=creative"));
 
+        List<String> baselineShorthands = complete(dispatcher, "kill @", provider);
+        assertTrue(baselineShorthands.contains("@a"));
+        assertTrue(baselineShorthands.contains("@e"));
+        assertFalse(baselineShorthands.contains("@s"));
+
+        List<String> defaultGameModes = complete(dispatcher, "kill @e[m=", provider);
+        assertTrue(defaultGameModes.contains("@e[m=creative"));
+        assertTrue(defaultGameModes.contains("@e[m=spectator"));
+
         assertTrue(complete(dispatcher, "tp @a", provider).contains("@a["));
     }
 
@@ -289,6 +326,10 @@ class ArgumentSuggestionTest {
         List<String> selectorOptions = complete(dispatcher, "kill @e[", provider);
         assertTrue(selectorOptions.contains("@e[type="));
         assertFalse(selectorOptions.contains("@e[tag="));
+
+        List<String> gameModes = complete(dispatcher, "kill @e[m=", provider);
+        assertTrue(gameModes.contains("@e[m=creative"));
+        assertFalse(gameModes.contains("@e[m=spectator"));
 
         List<String> teamOptions = complete(dispatcher, "team ", provider);
         assertTrue(teamOptions.contains("color"));
@@ -502,6 +543,7 @@ class ArgumentSuggestionTest {
         private String serverSuggestion;
         private int serverRequests;
         private boolean legacy;
+        private Collection<String> advancements = Collections.singletonList("minecraft:story/root");
         private BlockCoordinates targetedBlock = new BlockCoordinates(10, 64, -5);
 
         @Override
@@ -526,7 +568,7 @@ class ArgumentSuggestionTest {
 
         @Override
         public Collection<String> getAdvancements() {
-            return Collections.singletonList("minecraft:story/root");
+            return advancements;
         }
 
         @Override
@@ -591,6 +633,12 @@ class ArgumentSuggestionTest {
         public Collection<String> getEntitySelectorShorthands() {
             if (!legacy) return Collections.emptyList();
             return Arrays.asList("@a", "@p", "@r", "@e");
+        }
+
+        @Override
+        public Collection<String> getEntitySelectorGameModes() {
+            if (!legacy) return Collections.emptyList();
+            return Arrays.asList("survival", "creative", "adventure");
         }
 
         @Override

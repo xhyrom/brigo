@@ -21,8 +21,9 @@ final class EntitySelectorSuggestions {
             "x", "y", "z", "r", "rm", "rx", "rxm", "ry", "rym",
             "dx", "dy", "dz", "l", "lm", "c", "m", "team", "name", "type", "tag"
     );
+    // @s was only added to EntitySelector in 1.12.
     private static final Collection<String> SHORTHANDS = Arrays.asList(
-            "@a", "@p", "@r", "@s", "@e"
+            "@a", "@p", "@r", "@e"
     );
     private static final Collection<String> GAMEMODES = Arrays.asList(
             "survival", "creative", "adventure", "spectator"
@@ -51,6 +52,17 @@ final class EntitySelectorSuggestions {
             }
         }
         return OPTIONS;
+    }
+
+    private static Collection<String> supportedGameModes(Object source) {
+        if (source instanceof SuggestionDataProvider) {
+            Collection<String> values =
+                    ((SuggestionDataProvider) source).getEntitySelectorGameModes();
+            if (values != null && !values.isEmpty()) {
+                return values;
+            }
+        }
+        return GAMEMODES;
     }
 
     static boolean suggest(CommandContext<?> context, SuggestionsBuilder builder, boolean allowEntities) {
@@ -150,7 +162,7 @@ final class EntitySelectorSuggestions {
                 }
                 return Collections.emptyList();
             case "m":
-                return GAMEMODES;
+                return supportedGameModes(source);
             default:
                 return null;
         }

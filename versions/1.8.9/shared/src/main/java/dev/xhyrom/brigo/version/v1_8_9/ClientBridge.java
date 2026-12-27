@@ -124,6 +124,11 @@ public final class ClientBridge implements ClientBackend {
     }
 
     @Override
+    public Collection<String> getEntitySelectorGameModes() {
+        return this.dataProvider.getEntitySelectorGameModes();
+    }
+
+    @Override
     public Collection<String> getTeamOptions() {
         return this.dataProvider.getTeamOptions();
     }

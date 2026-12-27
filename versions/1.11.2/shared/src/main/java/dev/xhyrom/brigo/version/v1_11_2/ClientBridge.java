@@ -114,6 +114,21 @@ public final class ClientBridge implements ClientBackend {
     }
 
     @Override
+    public Collection<String> getEntitySelectorOptions() {
+        return this.dataProvider.getEntitySelectorOptions();
+    }
+
+    @Override
+    public Collection<String> getEntitySelectorShorthands() {
+        return this.dataProvider.getEntitySelectorShorthands();
+    }
+
+    @Override
+    public Collection<String> getEntitySelectorGameModes() {
+        return this.dataProvider.getEntitySelectorGameModes();
+    }
+
+    @Override
     public boolean isBooleanGameRule(String rule) {
         return this.dataProvider.isBooleanGameRule(rule);
     }

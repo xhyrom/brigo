@@ -274,6 +274,12 @@ public final class SuggestionDataProviderImpl implements SuggestionDataProvider 
     }
 
     @Override
+    public Collection<String> getEntitySelectorShorthands() {
+        // 1.12 added @s (the executing entity) to EntitySelector.
+        return Arrays.asList("@a", "@p", "@r", "@s", "@e");
+    }
+
+    @Override
     public boolean isBooleanGameRule(String rule) {
         try {
             return this.mc != null

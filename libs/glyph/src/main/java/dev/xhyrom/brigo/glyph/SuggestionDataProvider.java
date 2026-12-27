@@ -71,10 +71,19 @@ public interface SuggestionDataProvider {
 
     /**
      * Entity selector shorthands accepted by this Minecraft version (for
-     * example {@code @s} is unavailable in 1.8.9). Returning {@code null} or
-     * empty falls back to the baseline shorthand set.
+     * example {@code @s} is unavailable before 1.12). Returning {@code null}
+     * or empty falls back to the baseline shorthand set.
      */
     default Collection<String> getEntitySelectorShorthands() {
+        return Collections.emptyList();
+    }
+
+    /**
+     * Entity selector game modes accepted by this Minecraft version (for
+     * example {@code spectator} is unavailable in 1.7.10). Returning
+     * {@code null} or empty falls back to the baseline game mode set.
+     */
+    default Collection<String> getEntitySelectorGameModes() {
         return Collections.emptyList();
     }
 

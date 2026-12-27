@@ -306,6 +306,12 @@ public final class SuggestionDataProviderImpl implements SuggestionDataProvider 
     }
 
     @Override
+    public Collection<String> getEntitySelectorGameModes() {
+        // Spectator mode was introduced in 1.8.
+        return Arrays.asList("survival", "creative", "adventure");
+    }
+
+    @Override
     public Collection<String> getTeamOptions() {
         // 1.7.10 has no nametagVisibility/deathMessageVisibility/collisionRule.
         return Arrays.asList("color", "friendlyfire", "seeFriendlyInvisibles");

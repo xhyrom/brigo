@@ -1,6 +1,7 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import org.gradle.api.plugins.ExtraPropertiesExtension
 import org.gradle.kotlin.dsl.named
-import org.gradle.kotlin.dsl.support.uppercaseFirstChar
+import xyz.wagyourtail.unimined.api.UniminedExtension
 import xyz.wagyourtail.unimined.api.minecraft.task.RemapJarTask
 
 plugins {
@@ -12,9 +13,13 @@ plugins {
 }
 
 val baseName: String = property("archives_base_name") as String
-val supportedMinecraftVersions: String = property("supported_minecraft_versions") as String
 val modId: String = property("mod_id") as String
 val modVersion: String = property("mod_version") as String
+
+@Suppress("UNCHECKED_CAST")
+val brigoTargets: List<Map<String, Any?>> =
+    gradle.extensions.getByType(ExtraPropertiesExtension::class.java)
+        .get("brigoTargets") as List<Map<String, Any?>>
 
 version = modVersion
 group = "dev.xhyrom.brigo"
@@ -26,9 +31,15 @@ allprojects {
 }
 
 subprojects {
+    val target = brigoTargets.firstOrNull {
+        ":targets:${it["minecraft"]}-${it["loader"]}" == path
+    }
+    val isModProject = target != null
+
     apply(plugin = "java")
-    apply(plugin = "me.modmuss50.mod-publish-plugin")
-    apply(plugin = "com.github.johnrengelman.shadow")
+    if (isModProject) {
+        apply(plugin = "com.github.johnrengelman.shadow")
+    }
 
     project.version = rootProject.version
     project.group = rootProject.group
@@ -40,16 +51,14 @@ subprojects {
         maven("https://raw.githubusercontent.com/BleachDev/cursed-mappings/main/")
     }
 
-    base {
-        archivesName.set("${baseName}_${name}-${modVersion}+${supportedMinecraftVersions}")
-    }
+    if (isModProject) {
+        tasks.processResources {
+            inputs.property("version", modVersion)
+            inputs.property("mod_id", modId)
 
-    tasks.processResources {
-        inputs.property("version", modVersion)
-        inputs.property("mod_id", modId)
-
-        filesMatching(listOf("mcmod.info", "fabric.mod.json", "${modId}.mixins.json")) {
-            expand(inputs.properties)
+            filesMatching(listOf("mcmod.info", "fabric.mod.json", "${modId}.mixins.json")) {
+                expand(inputs.properties)
+            }
         }
     }
 
@@ -60,12 +69,11 @@ subprojects {
         exclude("**/module-info.class")
     }
 
-    if (name != "common") {
+    if (isModProject) {
+        configurations.create("shadowBundle")
+
         sourceSets.main {
             output.setResourcesDir(sourceSets.main.flatMap { it.java.classesDirectory })
-            resources {
-                srcDirs(project(":common").sourceSets["main"].resources)
-            }
         }
 
         tasks.named<ShadowJar>("shadowJar") {
@@ -88,6 +96,148 @@ subprojects {
         }
     }
 
+    if (target != null) {
+        val minecraft = target["minecraft"] as String
+        val loader = target["loader"] as String
+        val mcp = target["mcp"] as String
+
+        base {
+            archivesName.set("${baseName}_${loader}-${modVersion}+${minecraft}")
+        }
+
+        apply(plugin = "xyz.wagyourtail.unimined")
+
+        sourceSets.main {
+            java.srcDir(rootProject.file("versions/$minecraft/shared/src/main/java"))
+            resources.srcDir(rootProject.file("versions/$minecraft/shared/src/main/resources"))
+        }
+
+        val unimined = extensions.getByType(UniminedExtension::class.java)
+
+        unimined.minecraft {
+            version(minecraft)
+
+            when (loader) {
+                "forge" -> minecraftForge {
+                    loader(target["forge"] as String)
+                    mixinConfig("${modId}.mixins.json")
+                }
+                "fabric" -> legacyFabric {
+                    loader(target["fabricLoader"] as String)
+                }
+                "ornithe" -> ornitheFabric {
+                    loader(target["fabricLoader"] as String)
+                }
+                else -> error("Unknown loader $loader for $path")
+            }
+
+            mappings {
+                searge()
+                mcp("stable", mcp)
+            }
+
+            defaultRemapJar = true
+        }
+
+        repositories {
+            when (loader) {
+                "forge" -> maven("https://jitpack.io")
+                "fabric" -> unimined.legacyFabricMaven()
+                "ornithe" -> unimined.ornitheMaven()
+            }
+        }
+
+        // Apple Silicon JNA/LWJGL compatibility for Legacy Fabric dev runs.
+        if (loader == "fabric" &&
+            (System.getProperty("os.name") ?: "").startsWith("Mac") &&
+            System.getProperty("os.arch") in listOf("aarch64", "arm64")
+        ) {
+            configurations.configureEach {
+                resolutionStrategy.force(
+                    "net.java.dev.jna:jna:5.14.0",
+                    "net.java.dev.jna:jna-platform:5.14.0",
+                    "org.lwjgl.lwjgl:lwjgl:2.9.4+legacyfabric.18",
+                    "org.lwjgl.lwjgl:lwjgl_util:2.9.4+legacyfabric.18",
+                    "org.lwjgl.lwjgl:lwjgl-platform:2.9.4+legacyfabric.18"
+                )
+
+                resolutionStrategy.dependencySubstitution {
+                    substitute(module("ca.weblite:java-objc-bridge"))
+                        .using(module("ca.weblite:java-objc-bridge:1.1"))
+                        .withoutClassifier()
+                }
+            }
+        }
+
+        dependencies {
+            "implementation"(project(":libs:lattice"))
+            "shadowBundle"(project(":libs:lattice"))
+            "shadowBundle"("org.tinylog:tinylog-impl:2.7.0")
+            "compileOnly"("org.spongepowered:mixin:0.7.11-SNAPSHOT")
+
+            when (loader) {
+                "forge" -> {
+                    val unimixins = target["unimixins"] as String
+                    "implementation"(unimixins) { isTransitive = false }
+                }
+                "ornithe" -> {
+                    val osl = target["osl"] as String
+                    for (module in unimined.osl(minecraft, osl)) {
+                        "modImplementation"(module)
+                    }
+                    // OSL core has no Minecraft-specific versions, so unimined.osl()
+                    // skips it; without core the dev runtime fails mod resolution.
+                    val oslCore = target["oslCore"] as String?
+                    if (oslCore != null) {
+                        "modImplementation"("net.ornithemc.osl:core:$oslCore")
+                    }
+                }
+            }
+        }
+
+        if (loader == "forge") {
+            tasks.withType<Jar>().configureEach {
+                manifest.attributes.run {
+                    this["FMLCorePluginContainsFMLMod"] = "true"
+                    this["ForceLoadAsMod"] = "true"
+                    this["TweakClass"] = "org.spongepowered.asm.launch.MixinTweaker"
+                    this["MixinConfigs"] = "${modId}.mixins.json"
+                }
+            }
+        }
+
+        tasks.named<RemapJarTask>("remapJar") {
+            dependsOn(tasks.named("shadowJar"))
+            asJar {
+                inputFile.set(tasks.named<ShadowJar>("shadowJar").get().archiveFile)
+                archiveFileName = "${base.archivesName.get()}.jar"
+            }
+        }
+
+        tasks.build {
+            dependsOn(tasks.named("remapJar"))
+        }
+
+        // Apple Silicon compatibility for Legacy Fabric client dev runs.
+        if (loader == "fabric" &&
+            (System.getProperty("os.name") ?: "").startsWith("Mac") &&
+            System.getProperty("os.arch") in listOf("aarch64", "arm64")
+        ) {
+            tasks.withType<JavaExec>().configureEach {
+                if (name == "runClient") {
+                    javaLauncher.set(javaToolchains.launcherFor {
+                        languageVersion.set(JavaLanguageVersion.of(17))
+                    })
+
+                    jvmArgs(
+                        "-XstartOnFirstThread",
+                        "-Djava.awt.headless=true"
+                    )
+                }
+            }
+        }
+    }
+
     tasks.withType(JavaCompile::class) {
         options.encoding = "UTF-8"
     }
@@ -103,13 +253,7 @@ subprojects {
 publishMods {
     type = STABLE
     changelog = getLatestChangelog()
-    version = "${modVersion}+${supportedMinecraftVersions}"
-
-    val versions = listOf(
-        "1.12",
-        "1.12.1",
-        "1.12.2",
-    )
+    version = modVersion
 
     val curseforgeToken = providers.gradleProperty("curseforge.token")
         .orElse(providers.environmentVariable("CURSEFORGE_TOKEN"))
@@ -120,7 +264,6 @@ publishMods {
     val cfOptions = curseforgeOptions {
         accessToken.set(curseforgeToken)
         projectId.set("1312795")
-        minecraftVersions.addAll(versions)
         clientRequired.set(true)
         serverRequired.set(true)
     }
@@ -128,76 +271,65 @@ publishMods {
     val mrOptions = modrinthOptions {
         accessToken.set(modrinthToken)
         projectId.set("aUlP5oV2")
-        minecraftVersions.addAll(versions)
     }
 
-    curseforge("curseforgeForge") {
-        from(cfOptions)
+    for (target in brigoTargets) {
+        val minecraft = target["minecraft"] as String
+        val loader = target["loader"] as String
+        val safeMinecraft = minecraft.replace('.', '_')
+        val targetPath = ":targets:$minecraft-$loader"
 
-        val proj = project(":forge")
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.asJar.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        displayName = "Brigo ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
-
-        modLoaders.add("forge")
-        requires("unimixins")
-    }
-
-    modrinth("modrinthFabric") {
-        from(mrOptions)
-
-        val proj = project(":fabric")
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.asJar.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        displayName = "Brigo ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
-
-        modLoaders.add("legacy-fabric")
-        requires {
-            slug = "legacy-fabric-api"
+        val loaderLabel = when (loader) {
+            "forge" -> "Forge"
+            "fabric" -> "Fabric"
+            "ornithe" -> "Ornithe"
+            else -> error("Unknown loader $loader for $targetPath")
         }
-    }
-
-    modrinth("modrinthOrnithe") {
-        from(mrOptions)
-
-        val proj = project(":ornithe")
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.asJar.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        displayName = "Brigo ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
-
-        modLoaders.add("ornithe")
-        requires {
-            slug = "osl"
+        val modLoaderName = when (loader) {
+            "forge" -> "forge"
+            "fabric" -> "legacy-fabric"
+            "ornithe" -> "ornithe"
+            else -> error("Unknown loader $loader for $targetPath")
         }
-    }
 
-    modrinth("modrinthForge") {
-        from(mrOptions)
-
-        val proj = project(":forge")
+        val proj = project(targetPath)
         val remapJarProvider = proj.provider {
             proj.tasks.named<RemapJarTask>("remapJar")
                 .flatMap { it.asJar.archiveFile }
         }.flatMap { it }
 
-        file.set(remapJarProvider)
-        displayName = "Brigo ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
+        modrinth("modrinth${loaderLabel}_${safeMinecraft}") {
+            from(mrOptions)
 
-        modLoaders.add("forge")
+            file.set(remapJarProvider)
+            version.set("${modVersion}+${minecraft}")
+            displayName = "Brigo $loaderLabel ${modVersion}+${minecraft}"
+            minecraftVersions.set(listOf(minecraft))
+            modLoaders.add(modLoaderName)
 
-        requires("unimixins")
+            when (loader) {
+                "forge" -> requires("unimixins")
+                "fabric" -> requires {
+                    slug = "legacy-fabric-api"
+                }
+                "ornithe" -> requires {
+                    slug = "osl"
+                }
+            }
+        }
+
+        if (loader == "forge") {
+            curseforge("curseforgeForge_${safeMinecraft}") {
+                from(cfOptions)
+
+                file.set(remapJarProvider)
+                version.set("${modVersion}+${minecraft}")
+                displayName = "Brigo Forge ${modVersion}+${minecraft}"
+                minecraftVersions.set(listOf(minecraft))
+                modLoaders.add("forge")
+                requires("unimixins")
+            }
+        }
     }
 }
 

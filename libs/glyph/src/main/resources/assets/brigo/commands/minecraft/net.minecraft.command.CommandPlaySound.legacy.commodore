@@ -1,0 +1,17 @@
+playsound {
+    sound brigo:sound {
+        player brigo:player {
+            x brigo:coordinate {
+                y brigo:coordinate {
+                    z brigo:coordinate {
+                        volume brigadier:double {
+                            pitch brigadier:double {
+                                minimumVolume brigadier:double;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,14 @@
+netstat {
+    hottest-read;
+    hottest-write;
+    most-read;
+    most-write;
+    packet-read {
+        id brigadier:integer;
+    }
+    packet-write {
+        id brigadier:integer;
+    }
+    read-count;
+    write-count;
+}

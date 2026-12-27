@@ -1,0 +1,21 @@
+tp {
+    entity brigo:entity;
+    entity brigo:entity {
+        destination brigo:entity;
+    }
+    entity brigo:entity {
+        x brigo:coordinate;
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate;
+        }
+    }
+    entity brigo:entity {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate;
+            }
+        }
+    }
+}

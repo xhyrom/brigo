@@ -1,0 +1,14 @@
+achievement {
+    give {
+        advancement brigo:advancement;
+        advancement brigo:advancement {
+            player brigo:player;
+        }
+    }
+    take {
+        advancement brigo:advancement;
+        advancement brigo:advancement {
+            player brigo:player;
+        }
+    }
+}

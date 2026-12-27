@@ -1,0 +1,11 @@
+clear {
+    player brigo:player;
+    player brigo:player {
+        item brigo:item;
+    }
+    player brigo:player {
+        item brigo:item {
+            data brigadier:integer;
+        }
+    }
+}

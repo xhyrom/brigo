@@ -29,3 +29,50 @@ It works on the **client side** to improve the command UI on most servers, but c
 ## How do I use it?
 
 Brigo works out of the box on most legacy servers, but installing it on both client and server provides the best experience.
+
+## Supported versions
+
+| Minecraft | Forge | Legacy Fabric | Ornithe |
+| --- | :---: | :---: | :---: |
+| 1.7.10 | ✅ | ✅ | ✅ |
+| 1.8.9 | ✅ | ✅ | ✅ |
+| 1.9.4 | ✅ | ✅ | ✅ |
+| 1.10.2 | ✅ | ✅ | ✅ |
+| 1.11.2 | ✅ | ✅ | ✅ |
+| 1.12.2 | ✅ | ✅ | ✅ |
+
+Download the jar matching your Minecraft version and loader:
+
+- **Forge:** `brigo_forge-<version>+<minecraft>.jar` (requires [UniMixins](https://modrinth.com/mod/unimixins))
+- **Legacy Fabric:** `brigo_fabric-<version>+<minecraft>.jar` (requires [Legacy Fabric API](https://modrinth.com/mod/legacy-fabric-api))
+- **Ornithe:** `brigo_ornithe-<version>+<minecraft>.jar` (requires [Ornithe Standard Libraries](https://modrinth.com/mod/osl))
+
+## Architecture
+
+Brigo builds one jar for each Minecraft version and mod loader, but all of them share the same command and suggestion code.
+
+### Shared libraries
+
+Code that does not depend on a specific Minecraft version lives in `libs/`:
+
+- **`glyph`** — command definitions, argument types, suggestions and configuration.
+- **`relay`** — the versioned command-tree packet format and server suggestion requests.
+- **`lattice`** — client/server runtime orchestration and suggestion popup behaviour.
+
+### Version adapters
+
+Each Minecraft version has one shared adapter in `versions/<minecraft>/shared/` that connects the shared libraries to that version's game code (mixins, packets, commands and data lookups). The small modules under `versions/<minecraft>/{forge,fabric,ornithe}/` only add the loader entrypoint and metadata.
+
+```text
+chat input
+    │
+    ▼
+lattice ──uses──► glyph  (command definitions & suggestions)
+    │
+    └──uses──► relay   (command-tree packets & requests)
+    │
+    ▼
+versions/<minecraft>/shared ──► forge / fabric / ornithe
+```
+
+The supported Minecraft versions, loader versions and mappings are listed in `gradle/targets.json`. Adding a new target means adding an entry there and a version adapter — command and suggestion features only need to be implemented once in `libs/`.

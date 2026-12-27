@@ -1,0 +1,182 @@
+[
+  {
+    "minecraft": "1.7.10",
+    "loader": "forge",
+    "forge": "10.13.4.1614-1.7.10",
+    "fabricLoader": null,
+    "osl": null,
+    "oslCore": null,
+    "mcp": "12-1.7.10",
+    "unimixins": "com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.1.20"
+  },
+  {
+    "minecraft": "1.7.10",
+    "loader": "fabric",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": null,
+    "oslCore": null,
+    "mcp": "12-1.7.10",
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.7.10",
+    "loader": "ornithe",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": "0.16.3",
+    "oslCore": "0.6.0",
+    "mcp": "12-1.7.10",
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.8.9",
+    "loader": "forge",
+    "forge": "11.15.1.2318-1.8.9",
+    "fabricLoader": null,
+    "osl": null,
+    "oslCore": null,
+    "mcp": "22-1.8.9",
+    "unimixins": "com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.1.20"
+  },
+  {
+    "minecraft": "1.8.9",
+    "loader": "fabric",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": null,
+    "oslCore": null,
+    "mcp": "22-1.8.9",
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.8.9",
+    "loader": "ornithe",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": "0.16.3",
+    "oslCore": "0.6.0",
+    "mcp": "22-1.8.9",
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.9.4",
+    "loader": "forge",
+    "forge": "12.17.0.2051",
+    "fabricLoader": null,
+    "osl": null,
+    "oslCore": null,
+    "mcp": "26-1.9.4",
+    "unimixins": "com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.1.20"
+  },
+  {
+    "minecraft": "1.9.4",
+    "loader": "fabric",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": null,
+    "oslCore": null,
+    "mcp": "26-1.9.4",
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.9.4",
+    "loader": "ornithe",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": "0.16.3",
+    "oslCore": "0.6.0",
+    "mcp": "26-1.9.4",
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.10.2",
+    "loader": "forge",
+    "forge": "12.18.3.2511",
+    "fabricLoader": null,
+    "osl": null,
+    "oslCore": null,
+    "mcp": "29-1.10.2",
+    "unimixins": "com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.1.20"
+  },
+  {
+    "minecraft": "1.10.2",
+    "loader": "fabric",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": null,
+    "oslCore": null,
+    "mcp": "29-1.10.2",
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.10.2",
+    "loader": "ornithe",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": "0.16.3",
+    "oslCore": "0.6.0",
+    "mcp": "29-1.10.2",
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.11.2",
+    "loader": "forge",
+    "forge": "13.20.1.2588",
+    "fabricLoader": null,
+    "osl": null,
+    "oslCore": null,
+    "mcp": "32-1.11",
+    "unimixins": "com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.1.20"
+  },
+  {
+    "minecraft": "1.11.2",
+    "loader": "fabric",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": null,
+    "oslCore": null,
+    "mcp": "32-1.11",
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.11.2",
+    "loader": "ornithe",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": "0.16.3",
+    "oslCore": "0.6.0",
+    "mcp": "32-1.11",
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.12.2",
+    "loader": "forge",
+    "forge": "14.23.5.2859",
+    "fabricLoader": null,
+    "osl": null,
+    "oslCore": null,
+    "mcp": "39-1.12",
+    "unimixins": "com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.1.20"
+  },
+  {
+    "minecraft": "1.12.2",
+    "loader": "fabric",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": null,
+    "oslCore": null,
+    "mcp": "39-1.12",
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.12.2",
+    "loader": "ornithe",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": "0.16.3",
+    "oslCore": "0.6.0",
+    "mcp": "39-1.12",
+    "unimixins": null
+  }
+]

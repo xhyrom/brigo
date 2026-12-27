@@ -13,7 +13,6 @@ plugins {
 }
 
 val baseName: String = property("archives_base_name") as String
-val supportedMinecraftVersions: String = property("supported_minecraft_versions") as String
 val modId: String = property("mod_id") as String
 val modVersion: String = property("mod_version") as String
 
@@ -53,10 +52,6 @@ subprojects {
     }
 
     if (isModProject) {
-        base {
-            archivesName.set("${baseName}_${name}-${modVersion}+${supportedMinecraftVersions}")
-        }
-
         tasks.processResources {
             inputs.property("version", modVersion)
             inputs.property("mod_id", modId)
@@ -189,6 +184,12 @@ subprojects {
                     val osl = target["osl"] as String
                     for (module in unimined.osl(minecraft, osl)) {
                         "modImplementation"(module)
+                    }
+                    // OSL core has no Minecraft-specific versions, so unimined.osl()
+                    // skips it; without core the dev runtime fails mod resolution.
+                    val oslCore = target["oslCore"] as String?
+                    if (oslCore != null) {
+                        "modImplementation"("net.ornithemc.osl:core:$oslCore")
                     }
                 }
             }

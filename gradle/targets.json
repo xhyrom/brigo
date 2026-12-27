@@ -5,6 +5,7 @@
     "forge": "10.13.4.1614-1.7.10",
     "fabricLoader": null,
     "osl": null,
+    "oslCore": null,
     "mcp": "12-1.7.10",
     "unimixins": "com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.1.20"
   },
@@ -14,6 +15,7 @@
     "forge": null,
     "fabricLoader": "0.16.14",
     "osl": null,
+    "oslCore": null,
     "mcp": "12-1.7.10",
     "unimixins": null
   },
@@ -23,6 +25,7 @@
     "forge": null,
     "fabricLoader": "0.16.14",
     "osl": "0.16.3",
+    "oslCore": "0.6.0",
     "mcp": "12-1.7.10",
     "unimixins": null
   },
@@ -32,6 +35,7 @@
     "forge": "11.15.1.2318-1.8.9",
     "fabricLoader": null,
     "osl": null,
+    "oslCore": null,
     "mcp": "22-1.8.9",
     "unimixins": "com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.1.20"
   },
@@ -41,6 +45,7 @@
     "forge": null,
     "fabricLoader": "0.16.14",
     "osl": null,
+    "oslCore": null,
     "mcp": "22-1.8.9",
     "unimixins": null
   },
@@ -50,6 +55,7 @@
     "forge": null,
     "fabricLoader": "0.16.14",
     "osl": "0.16.3",
+    "oslCore": "0.6.0",
     "mcp": "22-1.8.9",
     "unimixins": null
   },
@@ -59,6 +65,7 @@
     "forge": "12.17.0.2051",
     "fabricLoader": null,
     "osl": null,
+    "oslCore": null,
     "mcp": "26-1.9.4",
     "unimixins": "com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.1.20"
   },
@@ -68,6 +75,7 @@
     "forge": null,
     "fabricLoader": "0.16.14",
     "osl": null,
+    "oslCore": null,
     "mcp": "26-1.9.4",
     "unimixins": null
   },
@@ -77,6 +85,7 @@
     "forge": null,
     "fabricLoader": "0.16.14",
     "osl": "0.16.3",
+    "oslCore": "0.6.0",
     "mcp": "26-1.9.4",
     "unimixins": null
   },
@@ -86,6 +95,7 @@
     "forge": "12.18.3.2511",
     "fabricLoader": null,
     "osl": null,
+    "oslCore": null,
     "mcp": "29-1.10.2",
     "unimixins": "com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.1.20"
   },
@@ -95,6 +105,7 @@
     "forge": null,
     "fabricLoader": "0.16.14",
     "osl": null,
+    "oslCore": null,
     "mcp": "29-1.10.2",
     "unimixins": null
   },
@@ -104,6 +115,7 @@
     "forge": null,
     "fabricLoader": "0.16.14",
     "osl": "0.16.3",
+    "oslCore": "0.6.0",
     "mcp": "29-1.10.2",
     "unimixins": null
   },
@@ -113,6 +125,7 @@
     "forge": "13.20.1.2588",
     "fabricLoader": null,
     "osl": null,
+    "oslCore": null,
     "mcp": "32-1.11",
     "unimixins": "com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.1.20"
   },
@@ -122,6 +135,7 @@
     "forge": null,
     "fabricLoader": "0.16.14",
     "osl": null,
+    "oslCore": null,
     "mcp": "32-1.11",
     "unimixins": null
   },
@@ -131,6 +145,7 @@
     "forge": null,
     "fabricLoader": "0.16.14",
     "osl": "0.16.3",
+    "oslCore": "0.6.0",
     "mcp": "32-1.11",
     "unimixins": null
   },
@@ -140,6 +155,7 @@
     "forge": "14.23.5.2859",
     "fabricLoader": null,
     "osl": null,
+    "oslCore": null,
     "mcp": "39-1.12",
     "unimixins": "com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.1.20"
   },
@@ -149,6 +165,7 @@
     "forge": null,
     "fabricLoader": "0.16.14",
     "osl": null,
+    "oslCore": null,
     "mcp": "39-1.12",
     "unimixins": null
   },
@@ -158,6 +175,7 @@
     "forge": null,
     "fabricLoader": "0.16.14",
     "osl": "0.16.3",
+    "oslCore": "0.6.0",
     "mcp": "39-1.12",
     "unimixins": null
   }

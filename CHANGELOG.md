@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Added multi-version support for Minecraft 1.7.10, 1.8.9, 1.9.4, 1.10.2, 1.11.2 and 1.12.2 on Forge, Legacy Fabric and Ornithe (18 targets) on the `feat/multi-version-support` branch
+- Split shared command definitions, protocol and runtime logic into reusable `glyph`, `relay` and `lattice` libraries with per-version adapters and loader-specific entrypoints
+- Added a shared target matrix producing `brigo_<loader>-<version>+<minecraft>.jar` artifacts for every target
+- Updated publishing to release each target to Modrinth with its exact Minecraft version and loader metadata, and Forge targets to CurseForge with client/server environment flags
+- Updated CI to upload all built target jars
+
 ## 1.2.0
 
 - Added complete command definitions for all vanilla Minecraft 1.12.2 commands with typed argument suggestions and syntax highlighting

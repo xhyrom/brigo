@@ -39,7 +39,6 @@ subprojects {
 
     apply(plugin = "java")
     if (isModProject) {
-        apply(plugin = "me.modmuss50.mod-publish-plugin")
         apply(plugin = "com.github.johnrengelman.shadow")
     }
 
@@ -253,13 +252,7 @@ subprojects {
 publishMods {
     type = STABLE
     changelog = getLatestChangelog()
-    version = "${modVersion}+${supportedMinecraftVersions}"
-
-    val versions = listOf(
-        "1.12",
-        "1.12.1",
-        "1.12.2",
-    )
+    version = modVersion
 
     val curseforgeToken = providers.gradleProperty("curseforge.token")
         .orElse(providers.environmentVariable("CURSEFORGE_TOKEN"))
@@ -270,7 +263,6 @@ publishMods {
     val cfOptions = curseforgeOptions {
         accessToken.set(curseforgeToken)
         projectId.set("1312795")
-        minecraftVersions.addAll(versions)
         clientRequired.set(true)
         serverRequired.set(true)
     }
@@ -278,77 +270,65 @@ publishMods {
     val mrOptions = modrinthOptions {
         accessToken.set(modrinthToken)
         projectId.set("aUlP5oV2")
-        minecraftVersions.addAll(versions)
     }
 
-    // Temporary 1.12.2-only publishing blocks; Task 11 expands this to every target.
-    curseforge("curseforgeForge") {
-        from(cfOptions)
+    for (target in brigoTargets) {
+        val minecraft = target["minecraft"] as String
+        val loader = target["loader"] as String
+        val safeMinecraft = minecraft.replace('.', '_')
+        val targetPath = ":targets:$minecraft-$loader"
 
-        val proj = project(":targets:1.12.2-forge")
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.asJar.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        displayName = "Brigo Forge ${modVersion}+1.12.2"
-
-        modLoaders.add("forge")
-        requires("unimixins")
-    }
-
-    modrinth("modrinthFabric") {
-        from(mrOptions)
-
-        val proj = project(":targets:1.12.2-fabric")
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.asJar.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        displayName = "Brigo Fabric ${modVersion}+1.12.2"
-
-        modLoaders.add("legacy-fabric")
-        requires {
-            slug = "legacy-fabric-api"
+        val loaderLabel = when (loader) {
+            "forge" -> "Forge"
+            "fabric" -> "Fabric"
+            "ornithe" -> "Ornithe"
+            else -> error("Unknown loader $loader for $targetPath")
         }
-    }
-
-    modrinth("modrinthOrnithe") {
-        from(mrOptions)
-
-        val proj = project(":targets:1.12.2-ornithe")
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.asJar.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        displayName = "Brigo Ornithe ${modVersion}+1.12.2"
-
-        modLoaders.add("ornithe")
-        requires {
-            slug = "osl"
+        val modLoaderName = when (loader) {
+            "forge" -> "forge"
+            "fabric" -> "legacy-fabric"
+            "ornithe" -> "ornithe"
+            else -> error("Unknown loader $loader for $targetPath")
         }
-    }
 
-    modrinth("modrinthForge") {
-        from(mrOptions)
-
-        val proj = project(":targets:1.12.2-forge")
+        val proj = project(targetPath)
         val remapJarProvider = proj.provider {
             proj.tasks.named<RemapJarTask>("remapJar")
                 .flatMap { it.asJar.archiveFile }
         }.flatMap { it }
 
-        file.set(remapJarProvider)
-        displayName = "Brigo Forge ${modVersion}+1.12.2"
+        modrinth("modrinth${loaderLabel}_${safeMinecraft}") {
+            from(mrOptions)
 
-        modLoaders.add("forge")
+            file.set(remapJarProvider)
+            version.set("${modVersion}+${minecraft}")
+            displayName = "Brigo $loaderLabel ${modVersion}+${minecraft}"
+            minecraftVersions.set(listOf(minecraft))
+            modLoaders.add(modLoaderName)
 
-        requires("unimixins")
+            when (loader) {
+                "forge" -> requires("unimixins")
+                "fabric" -> requires {
+                    slug = "legacy-fabric-api"
+                }
+                "ornithe" -> requires {
+                    slug = "osl"
+                }
+            }
+        }
+
+        if (loader == "forge") {
+            curseforge("curseforgeForge_${safeMinecraft}") {
+                from(cfOptions)
+
+                file.set(remapJarProvider)
+                version.set("${modVersion}+${minecraft}")
+                displayName = "Brigo Forge ${modVersion}+${minecraft}"
+                minecraftVersions.set(listOf(minecraft))
+                modLoaders.add("forge")
+                requires("unimixins")
+            }
+        }
     }
 }
 

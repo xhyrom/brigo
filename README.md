@@ -49,5 +49,30 @@ Download the jar matching your Minecraft version and loader:
 
 ## Architecture
 
-Multi-version support is developed on the `feat/multi-version-support` branch. Shared logic lives in pure Java libraries: `libs/glyph` holds command definitions and suggestion data, `libs/relay` holds the versioned command-tree protocol, and `libs/lattice` holds the client runtime and suggestion UI state.
-Each Minecraft version provides a shared adapter under `versions/<minecraft>/shared`, with thin loader-specific entrypoints under `versions/<minecraft>/<loader>`. The full 18-target matrix (six Minecraft versions across Forge, Legacy Fabric and Ornithe) is declared in `gradle/targets.json`.
+Brigo builds one jar for each Minecraft version and mod loader, but all of them share the same command and suggestion code.
+
+### Shared libraries
+
+Code that does not depend on a specific Minecraft version lives in `libs/`:
+
+- **`glyph`** — command definitions, argument types, suggestions and configuration.
+- **`relay`** — the versioned command-tree packet format and server suggestion requests.
+- **`lattice`** — client/server runtime orchestration and suggestion popup behaviour.
+
+### Version adapters
+
+Each Minecraft version has one shared adapter in `versions/<minecraft>/shared/` that connects the shared libraries to that version's game code (mixins, packets, commands and data lookups). The small modules under `versions/<minecraft>/{forge,fabric,ornithe}/` only add the loader entrypoint and metadata.
+
+```text
+chat input
+    │
+    ▼
+lattice ──uses──► glyph  (command definitions & suggestions)
+    │
+    └──uses──► relay   (command-tree packets & requests)
+    │
+    ▼
+versions/<minecraft>/shared ──► forge / fabric / ornithe
+```
+
+The supported Minecraft versions, loader versions and mappings are listed in `gradle/targets.json`. Adding a new target means adding an entry there and a version adapter — command and suggestion features only need to be implemented once in `libs/`.

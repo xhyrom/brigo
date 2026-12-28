@@ -54,6 +54,7 @@ public final class BrigoRuntime {
     private static volatile ISuggestionProvider suggestions;
     private static volatile boolean fallbackRequested;
     private static volatile boolean serverTreeReceived;
+    private static volatile Set<String> serverCommandNames = Collections.emptySet();
     private static volatile Set<String> externalCommandNames = Collections.emptySet();
 
     private BrigoRuntime() {
@@ -78,6 +79,7 @@ public final class BrigoRuntime {
         TAB_COMPLETES.clear();
         BrigoRuntime.fallbackRequested = false;
         BrigoRuntime.serverTreeReceived = false;
+        BrigoRuntime.serverCommandNames = Collections.emptySet();
         BrigoRuntime.externalCommandNames = Collections.emptySet();
 
         loadConfig(platform.configDir());
@@ -169,6 +171,7 @@ public final class BrigoRuntime {
         // Swap the whole dispatcher (never mutate a live tree): the client
         // thread may be parsing the previous one right now.
         synchronized (BrigoRuntime.class) {
+            serverCommandNames = rootCommandNames(root);
             applyExternalCommands(root, externalCommandNames);
             dispatcher = new CommandDispatcher<>(root);
             serverTreeReceived = true;
@@ -233,6 +236,15 @@ public final class BrigoRuntime {
             if (!value.isEmpty()) normalized.add(value);
         }
         return normalized;
+    }
+
+    private static Set<String> rootCommandNames(RootCommandNode<?> root) {
+        LinkedHashSet<String> names = new LinkedHashSet<>();
+        for (CommandNode<?> child : root.getChildren()) {
+            String name = child.getName();
+            if (name != null && !name.isEmpty()) names.add(name);
+        }
+        return names;
     }
 
     private static RootCommandNode<ISuggestionProvider> copyRoot(RootCommandNode<ISuggestionProvider> root) {
@@ -339,6 +351,7 @@ public final class BrigoRuntime {
             // Rebuild from server names so a known compatibility definition
             // replaces any generic node added earlier for an external command.
             RootCommandNode<ISuggestionProvider> replacement = new RootCommandNode<>();
+            Set<String> serverNames = new LinkedHashSet<>();
 
             for (Suggestion suggestion : commands.getList()) {
                 String text = suggestion.getText();
@@ -347,10 +360,12 @@ public final class BrigoRuntime {
                 String name = text.startsWith("/") ? text.substring(1) : text;
                 if (name.isEmpty()) continue;
 
+                serverNames.add(name);
                 LiteralCommandNode<ISuggestionProvider> command = CompatRegistry.createClientCommandOrFallback(name);
                 if (command != null) replacement.addChild(command);
             }
 
+            serverCommandNames = serverNames;
             applyExternalCommands(replacement, externalCommandNames);
             dispatcher = new CommandDispatcher<>(replacement);
         }
@@ -368,6 +383,7 @@ public final class BrigoRuntime {
         suggestions = null;
         fallbackRequested = false;
         serverTreeReceived = false;
+        serverCommandNames = Collections.emptySet();
         externalCommandNames = Collections.emptySet();
     }
 
@@ -389,16 +405,22 @@ public final class BrigoRuntime {
             String input = context.getInput();
 
             // Client-only commands live in loader-specific dispatchers that have
-            // their own suggestion providers; prefer them over server requests.
-            CompletableFuture<Suggestions> local;
-            try {
-                local = backend.getExternalCommandSuggestions(input);
-            } catch (Throwable t) {
-                LOGGER.debug(t, "Failed to read external client command suggestions");
-                local = null;
-            }
-            if (local != null) {
-                return local;
+            // their own suggestion providers; use them unless the server owns a
+            // command with the same name. Server definitions take precedence on
+            // conflicts, matching modern server-authoritative command trees.
+            String root = ExternalSuggestions.rootCommand(input);
+            boolean serverOwned = serverCommandNames.contains(root);
+            if (!serverOwned) {
+                CompletableFuture<Suggestions> local;
+                try {
+                    local = backend.getExternalCommandSuggestions(input);
+                } catch (Throwable t) {
+                    LOGGER.debug(t, "Failed to read external client command suggestions");
+                    local = null;
+                }
+                if (local != null) {
+                    return local;
+                }
             }
 
             if (!BrigoConfig.isAskServer()) {

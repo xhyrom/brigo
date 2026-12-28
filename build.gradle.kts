@@ -183,6 +183,7 @@ subprojects {
                     "implementation"(unimixins) { isTransitive = false }
                 }
                 "ornithe" -> {
+                    "compileOnly"(project(":libs:ornithe"))
                     val osl = target["osl"] as String
                     for (module in unimined.osl(minecraft, osl)) {
                         "modImplementation"(module)
@@ -213,6 +214,36 @@ subprojects {
             asJar {
                 inputFile.set(tasks.named<ShadowJar>("shadowJar").get().archiveFile)
                 archiveFileName = "${base.archivesName.get()}.jar"
+            }
+        }
+
+        if (loader == "ornithe") {
+            evaluationDependsOn(":libs:ornithe")
+            val compatJar = project(":libs:ornithe").tasks.named<Jar>("jar")
+            val shadowJarTask = tasks.named<ShadowJar>("shadowJar")
+
+            shadowJarTask.configure {
+                archiveFileName.set("${base.archivesName.get()}-all-shadow.jar")
+            }
+
+            // The OSL adapter is compiled against unrelocated Brigadier and
+            // merged after shadow relocation so its OSL/Brigadier calls stay
+            // compatible with the OSL Commands mod.
+            val mergeCompat = tasks.register<Zip>("mergeOrnitheCompat") {
+                dependsOn(shadowJarTask, compatJar)
+                archiveFileName.set("${base.archivesName.get()}-all.jar")
+                destinationDirectory.set(layout.buildDirectory.dir("libs"))
+                from(zipTree(shadowJarTask.get().archiveFile))
+                from(zipTree(compatJar.get().archiveFile)) {
+                    exclude("META-INF/MANIFEST.MF")
+                }
+            }
+
+            tasks.named<RemapJarTask>("remapJar") {
+                dependsOn(mergeCompat)
+                asJar {
+                    inputFile.set(mergeCompat.flatMap { it.archiveFile })
+                }
             }
         }
 

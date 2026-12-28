@@ -58,6 +58,7 @@ Code that does not depend on a specific Minecraft version lives in `libs/`:
 - **`glyph`** — command definitions, argument types, suggestions and configuration.
 - **`relay`** — the versioned command-tree packet format and server suggestion requests.
 - **`lattice`** — client/server runtime orchestration and suggestion popup behaviour.
+- **`ornithe`** — compile-time adapter for Ornithe's OSL Commands API, merged unrelocated into Ornithe jars.
 
 ### Version adapters
 

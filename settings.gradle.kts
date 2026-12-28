@@ -31,7 +31,8 @@ gradle.extensions.getByType(ExtraPropertiesExtension::class.java).set("brigoTarg
 sequenceOf(
     ":libs:glyph",
     ":libs:relay",
-    ":libs:lattice"
+    ":libs:lattice",
+    ":libs:ornithe"
 ).forEach {
     include(it)
 }

@@ -136,6 +136,52 @@ class SuggestionSessionTest {
     }
 
     @Test
+    void serverCommandDefinitionWinsConflictWithClientCommand() {
+        backend.externalCommandNames = Collections.singletonList("sk");
+        backend.externalSuggester = command -> {
+            throw new AssertionError("local suggestions must not be used for a server-owned command");
+        };
+        installCommands(askServerTree("sk", "target"));
+
+        FakeAdapter ui = new FakeAdapter();
+        ui.text = "/sk ";
+        ui.cursor = 4;
+        SuggestionSession session = new SuggestionSession(ui, chatConfig());
+        session.allowSuggestions(true);
+        session.updateCommandInfo();
+
+        assertEquals(Collections.singletonList("/sk "), backend.sentTabRequests);
+        assertNull(ui.ghost);
+
+        BrigoRuntime.handleTabComplete(new String[]{"server_value"});
+        assertEquals("server_value", ui.ghost);
+    }
+
+    @Test
+    void fallbackServerListAlsoWinsConflictWithClientCommand() {
+        backend.externalCommandNames = Collections.singletonList("sk");
+        backend.externalSuggester = command -> {
+            throw new AssertionError("local suggestions must not be used for a server-owned command");
+        };
+        BrigoRuntime.refreshExternalCommands();
+        BrigoRuntime.ensureFallbackCommands();
+        BrigoRuntime.handleTabComplete(new String[]{"sk"});
+
+        FakeAdapter ui = new FakeAdapter();
+        ui.text = "/sk ";
+        ui.cursor = 4;
+        SuggestionSession session = new SuggestionSession(ui, chatConfig());
+        session.allowSuggestions(true);
+        session.updateCommandInfo();
+
+        assertEquals(Collections.singletonList("/sk "), backend.sentTabRequests);
+        assertNull(ui.ghost);
+
+        BrigoRuntime.handleTabComplete(new String[]{"fallback_value"});
+        assertEquals("fallback_value", ui.ghost);
+    }
+
+    @Test
     void showsSuggestionsWithSelectionGhostAndMouseApply() {
         installCommands(literalTree("cmd", "alpha", "bravo", "charlie", "delta", "echo"));
 

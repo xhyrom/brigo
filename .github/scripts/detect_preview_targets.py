@@ -130,6 +130,17 @@ def library_test_tasks():
     return tasks
 
 
+def mod_version():
+    props = ROOT / "gradle.properties"
+    if not props.exists():
+        return ""
+    for line in props.read_text(encoding="utf-8").splitlines():
+        key, separator, value = line.partition("=")
+        if separator and key.strip() == "mod_version":
+            return value.strip()
+    return ""
+
+
 def main():
     paths = []
     if len(sys.argv) > 1:
@@ -143,14 +154,18 @@ def main():
     selected = select_targets(paths, all_targets)
 
     target_list = ",".join(f"{minecraft}/{loader}" for minecraft, loader in selected)
-    tasks = " ".join(f":targets:{minecraft}-{loader}:build" for minecraft, loader in selected)
+    matrix = [{"minecraft": minecraft, "loader": loader} for minecraft, loader in selected]
+    if not matrix:
+        # Keep the Actions matrix non-empty when the job is skipped.
+        matrix = [{"minecraft": "", "loader": ""}]
     test_tasks = " ".join(library_test_tasks())
 
     has_targets = "true" if selected else "false"
     print(f"has_targets={has_targets}")
     print(f"target_list={target_list}")
-    print(f"tasks={tasks}")
     print(f"test_tasks={test_tasks}")
+    print(f"matrix_json={json.dumps(matrix, separators=(',', ':'))}")
+    print(f"version={mod_version()}")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@ name: Preview Build
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, closed]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 concurrency:
@@ -17,13 +17,13 @@ permissions:
 jobs:
   detect:
     name: Detect affected targets
-    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     outputs:
       has_targets: ${{ steps.detect.outputs.has_targets }}
       target_list: ${{ steps.detect.outputs.target_list }}
-      tasks: ${{ steps.detect.outputs.tasks }}
       test_tasks: ${{ steps.detect.outputs.test_tasks }}
+      matrix_json: ${{ steps.detect.outputs.matrix_json }}
+      version: ${{ steps.detect.outputs.version }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4.1.1
@@ -61,10 +61,10 @@ jobs:
             echo "No build targets affected by this change." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-  build:
-    name: Build preview JARs
+  test:
+    name: Run library tests
     needs: detect
-    if: github.event.action != 'closed' && needs.detect.outputs.has_targets == 'true'
+    if: needs.detect.outputs.has_targets == 'true' && needs.detect.outputs.test_tasks != ''
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
@@ -79,77 +79,61 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build affected targets
+      - name: Run library tests
         env:
           TEST_TASKS: ${{ needs.detect.outputs.test_tasks }}
-          TARGET_TASKS: ${{ needs.detect.outputs.tasks }}
-        run: ./gradlew ${TEST_TASKS} ${TARGET_TASKS}
+        run: ./gradlew ${TEST_TASKS}
 
-      - name: Upload preview JARs
+  build:
+    name: Build ${{ matrix.minecraft }} ${{ matrix.loader }}
+    needs: detect
+    if: needs.detect.outputs.has_targets == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.detect.outputs.matrix_json) }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4.1.1
+
+      - name: Setup Java
+        uses: actions/setup-java@v4.0.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build target
+        run: ./gradlew ":targets:${{ matrix.minecraft }}-${{ matrix.loader }}:build"
+
+      - name: Upload preview JAR
         uses: actions/upload-artifact@v4.3.0
         with:
-          name: brigo-preview-${{ github.event.pull_request.number || github.run_number }}
+          name: brigo-preview-${{ matrix.loader }}-${{ matrix.minecraft }}
           path: |
-            versions/*/*/build/libs/brigo_*.jar
-            !versions/*/*/build/libs/*-all*.jar
-            !versions/*/*/build/libs/*-dev.jar
+            versions/${{ matrix.minecraft }}/${{ matrix.loader }}/build/libs/brigo_*.jar
+            !versions/${{ matrix.minecraft }}/${{ matrix.loader }}/build/libs/*-all*.jar
+            !versions/${{ matrix.minecraft }}/${{ matrix.loader }}/build/libs/*-dev.jar
           if-no-files-found: error
           retention-days: 14
 
-      - name: Write build summary
-        env:
-          TARGET_LIST: ${{ needs.detect.outputs.target_list }}
-          ARTIFACT_NAME: brigo-preview-${{ github.event.pull_request.number || github.run_number }}
-        run: |
-          {
-            echo "### Preview JARs"
-            echo
-            echo "Artifact: \`$ARTIFACT_NAME\`"
-            echo
-            echo "Targets: \`$TARGET_LIST\`"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  publish:
-    name: Publish preview release
+  comment:
+    name: Comment preview links on PR
     needs: [detect, build]
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.build.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       actions: read
-      contents: write
       pull-requests: write
     steps:
-      - name: Download built JARs
-        uses: actions/download-artifact@v4.1.7
-        with:
-          name: brigo-preview-${{ github.event.pull_request.number }}
-          path: preview-jars
-
-      - name: Publish preview release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          TAG="preview-pr-${PR_NUMBER}"
-          mapfile -t JARS < <(find preview-jars -type f -name 'brigo_*.jar' | sort)
-          if [ "${#JARS[@]}" -eq 0 ]; then
-            echo "No preview JARs found"
-            exit 1
-          fi
-          gh release delete "$TAG" --yes --cleanup-tag >/dev/null 2>&1 || true
-          gh release create "$TAG" "${JARS[@]}" \
-            --target "$HEAD_SHA" \
-            --title "Preview build for PR #${PR_NUMBER}" \
-            --notes "Preview JARs built for PR #${PR_NUMBER} at ${HEAD_SHA}." \
-            --prerelease
-
       - name: Comment preview links on PR
         uses: actions/github-script@v7
         env:
           TARGET_LIST: ${{ needs.detect.outputs.target_list }}
-          TAG: preview-pr-${{ github.event.pull_request.number }}
+          VERSION: ${{ needs.detect.outputs.version }}
         with:
           script: |
             const marker = '<!-- brigo-preview-build -->';
@@ -158,13 +142,17 @@ jobs:
             const repo = context.repo.repo;
             const issue_number = context.issue.number;
             const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
-            const releaseUrl = `${context.serverUrl}/${owner}/${repo}/releases/tag/${process.env.TAG}`;
 
-            const { data: release } = await github.rest.repos.getReleaseByTag({
+            const { data: artifactData } = await github.rest.actions.listWorkflowRunArtifacts({
               owner,
               repo,
-              tag: process.env.TAG,
+              run_id: context.runId,
+              per_page: 100,
             });
+            const artifactsByName = new Map(
+              artifactData.artifacts.map(artifact => [artifact.name, artifact])
+            );
+
             const targetsByVersion = new Map();
             for (const target of targets) {
               const separator = target.indexOf('/');
@@ -175,15 +163,15 @@ jobs:
               }
               targetsByVersion.get(minecraft).push(loader);
             }
+
             const tables = Array.from(targetsByVersion, ([minecraft, loaders]) => {
               const rows = loaders.map(loader => {
-                const asset = release.assets.find(candidate =>
-                  candidate.name.startsWith(`brigo_${loader}-`) &&
-                  candidate.name.endsWith(`+${minecraft}.jar`)
-                );
-                const jar = asset
-                  ? `[${asset.name}](${asset.browser_download_url})`
-                  : 'missing';
+                const artifact = artifactsByName.get(`brigo-preview-${loader}-${minecraft}`);
+                const url = artifact
+                  ? `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}/artifacts/${artifact.id}`
+                  : null;
+                const jarName = `brigo_${loader}-${process.env.VERSION}+${minecraft}.jar`;
+                const jar = url ? `[${jarName}](${url})` : 'missing';
                 return `| ${loader} | ${jar} |`;
               });
               return [
@@ -194,6 +182,7 @@ jobs:
                 ...rows,
               ].join('\n');
             });
+
             const body = [
               marker,
               '### Preview build',
@@ -202,7 +191,7 @@ jobs:
               '',
               tables.join('\n\n'),
               '',
-              `[Preview release](${releaseUrl}) · [workflow run](${runUrl})`,
+              `[Workflow run](${runUrl})`,
             ].join('\n');
 
             const comments = await github.paginate(github.rest.issues.listComments, {
@@ -228,31 +217,3 @@ jobs:
                 body,
               });
             }
-
-      - name: Write publish summary
-        env:
-          TARGET_LIST: ${{ needs.detect.outputs.target_list }}
-          TAG: preview-pr-${{ github.event.pull_request.number }}
-        run: |
-          {
-            echo "### Preview release"
-            echo
-            echo "Release: \`$TAG\`"
-            echo
-            echo "Targets: \`$TARGET_LIST\`"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  cleanup:
-    name: Clean up preview release
-    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Delete preview release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          gh release delete "preview-pr-${PR_NUMBER}" --yes --cleanup-tag >/dev/null 2>&1 || true

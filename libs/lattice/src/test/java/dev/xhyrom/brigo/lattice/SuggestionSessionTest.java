@@ -82,6 +82,27 @@ class SuggestionSessionTest {
     }
 
     @Test
+    void suggestsExternalClientCommands() {
+        backend.externalCommandNames = Collections.singletonList("sk");
+
+        FakeAdapter ui = new FakeAdapter();
+        ui.text = "/s";
+        ui.cursor = 2;
+        SuggestionSession session = new SuggestionSession(ui, chatConfig());
+        session.allowSuggestions(true);
+        session.updateCommandInfo();
+
+        assertEquals("k", ui.ghost);
+        session.render(0, 0);
+        assertTrue(ui.drawn.contains("sk"));
+
+        ui.text = "/sk";
+        ui.cursor = 3;
+        session.updateCommandInfo();
+        assertFalse(ui.formatter.apply("/sk", 0).contains("\u00A7c"));
+    }
+
+    @Test
     void showsSuggestionsWithSelectionGhostAndMouseApply() {
         installCommands(literalTree("cmd", "alpha", "bravo", "charlie", "delta", "echo"));
 
@@ -486,11 +507,17 @@ class SuggestionSessionTest {
 
     private static final class FakeBackend implements ClientBackend {
         Collection<String> playerNames = Collections.emptyList();
+        Collection<String> externalCommandNames = Collections.emptyList();
         final List<String> sentTabRequests = new ArrayList<>();
 
         @Override
         public Collection<String> getPlayerNames() {
             return this.playerNames;
+        }
+
+        @Override
+        public Collection<String> getExternalCommandNames() {
+            return this.externalCommandNames;
         }
 
         @Override

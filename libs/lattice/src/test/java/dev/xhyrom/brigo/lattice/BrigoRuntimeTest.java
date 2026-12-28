@@ -164,6 +164,46 @@ class BrigoRuntimeTest {
     }
 
     @Test
+    void externalCommandsAreMergedAndSurviveTreeAndFallback() {
+        FakeBackend backend = new FakeBackend();
+        backend.externalCommandNames.addAll(Arrays.asList("/oslcmd", "oslalias"));
+        BrigoRuntime.init(platform(tempDir), backend);
+
+        BrigoRuntime.refreshExternalCommands();
+
+        CommandNode<ISuggestionProvider> external =
+                BrigoRuntime.dispatcher().getRoot().getChild("oslcmd");
+        assertNotNull(external);
+        assertNotNull(external.getChild("params"));
+        assertNotNull(BrigoRuntime.dispatcher().getRoot().getChild("oslalias"));
+
+        // A server tree arriving later keeps the local external commands.
+        BrigoRuntime.handlePayload(CommandTreeCodec.encode(tree("ping")));
+        RootCommandNode<ISuggestionProvider> root = BrigoRuntime.dispatcher().getRoot();
+        assertNotNull(root.getChild("ping"));
+        assertNotNull(root.getChild("oslcmd"));
+
+        // Fallback registration must still request server commands when only
+        // external commands exist, and preserve them afterwards.
+        BrigoRuntime.resetForTests();
+        FakeBackend fallbackBackend = new FakeBackend();
+        fallbackBackend.externalCommandNames.addAll(Arrays.asList("oslcmd", "worldborder"));
+        BrigoRuntime.init(platform(tempDir), fallbackBackend);
+        BrigoRuntime.refreshExternalCommands();
+
+        BrigoRuntime.ensureFallbackCommands();
+        assertEquals(1, fallbackBackend.forcedSuggestionsSent);
+
+        BrigoRuntime.handleTabComplete(new String[]{"worldborder", "myplugin_home"});
+        root = BrigoRuntime.dispatcher().getRoot();
+        assertNotNull(root.getChild("oslcmd"));
+        assertNotNull(root.getChild("worldborder"));
+        assertTrue(root.getChild("worldborder").getChildren().size() > 1,
+                "server fallback compat definition should replace the generic external node");
+        assertNotNull(root.getChild("myplugin_home"));
+    }
+
+    @Test
     void ensureFallbackCommandsSkipsWhenTreePresentAndHandlesEmptyResponses() {
         FakeBackend backend = new FakeBackend();
         BrigoRuntime.init(platform(tempDir), backend);
@@ -330,9 +370,15 @@ class BrigoRuntimeTest {
 
     private static final class FakeBackend implements ClientBackend {
         final List<String> sentTabRequests = new ArrayList<>();
+        final List<String> externalCommandNames = new ArrayList<>();
         int forcedSuggestionsSent;
         boolean failNextForcedSend;
         boolean failNextTabSend;
+
+        @Override
+        public List<String> getExternalCommandNames() {
+            return this.externalCommandNames;
+        }
 
         @Override
         public void sendTabCompleteRequest(String command) {

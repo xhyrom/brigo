@@ -60,4 +60,13 @@ public interface ClientBackend extends SuggestionDataProvider {
     default Collection<String> getExternalCommandNames() {
         return Collections.emptyList();
     }
+
+    /**
+     * Requests suggestions from a loader-specific client command provider.
+     * Returns {@code null} when the command is not handled locally and should
+     * fall back to server tab completion.
+     */
+    default CompletableFuture<Suggestions> getExternalCommandSuggestions(String command) {
+        return null;
+    }
 }

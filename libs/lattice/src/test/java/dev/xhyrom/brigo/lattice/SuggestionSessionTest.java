@@ -2,6 +2,9 @@ package dev.xhyrom.brigo.lattice;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.context.StringRange;
+import com.mojang.brigadier.suggestion.Suggestion;
+import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import dev.xhyrom.brigo.command.serialization.ArgumentTypes;
@@ -26,6 +29,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -100,6 +104,35 @@ class SuggestionSessionTest {
         ui.cursor = 3;
         session.updateCommandInfo();
         assertFalse(ui.formatter.apply("/sk", 0).contains("\u00A7c"));
+    }
+
+    @Test
+    void externalCommandsUseLocalSuggestionsWithoutServerRequest() {
+        backend.externalCommandNames = Collections.singletonList("sk");
+        backend.externalSuggester = command -> {
+            int start = command.lastIndexOf(' ') + 1;
+            StringRange range = StringRange.between(start, command.length());
+            String prefix = command.substring(start);
+            List<Suggestion> suggestions = new ArrayList<>();
+            for (String value : Arrays.asList("alpha", "beta")) {
+                if (value.startsWith(prefix)) {
+                    suggestions.add(new Suggestion(range, value));
+                }
+            }
+            return CompletableFuture.completedFuture(new Suggestions(range, suggestions));
+        };
+
+        FakeAdapter ui = new FakeAdapter();
+        ui.text = "/sk al";
+        ui.cursor = 6;
+        SuggestionSession session = new SuggestionSession(ui, chatConfig());
+        session.allowSuggestions(true);
+        session.updateCommandInfo();
+
+        assertEquals("pha", ui.ghost);
+        assertTrue(backend.sentTabRequests.isEmpty());
+        session.render(5, 5);
+        assertTrue(ui.drawn.contains("alpha"));
     }
 
     @Test
@@ -505,9 +538,14 @@ class SuggestionSessionTest {
         }
     }
 
+    private interface ExternalSuggester {
+        CompletableFuture<Suggestions> suggest(String command);
+    }
+
     private static final class FakeBackend implements ClientBackend {
         Collection<String> playerNames = Collections.emptyList();
         Collection<String> externalCommandNames = Collections.emptyList();
+        ExternalSuggester externalSuggester;
         final List<String> sentTabRequests = new ArrayList<>();
 
         @Override
@@ -518,6 +556,11 @@ class SuggestionSessionTest {
         @Override
         public Collection<String> getExternalCommandNames() {
             return this.externalCommandNames;
+        }
+
+        @Override
+        public CompletableFuture<Suggestions> getExternalCommandSuggestions(String command) {
+            return this.externalSuggester == null ? null : this.externalSuggester.suggest(command);
         }
 
         @Override

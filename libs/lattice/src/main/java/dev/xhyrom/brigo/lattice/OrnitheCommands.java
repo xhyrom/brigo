@@ -1,11 +1,19 @@
 package dev.xhyrom.brigo.lattice;
 
+import com.mojang.brigadier.Message;
+import com.mojang.brigadier.context.StringRange;
+import com.mojang.brigadier.suggestion.Suggestion;
+import com.mojang.brigadier.suggestion.Suggestions;
+
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Optional bridge to Ornithe Standard Libraries' Commands API
@@ -23,6 +31,8 @@ public final class OrnitheCommands {
             "net.ornithemc.osl.commands.api.server.ServerCommands");
     private static final Class<?> CLIENT_COMMANDS = findClass(
             "net.ornithemc.osl.commands.api.client.ClientCommands");
+    private static final Class<?> BRIGADIER_COMMANDS = findClass(
+            "net.ornithemc.osl.commands.impl.BrigadierCommandsImpl");
 
     private OrnitheCommands() {
     }
@@ -59,6 +69,156 @@ public final class OrnitheCommands {
         LinkedHashSet<String> names = new LinkedHashSet<>();
         collectRootLiterals(dispatcher, source, names);
         return names;
+    }
+
+    /**
+     * Requests suggestions from OSL's command dispatchers for {@code command}.
+     * Client-only commands are resolved first (they take precedence on the
+     * client), then commands from the server-sent merged dispatcher. Returns
+     * {@code null} when the command is not an OSL command.
+     */
+    public static CompletableFuture<Suggestions> clientCommandSuggestions(Object connection, String command) {
+        if (connection == null || command == null) {
+            return null;
+        }
+
+        String root = ExternalSuggestions.rootCommand(command);
+        if (root.isEmpty()) {
+            return null;
+        }
+
+        Object source = invokeNoArg(connection, "getSuggestionProvider");
+        if (source == null) {
+            return null;
+        }
+
+        Object clientDispatcher = staticDispatcher(CLIENT_COMMANDS);
+        if (clientDispatcher != null && hasRootChild(clientDispatcher, root)) {
+            return requestSuggestions(clientDispatcher, source, command);
+        }
+
+        Object mergedDispatcher = invokeNoArg(connection, "getCommands");
+        if (mergedDispatcher != null && hasRootChild(mergedDispatcher, root)) {
+            return requestSuggestions(mergedDispatcher, source, command);
+        }
+
+        return null;
+    }
+
+    private static boolean hasRootChild(Object dispatcher, String literal) {
+        Object root = invokeNoArg(dispatcher, "getRoot");
+        if (root == null) {
+            return false;
+        }
+        Object children = invokeNoArg(root, "getChildren");
+        if (!(children instanceof Collection)) {
+            return false;
+        }
+        for (Object child : (Collection<?>) children) {
+            Object childLiteral = invokeNoArg(child, "getLiteral");
+            if (literal.equals(childLiteral)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static CompletableFuture<Suggestions> requestSuggestions(
+            Object dispatcher, Object source, String command) {
+        if (BRIGADIER_COMMANDS == null) {
+            return null;
+        }
+        try {
+            for (Method method : BRIGADIER_COMMANDS.getMethods()) {
+                if (!"getSuggestions".equals(method.getName())
+                        || method.getParameterTypes().length != 3) {
+                    continue;
+                }
+                Object result = method.invoke(null, dispatcher, source, command);
+                if (result instanceof CompletableFuture) {
+                    return convertFuture((CompletableFuture<?>) result);
+                }
+                return null;
+            }
+        } catch (Throwable ignored) {
+            // Fall through to server suggestions.
+        }
+        return null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static CompletableFuture<Suggestions> convertFuture(CompletableFuture<?> future) {
+        CompletableFuture<Suggestions> converted = new CompletableFuture<>();
+        ((CompletableFuture<Object>) future).whenComplete((value, throwable) -> {
+            if (throwable != null) {
+                Throwable cause = throwable.getCause() != null ? throwable.getCause() : throwable;
+                converted.completeExceptionally(cause);
+                return;
+            }
+            try {
+                converted.complete(convertSuggestions(value));
+            } catch (Throwable t) {
+                converted.completeExceptionally(t);
+            }
+        });
+        return converted;
+    }
+
+    static Suggestions convertSuggestions(Object oslSuggestions) {
+        if (oslSuggestions == null) {
+            return new Suggestions(StringRange.at(0), Collections.emptyList());
+        }
+
+        StringRange fallbackRange = convertRange(invokeNoArg(oslSuggestions, "getRange"));
+        if (fallbackRange == null) {
+            fallbackRange = StringRange.at(0);
+        }
+
+        Object list = invokeNoArg(oslSuggestions, "getList");
+        List<Suggestion> suggestions = new ArrayList<>();
+        if (list instanceof Collection) {
+            for (Object item : (Collection<?>) list) {
+                if (item == null) continue;
+                Object text = invokeNoArg(item, "getText");
+                if (!(text instanceof String)) continue;
+
+                StringRange range = convertRange(invokeNoArg(item, "getRange"));
+                if (range == null) range = fallbackRange;
+
+                suggestions.add(new Suggestion(range, (String) text,
+                        convertTooltip(invokeNoArg(item, "getTooltip"))));
+            }
+        }
+        return new Suggestions(fallbackRange, suggestions);
+    }
+
+    private static StringRange convertRange(Object range) {
+        if (range == null) {
+            return null;
+        }
+        Object start = invokeNoArg(range, "getStart");
+        Object end = invokeNoArg(range, "getEnd");
+        if (!(start instanceof Number) || !(end instanceof Number)) {
+            return null;
+        }
+        return StringRange.between(((Number) start).intValue(), ((Number) end).intValue());
+    }
+
+    private static Message convertTooltip(Object tooltip) {
+        if (tooltip == null) {
+            return null;
+        }
+        Object text = invokeNoArg(tooltip, "getString");
+        if (!(text instanceof String)) {
+            return null;
+        }
+        final String value = (String) text;
+        return new Message() {
+            @Override
+            public String getString() {
+                return value;
+            }
+        };
     }
 
     static Object staticDispatcher(Class<?> commandsClass) {

@@ -386,11 +386,26 @@ public final class BrigoRuntime {
         @Override
         public CompletableFuture<Suggestions> getSuggestionsFromServer(
                 CommandContext<ISuggestionProvider> context, SuggestionsBuilder suggestionsBuilder) {
+            String input = context.getInput();
+
+            // Client-only commands live in loader-specific dispatchers that have
+            // their own suggestion providers; prefer them over server requests.
+            CompletableFuture<Suggestions> local;
+            try {
+                local = backend.getExternalCommandSuggestions(input);
+            } catch (Throwable t) {
+                LOGGER.debug(t, "Failed to read external client command suggestions");
+                local = null;
+            }
+            if (local != null) {
+                return local;
+            }
+
             if (!BrigoConfig.isAskServer()) {
                 return suggestionsBuilder.buildFuture();
             }
 
-            return requestTabComplete(context.getInput());
+            return requestTabComplete(input);
         }
 
         @Override

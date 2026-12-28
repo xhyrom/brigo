@@ -1,8 +1,11 @@
 package dev.xhyrom.brigo.lattice;
 
+import com.mojang.brigadier.suggestion.Suggestions;
+
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Loader-provided environment description. Implemented once per loader module
@@ -51,5 +54,14 @@ public interface Platform {
      */
     default Collection<String> serverCommandNames(Object player) {
         return Collections.emptyList();
+    }
+
+    /**
+     * Requests suggestions from a loader-specific client command provider for
+     * the given command input. Returns {@code null} when the command is not
+     * handled locally, so Brigo can fall back to server tab completion.
+     */
+    default CompletableFuture<Suggestions> clientCommandSuggestions(Object connection, String command) {
+        return null;
     }
 }

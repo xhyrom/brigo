@@ -1,6 +1,7 @@
 package dev.xhyrom.brigo.version.v1_7_10;
 
 import com.mojang.brigadier.tree.RootCommandNode;
+import com.mojang.brigadier.suggestion.Suggestions;
 import dev.xhyrom.brigo.BrigoClient;
 import dev.xhyrom.brigo.glyph.BlockCoordinates;
 import dev.xhyrom.brigo.glyph.ISuggestionProvider;
@@ -16,6 +17,7 @@ import net.minecraft.network.play.server.S3FPacketCustomPayload;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Minecraft 1.7.10 client-side {@link ClientBackend}: sends tab-complete
@@ -54,6 +56,12 @@ public final class ClientBridge implements ClientBackend {
     public Collection<String> getExternalCommandNames() {
         Platform platform = BrigoClient.platform();
         return platform == null ? Collections.emptyList() : platform.clientCommandNames(this.connection);
+    }
+
+    @Override
+    public CompletableFuture<Suggestions> getExternalCommandSuggestions(String command) {
+        Platform platform = BrigoClient.platform();
+        return platform == null ? null : platform.clientCommandSuggestions(this.connection, command);
     }
 
     @Override

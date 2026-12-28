@@ -165,16 +165,31 @@ jobs:
               repo,
               tag: process.env.TAG,
             });
-            const jarLinks = release.assets
-              .map(asset => `- [${asset.name}](${asset.browser_download_url})`)
-              .join('\n');
+            const targetRows = targets.map(target => {
+              const separator = target.indexOf('/');
+              const minecraft = target.slice(0, separator);
+              const loader = target.slice(separator + 1);
+              const asset = release.assets.find(candidate =>
+                candidate.name.startsWith(`brigo_${loader}-`) &&
+                candidate.name.endsWith(`+${minecraft}.jar`)
+              );
+              const jar = asset
+                ? `[${asset.name}](${asset.browser_download_url})`
+                : 'missing';
+              return `| ${minecraft} | ${loader} | ${jar} |`;
+            });
+            const table = [
+              '| Minecraft | Loader | JAR |',
+              '| --- | --- | --- |',
+              ...targetRows,
+            ].join('\n');
             const body = [
               marker,
               '### Preview build',
               '',
-              `Built ${targets.length} affected target${targets.length === 1 ? '' : 's'}: ${targets.map(t => `\`${t}\``).join(', ')}.`,
+              `Built ${targets.length} affected target${targets.length === 1 ? '' : 's'}:`,
               '',
-              jarLinks,
+              table,
               '',
               `[Preview release](${releaseUrl}) · [workflow run](${runUrl})`,
             ].join('\n');

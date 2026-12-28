@@ -165,31 +165,42 @@ jobs:
               repo,
               tag: process.env.TAG,
             });
-            const targetRows = targets.map(target => {
+            const targetsByVersion = new Map();
+            for (const target of targets) {
               const separator = target.indexOf('/');
               const minecraft = target.slice(0, separator);
               const loader = target.slice(separator + 1);
-              const asset = release.assets.find(candidate =>
-                candidate.name.startsWith(`brigo_${loader}-`) &&
-                candidate.name.endsWith(`+${minecraft}.jar`)
-              );
-              const jar = asset
-                ? `[${asset.name}](${asset.browser_download_url})`
-                : 'missing';
-              return `| ${minecraft} | ${loader} | ${jar} |`;
+              if (!targetsByVersion.has(minecraft)) {
+                targetsByVersion.set(minecraft, []);
+              }
+              targetsByVersion.get(minecraft).push(loader);
+            }
+            const tables = Array.from(targetsByVersion, ([minecraft, loaders]) => {
+              const rows = loaders.map(loader => {
+                const asset = release.assets.find(candidate =>
+                  candidate.name.startsWith(`brigo_${loader}-`) &&
+                  candidate.name.endsWith(`+${minecraft}.jar`)
+                );
+                const jar = asset
+                  ? `[${asset.name}](${asset.browser_download_url})`
+                  : 'missing';
+                return `| ${loader} | ${jar} |`;
+              });
+              return [
+                `#### Minecraft ${minecraft}`,
+                '',
+                '| Loader | JAR |',
+                '| --- | --- |',
+                ...rows,
+              ].join('\n');
             });
-            const table = [
-              '| Minecraft | Loader | JAR |',
-              '| --- | --- | --- |',
-              ...targetRows,
-            ].join('\n');
             const body = [
               marker,
               '### Preview build',
               '',
               `Built ${targets.length} affected target${targets.length === 1 ? '' : 's'}:`,
               '',
-              table,
+              tables.join('\n\n'),
               '',
               `[Preview release](${releaseUrl}) · [workflow run](${runUrl})`,
             ].join('\n');

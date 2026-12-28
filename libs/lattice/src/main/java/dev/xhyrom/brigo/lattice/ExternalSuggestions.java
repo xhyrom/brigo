@@ -8,8 +8,12 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 
 /**
  * Helpers for adapting loader-specific client command suggestions to
@@ -46,6 +50,46 @@ public final class ExternalSuggestions {
             }
         }
         return CompletableFuture.completedFuture(new Suggestions(range, suggestions));
+    }
+
+    /**
+     * Returns the string keys of a command map as a command-name collection.
+     */
+    public static Collection<String> commandNames(Map<?, ?> commands) {
+        if (commands == null || commands.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        Set<String> names = new LinkedHashSet<>();
+        for (Object key : commands.keySet()) {
+            if (key instanceof String && !((String) key).isEmpty()) {
+                names.add((String) key);
+            }
+        }
+        return names;
+    }
+
+    /**
+     * Builds legacy last-word suggestions for {@code command} when its root
+     * literal exists in {@code commands}; returns {@code null} otherwise.
+     */
+    public static CompletableFuture<Suggestions> fromLegacyCommand(
+            String command, Map<?, ?> commands, Function<String, Collection<?>> completions) {
+        try {
+            String root = rootCommand(command);
+            if (root.isEmpty() || commands == null || !commands.containsKey(root)) {
+                return null;
+            }
+
+            String input = command == null ? "" : command;
+            if (input.startsWith("/")) {
+                input = input.substring(1);
+            }
+            Collection<?> matches = completions.apply(input);
+            return fromLegacy(command, matches);
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     /**

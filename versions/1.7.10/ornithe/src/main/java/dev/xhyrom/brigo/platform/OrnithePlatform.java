@@ -4,7 +4,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import dev.xhyrom.brigo.lattice.ExternalCommandSuggestions;
 import dev.xhyrom.brigo.lattice.ExternalSuggestions;
 import dev.xhyrom.brigo.lattice.Platform;
-import dev.xhyrom.brigo.ornithe.OrnitheCommands;
+import dev.xhyrom.brigo.plume.OrnitheCommands;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.nio.file.Path;

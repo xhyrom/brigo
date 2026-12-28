@@ -1,4 +1,4 @@
-package dev.xhyrom.brigo.ornithe;
+package dev.xhyrom.brigo.plume;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;

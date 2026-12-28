@@ -32,7 +32,7 @@ sequenceOf(
     ":libs:glyph",
     ":libs:relay",
     ":libs:lattice",
-    ":libs:ornithe"
+    ":libs:plume"
 ).forEach {
     include(it)
 }

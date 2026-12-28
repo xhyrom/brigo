@@ -7,8 +7,10 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ExternalSuggestionsTest {
@@ -49,6 +51,38 @@ class ExternalSuggestionsTest {
         assertEquals(StringRange.between(4, 6), first.getRange());
         assertEquals("tooltip", first.getTooltip().getString());
         assertEquals("beta", converted.getList().get(1).getText());
+    }
+
+    @Test
+    void extractsCommandNamesFromMap() {
+        Map<Object, Object> commands = new java.util.LinkedHashMap<>();
+        commands.put("sk", "cmd");
+        commands.put("", "empty");
+        commands.put(42, "number");
+
+        assertEquals(Collections.singleton("sk"),
+                ExternalSuggestions.commandNames(commands));
+        assertTrue(ExternalSuggestions.commandNames(null).isEmpty());
+    }
+
+    @Test
+    void buildsLegacySuggestionsOnlyForKnownCommands() {
+        Map<String, Object> commands = Collections.singletonMap("sk", new Object());
+
+        Suggestions result = ExternalSuggestions.fromLegacyCommand("/sk al", commands,
+                input -> {
+                    assertEquals("sk al", input);
+                    return Collections.singletonList("alpha");
+                }).join();
+        assertEquals(Collections.singletonList("alpha"),
+                Collections.singletonList(result.getList().get(0).getText()));
+
+        assertNull(ExternalSuggestions.fromLegacyCommand("/other al", commands,
+                input -> Collections.singletonList("nope")));
+        assertNull(ExternalSuggestions.fromLegacyCommand("/sk al", commands,
+                input -> {
+                    throw new IllegalStateException("boom");
+                }));
     }
 
     @Test

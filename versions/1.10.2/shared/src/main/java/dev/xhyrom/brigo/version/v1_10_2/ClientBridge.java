@@ -1,10 +1,13 @@
 package dev.xhyrom.brigo.version.v1_10_2;
 
 import com.mojang.brigadier.tree.RootCommandNode;
+import com.mojang.brigadier.suggestion.Suggestions;
+import dev.xhyrom.brigo.BrigoClient;
 import dev.xhyrom.brigo.glyph.BlockCoordinates;
 import dev.xhyrom.brigo.glyph.ISuggestionProvider;
 import dev.xhyrom.brigo.glyph.RegistryKind;
 import dev.xhyrom.brigo.lattice.ClientBackend;
+import dev.xhyrom.brigo.lattice.Platform;
 import dev.xhyrom.brigo.relay.CommandTreeCodec;
 import dev.xhyrom.brigo.relay.PayloadChannel;
 import io.netty.buffer.Unpooled;
@@ -15,6 +18,8 @@ import net.minecraft.network.play.client.CPacketTabComplete;
 import net.minecraft.network.play.server.SPacketCustomPayload;
 
 import java.util.Collection;
+import java.util.Collections;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Minecraft 1.10.2 client-side {@link ClientBackend}: sends tab-complete
@@ -46,6 +51,18 @@ public final class ClientBridge implements ClientBackend {
         // Legacy 1.10.2 obtained the server command list through a bare "/"
         // tab-complete request; its response registers the local fallback tree.
         sendTabCompleteRequest("/");
+    }
+
+    @Override
+    public Collection<String> getExternalCommandNames() {
+        Platform platform = BrigoClient.platform();
+        return platform == null ? Collections.emptyList() : platform.clientCommandNames(this.connection);
+    }
+
+    @Override
+    public CompletableFuture<Suggestions> getExternalCommandSuggestions(String command) {
+        Platform platform = BrigoClient.platform();
+        return platform == null ? null : platform.clientCommandSuggestions(this.connection, command);
     }
 
     @Override

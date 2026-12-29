@@ -1,10 +1,17 @@
 package dev.xhyrom.brigo.platform;
 
+import com.mojang.brigadier.suggestion.Suggestions;
 import dev.xhyrom.brigo.lattice.Platform;
+import dev.xhyrom.brigo.lattice.ExternalSuggestions;
+import net.minecraft.client.Minecraft;
+import net.minecraftforge.client.ClientCommandHandler;
 import net.minecraftforge.fml.common.Loader;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.concurrent.CompletableFuture;
 
 public class ForgePlatform implements Platform {
     @Override
@@ -20,6 +27,20 @@ public class ForgePlatform implements Platform {
     @Override
     public boolean isModLoaded(String modId) {
         return Loader.isModLoaded(modId);
+    }
+
+    @Override
+    public Collection<String> clientCommandNames(Object connection) {
+        return ExternalSuggestions.commandNames(ClientCommandHandler.instance.getCommands());
+    }
+
+    @Override
+    public CompletableFuture<Suggestions> clientCommandSuggestions(Object connection, String command) {
+        return ExternalSuggestions.fromLegacyCommand(command, ClientCommandHandler.instance.getCommands(), input -> {
+            Minecraft mc = Minecraft.getMinecraft();
+            if (mc == null || mc.player == null) return Collections.emptyList();
+            return ClientCommandHandler.instance.getTabCompletions(mc.player, input, mc.player.getPosition());
+        });
     }
 
     @Override

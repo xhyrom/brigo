@@ -237,6 +237,7 @@ public class SuggestionSession {
     }
 
     private void processCommandSuggestions(StringReader reader, int cursorPos) {
+        BrigoRuntime.refreshExternalCommands();
         CommandDispatcher<ISuggestionProvider> dispatcher = BrigoRuntime.dispatcher();
         ISuggestionProvider provider = BrigoRuntime.suggestions();
         if (dispatcher == null || provider == null) return;

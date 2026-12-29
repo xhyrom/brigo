@@ -1,11 +1,14 @@
 package dev.xhyrom.brigo.compat;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import dev.xhyrom.brigo.command.CommandTreeConverter;
 import dev.xhyrom.brigo.glyph.ISuggestionProvider;
+import dev.xhyrom.brigo.util.SuggestionProviders;
 import org.tinylog.Logger;
 import org.tinylog.TaggedLogger;
 
@@ -105,5 +108,23 @@ public class CompatRegistry {
             LOGGER.error("Failed to build client compatibility command {}", name, t);
             return null;
         }
+    }
+
+    /**
+     * Builds a local client command node for a command discovered at runtime:
+     * known commands reuse their compatibility definition, everything else
+     * gets the generic greedy parameter routed to server suggestions.
+     */
+    public static LiteralCommandNode<ISuggestionProvider> createClientCommandOrFallback(String name) {
+        if (name == null || name.isEmpty()) return null;
+
+        LiteralCommandNode<ISuggestionProvider> compat = createClientCommand(name);
+        if (compat != null) return compat;
+
+        return LiteralArgumentBuilder.<ISuggestionProvider>literal(name)
+                .then(RequiredArgumentBuilder.<ISuggestionProvider, String>argument("params",
+                        StringArgumentType.greedyString())
+                        .suggests(SuggestionProviders.askServer()))
+                .build();
     }
 }

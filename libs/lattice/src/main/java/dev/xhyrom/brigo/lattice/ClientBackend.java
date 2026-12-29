@@ -3,6 +3,8 @@ package dev.xhyrom.brigo.lattice;
 import com.mojang.brigadier.suggestion.Suggestions;
 import dev.xhyrom.brigo.glyph.SuggestionDataProvider;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -48,5 +50,23 @@ public interface ClientBackend extends SuggestionDataProvider {
      */
     default CompletableFuture<Suggestions> requestTabComplete(String command) {
         return BrigoRuntime.requestTabComplete(command);
+    }
+
+    /**
+     * Names of client-side commands registered through a loader API that
+     * bypasses vanilla command registration, for example Ornithe's OSL client
+     * commands or Forge's client command handler.
+     */
+    default Collection<String> getExternalCommandNames() {
+        return Collections.emptyList();
+    }
+
+    /**
+     * Requests suggestions from a loader-specific client command provider.
+     * Returns {@code null} when the command is not handled locally and should
+     * fall back to server tab completion.
+     */
+    default CompletableFuture<Suggestions> getExternalCommandSuggestions(String command) {
+        return null;
     }
 }

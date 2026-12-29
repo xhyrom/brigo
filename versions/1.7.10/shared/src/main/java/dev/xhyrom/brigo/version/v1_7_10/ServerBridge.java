@@ -9,6 +9,7 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import dev.xhyrom.brigo.BrigoClient;
 import dev.xhyrom.brigo.command.CommandTreeConverter;
+import dev.xhyrom.brigo.compat.CompatRegistry;
 import dev.xhyrom.brigo.command.serialization.ArgumentTypes;
 import dev.xhyrom.brigo.compat.VersionedDefinitions;
 import dev.xhyrom.brigo.glyph.ISuggestionProvider;
@@ -20,6 +21,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.management.ServerConfigurationManager;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -186,6 +188,34 @@ public final class ServerBridge {
         new CommandTreeConverter<CommandSource>(nodeMapping, source)
                 .convertChildren(this.dispatcher.getRoot(), clientRoot);
 
+        addExternalCommands(clientRoot, source);
+
         return clientRoot;
+    }
+
+    private void addExternalCommands(RootCommandNode<ISuggestionProvider> clientRoot, CommandSource source) {
+        Platform platform = BrigoClient.platform();
+        if (platform == null || source == null) return;
+
+        ICommandSender sender = source.getSender();
+        if (sender == null) return;
+
+        Collection<String> names;
+        try {
+            names = platform.serverCommandNames(sender);
+        } catch (Throwable t) {
+            BrigoClient.LOGGER.debug("Failed to read external server commands", t);
+            return;
+        }
+
+        for (String name : names) {
+            if (name == null) continue;
+            String literal = name.startsWith("/") ? name.substring(1) : name;
+            if (literal.isEmpty() || clientRoot.getChild(literal) != null) continue;
+
+            LiteralCommandNode<ISuggestionProvider> node =
+                    CompatRegistry.createClientCommandOrFallback(literal);
+            if (node != null) clientRoot.addChild(node);
+        }
     }
 }

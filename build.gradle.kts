@@ -183,6 +183,7 @@ subprojects {
                     "implementation"(unimixins) { isTransitive = false }
                 }
                 "ornithe" -> {
+                    "compileOnly"(project(":libs:plume"))
                     val osl = target["osl"] as String
                     for (module in unimined.osl(minecraft, osl)) {
                         "modImplementation"(module)
@@ -213,6 +214,36 @@ subprojects {
             asJar {
                 inputFile.set(tasks.named<ShadowJar>("shadowJar").get().archiveFile)
                 archiveFileName = "${base.archivesName.get()}.jar"
+            }
+        }
+
+        if (loader == "ornithe") {
+            evaluationDependsOn(":libs:plume")
+            val plumeJar = project(":libs:plume").tasks.named<Jar>("jar")
+            val shadowJarTask = tasks.named<ShadowJar>("shadowJar")
+
+            shadowJarTask.configure {
+                archiveFileName.set("${base.archivesName.get()}-all-shadow.jar")
+            }
+
+            // Plume is compiled against unrelocated Brigadier and merged after
+            // shadow relocation so its OSL/Brigadier calls stay compatible
+            // with the OSL Commands mod.
+            val mergePlume = tasks.register<Zip>("mergePlume") {
+                dependsOn(shadowJarTask, plumeJar)
+                archiveFileName.set("${base.archivesName.get()}-all.jar")
+                destinationDirectory.set(layout.buildDirectory.dir("libs"))
+                from(zipTree(shadowJarTask.get().archiveFile))
+                from(zipTree(plumeJar.get().archiveFile)) {
+                    exclude("META-INF/MANIFEST.MF")
+                }
+            }
+
+            tasks.named<RemapJarTask>("remapJar") {
+                dependsOn(mergePlume)
+                asJar {
+                    inputFile.set(mergePlume.flatMap { it.archiveFile })
+                }
             }
         }
 

@@ -1,9 +1,6 @@
 package dev.xhyrom.brigo.lattice;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
@@ -22,13 +19,15 @@ import dev.xhyrom.brigo.relay.CommandTreeCodec;
 import dev.xhyrom.brigo.relay.PayloadChannel;
 import dev.xhyrom.brigo.relay.ProtocolException;
 import dev.xhyrom.brigo.relay.TabCompleteQueue;
-import dev.xhyrom.brigo.util.SuggestionProviders;
 import org.tinylog.Logger;
 import org.tinylog.TaggedLogger;
 
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -54,6 +53,9 @@ public final class BrigoRuntime {
     private static volatile CommandDispatcher<ISuggestionProvider> dispatcher;
     private static volatile ISuggestionProvider suggestions;
     private static volatile boolean fallbackRequested;
+    private static volatile boolean serverTreeReceived;
+    private static volatile Set<String> serverCommandNames = Collections.emptySet();
+    private static volatile Set<String> externalCommandNames = Collections.emptySet();
 
     private BrigoRuntime() {
     }
@@ -76,6 +78,9 @@ public final class BrigoRuntime {
         // new runtime state; their resolves complete empty.
         TAB_COMPLETES.clear();
         BrigoRuntime.fallbackRequested = false;
+        BrigoRuntime.serverTreeReceived = false;
+        BrigoRuntime.serverCommandNames = Collections.emptySet();
+        BrigoRuntime.externalCommandNames = Collections.emptySet();
 
         loadConfig(platform.configDir());
 
@@ -166,9 +171,96 @@ public final class BrigoRuntime {
         // Swap the whole dispatcher (never mutate a live tree): the client
         // thread may be parsing the previous one right now.
         synchronized (BrigoRuntime.class) {
+            serverCommandNames = rootCommandNames(root);
+            applyExternalCommands(root, externalCommandNames);
             dispatcher = new CommandDispatcher<>(root);
+            serverTreeReceived = true;
         }
         LOGGER.info("Loaded server command tree ({} root commands).", root.getChildren().size());
+    }
+
+    /**
+     * Re-reads client-side commands registered through a loader API that
+     * bypasses vanilla command registration (for example OSL or Forge client
+     * commands) and merges them into the local dispatcher.
+     */
+    public static void refreshExternalCommands() {
+        ClientBackend current = backend;
+        if (current == null) {
+            return;
+        }
+
+        Collection<String> names;
+        try {
+            names = current.getExternalCommandNames();
+        } catch (Throwable t) {
+            LOGGER.debug(t, "Failed to read external client commands");
+            return;
+        }
+        mergeExternalCommands(names);
+    }
+
+    /**
+     * Merges command names discovered from a loader-specific command registry
+     * into the local dispatcher, adding a generic greedy argument for any
+     * command Brigo does not already know.
+     */
+    public static void mergeExternalCommands(Collection<String> names) {
+        Set<String> normalized = normalizeCommandNames(names);
+        synchronized (BrigoRuntime.class) {
+            if (normalized.equals(externalCommandNames)) {
+                return;
+            }
+            externalCommandNames = normalized;
+
+            CommandDispatcher<ISuggestionProvider> current = dispatcher;
+            if (current == null) {
+                return;
+            }
+
+            RootCommandNode<ISuggestionProvider> replacement = copyRoot(current.getRoot());
+            applyExternalCommands(replacement, normalized);
+            dispatcher = new CommandDispatcher<>(replacement);
+        }
+    }
+
+    private static Set<String> normalizeCommandNames(Collection<String> names) {
+        if (names == null || names.isEmpty()) {
+            return Collections.emptySet();
+        }
+
+        LinkedHashSet<String> normalized = new LinkedHashSet<>();
+        for (String name : names) {
+            if (name == null) continue;
+            String value = name.startsWith("/") ? name.substring(1) : name;
+            if (!value.isEmpty()) normalized.add(value);
+        }
+        return normalized;
+    }
+
+    private static Set<String> rootCommandNames(RootCommandNode<?> root) {
+        LinkedHashSet<String> names = new LinkedHashSet<>();
+        for (CommandNode<?> child : root.getChildren()) {
+            String name = child.getName();
+            if (name != null && !name.isEmpty()) names.add(name);
+        }
+        return names;
+    }
+
+    private static RootCommandNode<ISuggestionProvider> copyRoot(RootCommandNode<ISuggestionProvider> root) {
+        RootCommandNode<ISuggestionProvider> copy = new RootCommandNode<>();
+        for (CommandNode<ISuggestionProvider> child : root.getChildren()) {
+            copy.addChild(child);
+        }
+        return copy;
+    }
+
+    private static void applyExternalCommands(RootCommandNode<ISuggestionProvider> root, Set<String> names) {
+        for (String name : names) {
+            if (root.getChild(name) != null) continue;
+            LiteralCommandNode<ISuggestionProvider> node = CompatRegistry.createClientCommandOrFallback(name);
+            if (node != null) root.addChild(node);
+        }
     }
 
     /**
@@ -213,10 +305,7 @@ public final class BrigoRuntime {
      */
     public static synchronized void ensureFallbackCommands() {
         CommandDispatcher<ISuggestionProvider> current = dispatcher;
-        if (current == null || fallbackRequested) {
-            return;
-        }
-        if (!current.getRoot().getChildren().isEmpty()) {
+        if (current == null || fallbackRequested || serverTreeReceived) {
             return;
         }
 
@@ -256,14 +345,13 @@ public final class BrigoRuntime {
             CommandDispatcher<ISuggestionProvider> current = dispatcher;
             if (current == null) return;
 
-            RootCommandNode<ISuggestionProvider> currentRoot = current.getRoot();
             // A tree payload may have arrived while the request was in flight.
-            if (!currentRoot.getChildren().isEmpty()) return;
+            if (serverTreeReceived) return;
 
+            // Rebuild from server names so a known compatibility definition
+            // replaces any generic node added earlier for an external command.
             RootCommandNode<ISuggestionProvider> replacement = new RootCommandNode<>();
-            for (CommandNode<ISuggestionProvider> child : currentRoot.getChildren()) {
-                replacement.addChild(child);
-            }
+            Set<String> serverNames = new LinkedHashSet<>();
 
             for (Suggestion suggestion : commands.getList()) {
                 String text = suggestion.getText();
@@ -272,20 +360,13 @@ public final class BrigoRuntime {
                 String name = text.startsWith("/") ? text.substring(1) : text;
                 if (name.isEmpty()) continue;
 
-                LiteralCommandNode<ISuggestionProvider> compatCommand = CompatRegistry.createClientCommand(name);
-
-                if (compatCommand != null) {
-                    replacement.addChild(compatCommand);
-                    continue;
-                }
-
-                replacement.addChild(LiteralArgumentBuilder.<ISuggestionProvider>literal(name)
-                        .then(RequiredArgumentBuilder.<ISuggestionProvider, String>argument("params",
-                                StringArgumentType.greedyString())
-                                .suggests(SuggestionProviders.ASK_SERVER))
-                        .build());
+                serverNames.add(name);
+                LiteralCommandNode<ISuggestionProvider> command = CompatRegistry.createClientCommandOrFallback(name);
+                if (command != null) replacement.addChild(command);
             }
 
+            serverCommandNames = serverNames;
+            applyExternalCommands(replacement, externalCommandNames);
             dispatcher = new CommandDispatcher<>(replacement);
         }
     }
@@ -301,6 +382,9 @@ public final class BrigoRuntime {
         dispatcher = null;
         suggestions = null;
         fallbackRequested = false;
+        serverTreeReceived = false;
+        serverCommandNames = Collections.emptySet();
+        externalCommandNames = Collections.emptySet();
     }
 
     /**
@@ -318,11 +402,32 @@ public final class BrigoRuntime {
         @Override
         public CompletableFuture<Suggestions> getSuggestionsFromServer(
                 CommandContext<ISuggestionProvider> context, SuggestionsBuilder suggestionsBuilder) {
+            String input = context.getInput();
+
+            // Client-only commands live in loader-specific dispatchers that have
+            // their own suggestion providers; use them unless the server owns a
+            // command with the same name. Server definitions take precedence on
+            // conflicts, matching modern server-authoritative command trees.
+            String root = ExternalSuggestions.rootCommand(input);
+            boolean serverOwned = serverCommandNames.contains(root);
+            if (!serverOwned) {
+                CompletableFuture<Suggestions> local;
+                try {
+                    local = backend.getExternalCommandSuggestions(input);
+                } catch (Throwable t) {
+                    LOGGER.debug(t, "Failed to read external client command suggestions");
+                    local = null;
+                }
+                if (local != null) {
+                    return local;
+                }
+            }
+
             if (!BrigoConfig.isAskServer()) {
                 return suggestionsBuilder.buildFuture();
             }
 
-            return requestTabComplete(context.getInput());
+            return requestTabComplete(input);
         }
 
         @Override

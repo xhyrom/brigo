@@ -1,5 +1,25 @@
 [
   {
+    "minecraft": "1.5.2",
+    "loader": "fabric",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": null,
+    "oslCore": null,
+    "mcp": null,
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.5.2",
+    "loader": "ornithe",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": "0.16.3",
+    "oslCore": "0.6.0",
+    "mcp": null,
+    "unimixins": null
+  },
+  {
     "minecraft": "1.7.10",
     "loader": "forge",
     "forge": "10.13.4.1614-1.7.10",

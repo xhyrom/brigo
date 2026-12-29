@@ -101,7 +101,7 @@ subprojects {
     if (target != null) {
         val minecraft = target["minecraft"] as String
         val loader = target["loader"] as String
-        val mcp = target["mcp"] as String
+        val mcp = target["mcp"] as String?
 
         base {
             archivesName.set("${baseName}_${loader}-${modVersion}+${minecraft}")
@@ -121,6 +121,9 @@ subprojects {
 
             when (loader) {
                 "forge" -> minecraftForge {
+                    if (minecraft == "1.5.2") {
+                        customSearge = true
+                    }
                     loader(target["forge"] as String)
                     mixinConfig("${modId}.mixins.json")
                 }
@@ -134,8 +137,15 @@ subprojects {
             }
 
             mappings {
-                searge()
-                mcp("stable", mcp)
+                if (minecraft == "1.5.2") {
+                    // 1.5.2 predates MCP stable mappings; reuse the MCP data
+                    // bundled in Forge 1.5.2's source artifact for all loaders.
+                    forgeBuiltinMCP("7.8.1.738")
+                    devNamespace("forgeMCP")
+                } else {
+                    searge()
+                    mcp("stable", mcp!!)
+                }
             }
 
             defaultRemapJar = true
@@ -179,8 +189,10 @@ subprojects {
 
             when (loader) {
                 "forge" -> {
-                    val unimixins = target["unimixins"] as String
-                    "implementation"(unimixins) { isTransitive = false }
+                    val unimixins = target["unimixins"] as String?
+                    if (unimixins != null) {
+                        "implementation"(unimixins) { isTransitive = false }
+                    }
                 }
                 "ornithe" -> {
                     "compileOnly"(project(":libs:plume"))
@@ -360,7 +372,7 @@ publishMods {
             modLoaders.add(modLoaderName)
 
             when (loader) {
-                "forge" -> requires("unimixins")
+                "forge" -> if (minecraft != "1.5.2") requires("unimixins")
                 "fabric" -> requires {
                     slug = "legacy-fabric-api"
                 }
@@ -379,7 +391,7 @@ publishMods {
                 displayName = "Brigo Forge ${modVersion}+${minecraft}"
                 minecraftVersions.set(listOf(minecraft))
                 modLoaders.add("forge")
-                requires("unimixins")
+                if (minecraft != "1.5.2") requires("unimixins")
             }
         }
     }

@@ -23,6 +23,82 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VersionedDefinitionsTest {
     @Test
+    void minecraft152DefinitionsMatchVanillaCommandFixture() throws Exception {
+        VersionedDefinitions definitions = VersionedDefinitions.load("1.5.2", modId -> false);
+
+        assertEquals("1.5.2", definitions.getMinecraftVersion());
+        Set<String> expected = readFixture("/version-commands/1.5.2.txt");
+        assertEquals(38, expected.size());
+        assertEquals(expected, definitions.getCommandNames());
+
+        // Commands introduced after 1.5.2 must stay out of the catalog.
+        String[] absent = {
+                "achievement", "blockdata", "clone", "entitydata", "execute", "fill",
+                "locate", "netstat", "particle", "playsound", "replaceitem", "setblock",
+                "setidletimeout", "setworldspawn", "spreadplayers", "stats", "stopsound",
+                "summon", "teleport", "tellraw", "testforblock", "testforblocks", "title",
+                "trigger", "worldborder", "advancement", "function", "recipe", "reload"
+        };
+        for (String command : absent) {
+            assertFalse(definitions.getCommandNames().contains(command), command);
+            assertNull(definitions.getCompatCommand(command), command);
+        }
+
+        // Legacy 1.5.2 classes resolve to the corresponding command literals.
+        LiteralCommandNode<ISuggestionProvider> tp = definitions.getCompatCommand("tp");
+        assertNotNull(tp);
+        assertSame(tp, definitions.getCompatCommandForClass("net.minecraft.command.CommandServerTp"));
+        assertNotNull(child(tp, "entity", "destination"));
+
+        LiteralCommandNode<ISuggestionProvider> scoreboard = definitions.getCompatCommand("scoreboard");
+        assertNotNull(scoreboard);
+        assertSame(scoreboard, definitions.getCompatCommandForClass("net.minecraft.scoreboard.ServerCommandScoreboard"));
+        assertNotNull(scoreboard.getChild("objectives").getChild("setdisplay"));
+        assertNull(scoreboard.getChild("players").getChild("enable"));
+
+        LiteralCommandNode<ISuggestionProvider> testfor = definitions.getCompatCommand("testfor");
+        assertNotNull(testfor);
+        assertSame(testfor, definitions.getCompatCommandForClass("net.minecraft.scoreboard.ServerCommandTestFor"));
+        assertNotNull(testfor.getChild("player"));
+        assertNull(testfor.getChild("player").getChild("dataTag"));
+
+        // 1.5.2 /clear and /spawnpoint allow the sender shorthand; /give and
+        // /effect have older argument sets than 1.7.10.
+        LiteralCommandNode<ISuggestionProvider> clear = definitions.getCompatCommand("clear");
+        assertNotNull(clear);
+        assertNotNull(child(clear, "player", "item", "data"));
+        assertNull(child(clear, "player", "item", "data", "maxCount"));
+
+        LiteralCommandNode<ISuggestionProvider> give = definitions.getCompatCommand("give");
+        assertNotNull(child(give, "player", "item", "amount", "data"));
+        assertNull(child(give, "player", "item", "amount", "data", "dataTag"));
+
+        LiteralCommandNode<ISuggestionProvider> effect = definitions.getCompatCommand("effect");
+        assertNotNull(child(effect, "player", "effect", "seconds", "amplifier"));
+        assertNull(child(effect, "player", "clear"));
+
+        LiteralCommandNode<ISuggestionProvider> spawnpoint = definitions.getCompatCommand("spawnpoint");
+        assertNotNull(spawnpoint);
+        assertNotNull(child(spawnpoint, "player", "x", "y", "z"));
+
+        LiteralCommandNode<ISuggestionProvider> list = definitions.getCompatCommand("list");
+        assertNotNull(list);
+        assertNull(list.getChild("uuids"));
+
+        LiteralCommandNode<ISuggestionProvider> publish = definitions.getCompatCommand("publish");
+        assertNotNull(publish);
+        assertNull(publish.getChild("port"));
+
+        // Aliases remain available even with the renamed 1.5.2 class.
+        LiteralCommandNode<ISuggestionProvider> tell = definitions.getCompatCommand("tell");
+        assertNotNull(tell);
+        assertSame(tell, definitions.getCompatCommand("msg"));
+        assertSame(tell, definitions.getCompatCommand("w"));
+        assertSame(tell, definitions.getCompatCommandForClass("net.minecraft.command.CommandServerMessage"));
+        assertSame(definitions.getCompatCommand("help"), definitions.getCompatCommand("?"));
+    }
+
+    @Test
     void minecraft1710DefinitionsMatchVanillaCommandFixture() throws Exception {
         VersionedDefinitions definitions = VersionedDefinitions.load("1.7.10", modId -> false);
 

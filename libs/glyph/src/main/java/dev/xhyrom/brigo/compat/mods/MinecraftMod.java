@@ -86,7 +86,29 @@ public class MinecraftMod implements CompatMod {
                 "net.minecraft.command.CommandWeather",
                 "net.minecraft.command.CommandWorldBorder",
                 "net.minecraft.command.CommandXP",
-                "net.minecraft.command.RecipeCommand"
+                "net.minecraft.command.RecipeCommand",
+
+                // Minecraft 1.5.2 legacy class names (min/max scoped to 1.5.2)
+                "net.minecraft.command.CommandServerBan",
+                "net.minecraft.command.CommandServerBanIp",
+                "net.minecraft.command.CommandServerBanlist",
+                "net.minecraft.command.CommandServerDeop",
+                "net.minecraft.command.CommandServerEmote",
+                "net.minecraft.command.CommandServerList",
+                "net.minecraft.command.CommandServerMessage",
+                "net.minecraft.command.CommandServerOp",
+                "net.minecraft.command.CommandServerPardon",
+                "net.minecraft.command.CommandServerPardonIp",
+                "net.minecraft.command.CommandServerPublishLocal",
+                "net.minecraft.command.CommandServerSaveAll",
+                "net.minecraft.command.CommandServerSaveOff",
+                "net.minecraft.command.CommandServerSaveOn",
+                "net.minecraft.command.CommandServerSay",
+                "net.minecraft.command.CommandServerStop",
+                "net.minecraft.command.CommandServerTp",
+                "net.minecraft.command.CommandServerWhitelist",
+                "net.minecraft.scoreboard.ServerCommandScoreboard",
+                "net.minecraft.scoreboard.ServerCommandTestFor"
         );
     }
 
@@ -94,6 +116,7 @@ public class MinecraftMod implements CompatMod {
     public Map<String, Collection<String>> aliases() {
         Map<String, Collection<String>> aliases = new HashMap<>();
         aliases.put("net.minecraft.command.server.CommandMessage", Arrays.asList("msg", "w"));
+        aliases.put("net.minecraft.command.CommandServerMessage", Arrays.asList("msg", "w"));
         aliases.put("net.minecraft.command.CommandHelp", Collections.singletonList("?"));
         return aliases;
     }

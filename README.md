@@ -34,6 +34,7 @@ Brigo works out of the box on most legacy servers, but installing it on both cli
 
 | Minecraft | Forge | Legacy Fabric | Ornithe |
 | --- | :---: | :---: | :---: |
+| 1.5.2 | — | ✅ | ✅ |
 | 1.7.10 | ✅ | ✅ | ✅ |
 | 1.8.9 | ✅ | ✅ | ✅ |
 | 1.9.4 | ✅ | ✅ | ✅ |

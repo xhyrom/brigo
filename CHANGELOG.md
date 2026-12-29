@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0
+
+- Added support for commands registered through Ornithe's OSL Commands API on all Ornithe targets, including server and client command discovery, permission filtering and local argument suggestions
+- Added support for commands registered through Forge's `ClientCommandHandler` on all Forge targets, with local argument suggestions
+- Server command definitions now take precedence over same-name client commands for parsing, syntax highlighting, completion and suggestion routing
+- Added `plume`, a compile-time OSL Commands adapter merged into Ornithe jars
+- Legacy Fabric targets are unchanged and stay on 1.3.0
+
 ## 1.3.0
 
 - Added multi-version support for Minecraft 1.7.10, 1.8.9, 1.9.4, 1.10.2, 1.11.2 and 1.12.2 on Forge, Legacy Fabric and Ornithe (18 targets)

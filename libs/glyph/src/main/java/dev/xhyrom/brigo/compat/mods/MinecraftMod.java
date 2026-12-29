@@ -17,29 +17,6 @@ public class MinecraftMod implements CompatMod {
     @Override
     public Collection<String> commands() {
         return Arrays.asList(
-                // Minecraft 1.6.4 server commands
-                "net.minecraft.command.CommandServerBan",
-                "net.minecraft.command.CommandServerBanIp",
-                "net.minecraft.command.CommandServerBanlist",
-                "net.minecraft.command.CommandServerDeop",
-                "net.minecraft.command.CommandServerEmote",
-                "net.minecraft.command.CommandServerKick",
-                "net.minecraft.command.CommandServerList",
-                "net.minecraft.command.CommandServerMessage",
-                "net.minecraft.command.CommandServerOp",
-                "net.minecraft.command.CommandServerPardon",
-                "net.minecraft.command.CommandServerPardonIp",
-                "net.minecraft.command.CommandServerPublishLocal",
-                "net.minecraft.command.CommandServerSaveAll",
-                "net.minecraft.command.CommandServerSaveOff",
-                "net.minecraft.command.CommandServerSaveOn",
-                "net.minecraft.command.CommandServerSay",
-                "net.minecraft.command.CommandServerStop",
-                "net.minecraft.command.CommandServerTp",
-                "net.minecraft.command.CommandServerWhitelist",
-                "net.minecraft.scoreboard.ServerCommandScoreboard",
-                "net.minecraft.scoreboard.ServerCommandTestFor",
-
                 // Server commands
                 "net.minecraft.command.server.CommandAchievement",
                 "net.minecraft.command.server.CommandBanIp",
@@ -109,7 +86,30 @@ public class MinecraftMod implements CompatMod {
                 "net.minecraft.command.CommandWeather",
                 "net.minecraft.command.CommandWorldBorder",
                 "net.minecraft.command.CommandXP",
-                "net.minecraft.command.RecipeCommand"
+                "net.minecraft.command.RecipeCommand",
+
+                // Minecraft 1.5.2 / 1.6.4 legacy class names, scoped per version
+                // in scopes.properties (renamed in 1.7.10).
+                "net.minecraft.command.CommandServerBan",
+                "net.minecraft.command.CommandServerBanIp",
+                "net.minecraft.command.CommandServerBanlist",
+                "net.minecraft.command.CommandServerDeop",
+                "net.minecraft.command.CommandServerEmote",
+                "net.minecraft.command.CommandServerList",
+                "net.minecraft.command.CommandServerMessage",
+                "net.minecraft.command.CommandServerOp",
+                "net.minecraft.command.CommandServerPardon",
+                "net.minecraft.command.CommandServerPardonIp",
+                "net.minecraft.command.CommandServerPublishLocal",
+                "net.minecraft.command.CommandServerSaveAll",
+                "net.minecraft.command.CommandServerSaveOff",
+                "net.minecraft.command.CommandServerSaveOn",
+                "net.minecraft.command.CommandServerSay",
+                "net.minecraft.command.CommandServerStop",
+                "net.minecraft.command.CommandServerTp",
+                "net.minecraft.command.CommandServerWhitelist",
+                "net.minecraft.scoreboard.ServerCommandScoreboard",
+                "net.minecraft.scoreboard.ServerCommandTestFor"
         );
     }
 

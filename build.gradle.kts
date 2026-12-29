@@ -108,7 +108,7 @@ subprojects {
     if (target != null) {
         val minecraft = target["minecraft"] as String
         val loader = target["loader"] as String
-        val mcp = target["mcp"] as String
+        val mcp = target["mcp"] as String?
 
         base {
             archivesName.set("${baseName}_${loader}-${modVersion}+${minecraft}")
@@ -128,6 +128,9 @@ subprojects {
 
             when (loader) {
                 "forge" -> minecraftForge {
+                    if (minecraft == "1.5.2") {
+                        customSearge = true
+                    }
                     loader(target["forge"] as String)
                     mixinConfig("${modId}.mixins.json")
                 }
@@ -141,13 +144,18 @@ subprojects {
             }
 
             mappings {
-                if (minecraft == "1.6.4") {
+                if (minecraft == "1.5.2") {
+                    // 1.5.2 predates MCP stable mappings; reuse the MCP data
+                    // bundled in Forge 1.5.2's source artifact for all loaders.
+                    forgeBuiltinMCP("7.8.1.738")
+                    devNamespace("forgeMCP")
+                } else if (minecraft == "1.6.4") {
                     // 1.6.4 predates mcp_stable; Forge's source archive carries
                     // the searge and MCP names used by ForgeGradle 2.
-                    forgeBuiltinMCP(mcp)
+                    forgeBuiltinMCP(mcp!!)
                 } else {
                     searge()
-                    mcp("stable", mcp)
+                    mcp("stable", mcp!!)
                 }
             }
 

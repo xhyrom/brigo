@@ -161,6 +161,72 @@ class VersionedDefinitionsTest {
     }
 
     @Test
+    void minecraft164DefinitionsMatchVanillaCommandFixture() throws Exception {
+        VersionedDefinitions definitions = VersionedDefinitions.load("1.6.4", modId -> false);
+
+        assertEquals("1.6.4", definitions.getMinecraftVersion());
+        Set<String> expected = readFixture("/version-commands/1.6.4.txt");
+        assertEquals(41, expected.size());
+        assertEquals(expected, definitions.getCommandNames());
+
+        // Commands introduced in 1.7.10 or later must stay out of the catalog.
+        String[] absent = {
+                "achievement", "netstat", "setblock", "summon", "tellraw", "setworldspawn",
+                "blockdata", "clone", "entitydata", "execute", "fill", "particle",
+                "replaceitem", "stats", "testforblocks", "title", "trigger", "worldborder",
+                "stopsound", "teleport", "locate", "advancement", "function", "recipe", "reload"
+        };
+        for (String command : absent) {
+            assertFalse(definitions.getCommandNames().contains(command), command);
+            assertNull(definitions.getCompatCommand(command), command);
+        }
+
+        // 1.6.4-only class names resolve to their command literal and aliases.
+        assertNotNull(definitions.getCompatCommandForClass("net.minecraft.command.CommandServerTp"));
+        assertNotNull(definitions.getCompatCommandForClass("net.minecraft.command.CommandServerMessage"));
+        assertNotNull(definitions.getCompatCommandForClass("net.minecraft.scoreboard.ServerCommandScoreboard"));
+        assertNotNull(definitions.getCompatCommandForClass("net.minecraft.scoreboard.ServerCommandTestFor"));
+        LiteralCommandNode<ISuggestionProvider> tell = definitions.getCompatCommand("tell");
+        assertNotNull(tell);
+        assertSame(tell, definitions.getCompatCommand("msg"));
+        assertSame(tell, definitions.getCompatCommand("w"));
+
+        // /clear and /give have no trailing dataTag in 1.6.4.
+        LiteralCommandNode<ISuggestionProvider> clear = definitions.getCompatCommand("clear");
+        CommandNode<ISuggestionProvider> clearData = child(clear, "player", "item", "data");
+        assertNotNull(clearData);
+        assertNull(clearData.getChild("maxCount"));
+        LiteralCommandNode<ISuggestionProvider> give = definitions.getCompatCommand("give");
+        CommandNode<ISuggestionProvider> giveData = child(give, "player", "item", "amount", "data");
+        assertNotNull(giveData);
+        assertNull(giveData.getChild("dataTag"));
+
+        // /playsound in 1.6.4 has no sound source category.
+        LiteralCommandNode<ISuggestionProvider> playsound = definitions.getCompatCommand("playsound");
+        assertNotNull(playsound);
+        assertNull(playsound.getChild("sound").getChild("source"));
+        assertNotNull(playsound.getChild("sound").getChild("player"));
+
+        // /time still only has set/add in 1.6.4.
+        LiteralCommandNode<ISuggestionProvider> time = definitions.getCompatCommand("time");
+        assertNotNull(time);
+        assertNull(time.getChild("query"));
+
+        // /tp has no rotation arguments in 1.6.4.
+        LiteralCommandNode<ISuggestionProvider> tp = definitions.getCompatCommand("tp");
+        assertNotNull(tp);
+        CommandNode<ISuggestionProvider> tpCoordinates = child(tp, "target", "x", "y", "z");
+        assertNotNull(tpCoordinates);
+        assertNull(tpCoordinates.getChild("yRot"));
+
+        VersionedDefinitions withMods = VersionedDefinitions.load("1.6.4", modId -> true);
+        assertFalse(withMods.getCommandNames().contains("baubles"));
+        assertFalse(withMods.getCommandNames().contains("thaumcraft"));
+        assertNull(withMods.getCompatCommandForClass("baubles.common.event.CommandBaubles"));
+        assertNull(withMods.getCompatCommandForClass("thaumcraft.common.lib.CommandThaumcraft"));
+    }
+
+    @Test
     void minecraft189DefinitionsMatchVanillaCommandFixture() throws Exception {
         VersionedDefinitions definitions = VersionedDefinitions.load("1.8.9", modId -> false);
 

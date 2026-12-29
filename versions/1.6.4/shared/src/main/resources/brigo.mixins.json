@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.7",
+  "package": "dev.xhyrom.brigo.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "${mod_id}.refmap.json",
+  "mixins": [
+    "server.CommandHandlerMixin",
+    "server.ServerConfigurationManagerMixin"
+  ],
+  "client": [
+    "client.GuiChatMixin",
+    "client.GuiTextFieldMixin",
+    "client.NetClientHandlerMixin",
+    "client.SoundManagerMixin",
+    "client.SoundPoolMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

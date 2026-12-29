@@ -1,0 +1,18 @@
+give {
+    player brigo:player;
+    player brigo:player {
+        item brigo:item;
+    }
+    player brigo:player {
+        item brigo:item {
+            amount brigadier:integer;
+        }
+    }
+    player brigo:player {
+        item brigo:item {
+            amount brigadier:integer {
+                data brigadier:integer;
+            }
+        }
+    }
+}

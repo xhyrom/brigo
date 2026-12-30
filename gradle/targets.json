@@ -1,5 +1,85 @@
 [
   {
+    "minecraft": "1.4.7",
+    "loader": "fabric",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": null,
+    "oslCore": null,
+    "mcp": "6.6.2.534",
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.4.7",
+    "loader": "ornithe",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": "0.16.3",
+    "oslCore": "0.6.0",
+    "mcp": "6.6.2.534",
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.5.2",
+    "loader": "forge",
+    "forge": "7.8.1.738",
+    "fabricLoader": null,
+    "osl": null,
+    "oslCore": null,
+    "mcp": null,
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.5.2",
+    "loader": "fabric",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": null,
+    "oslCore": null,
+    "mcp": null,
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.5.2",
+    "loader": "ornithe",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": "0.16.3",
+    "oslCore": "0.6.0",
+    "mcp": null,
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.6.4",
+    "loader": "forge",
+    "forge": "9.11.1.1345",
+    "fabricLoader": null,
+    "osl": null,
+    "oslCore": null,
+    "mcp": "9.11.1.1345",
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.6.4",
+    "loader": "fabric",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": null,
+    "oslCore": null,
+    "mcp": "9.11.1.1345",
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.6.4",
+    "loader": "ornithe",
+    "forge": null,
+    "fabricLoader": "0.16.14",
+    "osl": "0.16.3",
+    "oslCore": "0.6.0",
+    "mcp": "9.11.1.1345",
+    "unimixins": null
+  },
+  {
     "minecraft": "1.7.10",
     "loader": "forge",
     "forge": "10.13.4.1614-1.7.10",

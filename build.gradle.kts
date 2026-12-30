@@ -1,3 +1,10 @@
+import java.io.File
+import java.io.FileOutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.gradle.api.file.RegularFile
 import org.gradle.api.plugins.ExtraPropertiesExtension
@@ -101,7 +108,7 @@ subprojects {
     if (target != null) {
         val minecraft = target["minecraft"] as String
         val loader = target["loader"] as String
-        val mcp = target["mcp"] as String
+        val mcp = target["mcp"] as String?
 
         base {
             archivesName.set("${baseName}_${loader}-${modVersion}+${minecraft}")
@@ -121,6 +128,9 @@ subprojects {
 
             when (loader) {
                 "forge" -> minecraftForge {
+                    if (minecraft == "1.5.2") {
+                        customSearge = true
+                    }
                     loader(target["forge"] as String)
                     mixinConfig("${modId}.mixins.json")
                 }
@@ -134,8 +144,24 @@ subprojects {
             }
 
             mappings {
-                searge()
-                mcp("stable", mcp)
+                if (minecraft == "1.4.7") {
+                    // 1.4.7 predates MCP stable mappings; reuse the MCP data
+                    // bundled in Forge 1.4.7's source artifact for all loaders.
+                    forgeBuiltinMCP(mcp!!)
+                    devNamespace("forgeMCP")
+                } else if (minecraft == "1.5.2") {
+                    // 1.5.2 predates MCP stable mappings; reuse the MCP data
+                    // bundled in Forge 1.5.2's source artifact for all loaders.
+                    forgeBuiltinMCP("7.8.1.738")
+                    devNamespace("forgeMCP")
+                } else if (minecraft == "1.6.4") {
+                    // 1.6.4 predates mcp_stable; Forge's source archive carries
+                    // the searge and MCP names used by ForgeGradle 2.
+                    forgeBuiltinMCP(mcp!!)
+                } else {
+                    searge()
+                    mcp("stable", mcp!!)
+                }
             }
 
             defaultRemapJar = true
@@ -179,8 +205,38 @@ subprojects {
 
             when (loader) {
                 "forge" -> {
-                    val unimixins = target["unimixins"] as String
-                    "implementation"(unimixins) { isTransitive = false }
+                    val unimixins = target["unimixins"] as String?
+                    if (unimixins != null) {
+                        "implementation"(unimixins) { isTransitive = false }
+                    } else if (minecraft == "1.6.4" || minecraft == "1.5.2") {
+                        // Forge 1.5.2 and 1.6.4 predate UniMixins; bundle Mixin
+                        // 0.7.11 and log4j2 (required by Mixin's logging).
+                        val mixin = "org.spongepowered:mixin:0.7.11-SNAPSHOT"
+                        "implementation"(mixin) {
+                            exclude(module = "launchwrapper")
+                            exclude(module = "guava")
+                            exclude(module = "gson")
+                            exclude(module = "commons-io")
+                        }
+                        "shadowBundle"(mixin) {
+                            exclude(module = "launchwrapper")
+                            exclude(module = "guava")
+                            exclude(module = "gson")
+                            exclude(module = "commons-io")
+                        }
+                        "implementation"("org.apache.logging.log4j:log4j-core:2.3.2")
+                        "implementation"("org.apache.logging.log4j:log4j-api:2.3.2")
+                        "shadowBundle"("org.apache.logging.log4j:log4j-core:2.3.2")
+                        "shadowBundle"("org.apache.logging.log4j:log4j-api:2.3.2")
+                        if (minecraft == "1.5.2") {
+                            // Minecraft 1.5.2's runtime does not provide Gson or
+                            // Commons IO, which Mixin needs for its config/export.
+                            "implementation"("com.google.code.gson:gson:2.2.2")
+                            "shadowBundle"("com.google.code.gson:gson:2.2.2")
+                            "implementation"("commons-io:commons-io:2.4")
+                            "shadowBundle"("commons-io:commons-io:2.4")
+                        }
+                    }
                 }
                 "ornithe" -> {
                     "compileOnly"(project(":libs:plume"))
@@ -205,6 +261,76 @@ subprojects {
                     this["ForceLoadAsMod"] = "true"
                     this["TweakClass"] = "org.spongepowered.asm.launch.MixinTweaker"
                     this["MixinConfigs"] = "${modId}.mixins.json"
+                    if (minecraft == "1.6.4" || minecraft == "1.5.2") {
+                        this["FMLCorePlugin"] = "dev.xhyrom.brigo.core.BrigoForgeCore"
+                        this["TweakOrder"] = "-100000"
+                    }
+                }
+            }
+        }
+
+        if (loader == "forge" && (minecraft == "1.6.4" || minecraft == "1.5.2")) {
+            // FML 1.6.4/1.5.2's ASM transformers parse mixin classes before
+            // Mixin runs; emit the shared mixin package as Java 7 class files.
+            tasks.named<JavaCompile>("compileJava") {
+                doLast {
+                    val classesDir = destinationDirectory.get().asFile
+                    val mixinDir = File(classesDir, "dev/xhyrom/brigo/mixin")
+                    if (!mixinDir.exists()) return@doLast
+                    mixinDir.walkTopDown().filter { it.isFile && it.name.endsWith(".class") }.forEach { file ->
+                        val bytes = file.readBytes()
+                        if (bytes.size >= 8) {
+                            val major = ((bytes[6].toInt() and 0xFF) shl 8) or (bytes[7].toInt() and 0xFF)
+                            if (major > 51) {
+                                bytes[6] = 0
+                                bytes[7] = 51
+                                file.writeBytes(bytes)
+                            }
+                        }
+                    }
+                }
+            }
+
+            tasks.named<ShadowJar>("shadowJar") {
+                doLast {
+                    val jarFile = archiveFile.get().asFile
+                    if (!jarFile.exists()) return@doLast
+
+                    val tempFile = File(jarFile.parentFile, "${jarFile.name}.tmp")
+                    ZipFile(jarFile).use { input ->
+                        ZipOutputStream(FileOutputStream(tempFile)).use { output ->
+                            val entries = input.entries()
+                            while (entries.hasMoreElements()) {
+                                val entry = entries.nextElement()
+                                var bytes = input.getInputStream(entry).use { it.readBytes() }
+                                if (entry.name.startsWith("dev/xhyrom/brigo/mixin/")
+                                    && entry.name.endsWith(".class")
+                                    && bytes.size >= 8
+                                ) {
+                                    val major = ((bytes[6].toInt() and 0xFF) shl 8) or (bytes[7].toInt() and 0xFF)
+                                    if (major > 51) {
+                                        bytes[6] = 0
+                                        bytes[7] = 51
+                                    }
+                                }
+                                if (minecraft == "1.5.2"
+                                    && entry.name == "META-INF/services/org.spongepowered.asm.service.IGlobalPropertyService"
+                                ) {
+                                    bytes = "dev.xhyrom.brigo.core.BrigoGlobalProperties\n".toByteArray()
+                                }
+                                val newEntry = ZipEntry(entry.name)
+                                newEntry.time = entry.time
+                                output.putNextEntry(newEntry)
+                                output.write(bytes)
+                                output.closeEntry()
+                            }
+                        }
+                    }
+                    Files.move(
+                        tempFile.toPath(),
+                        jarFile.toPath(),
+                        StandardCopyOption.REPLACE_EXISTING
+                    )
                 }
             }
         }
@@ -360,7 +486,7 @@ publishMods {
             modLoaders.add(modLoaderName)
 
             when (loader) {
-                "forge" -> requires("unimixins")
+                "forge" -> if (target["unimixins"] != null) requires("unimixins")
                 "fabric" -> requires {
                     slug = "legacy-fabric-api"
                 }
@@ -379,7 +505,7 @@ publishMods {
                 displayName = "Brigo Forge ${modVersion}+${minecraft}"
                 minecraftVersions.set(listOf(minecraft))
                 modLoaders.add("forge")
-                requires("unimixins")
+                if (target["unimixins"] != null) requires("unimixins")
             }
         }
     }

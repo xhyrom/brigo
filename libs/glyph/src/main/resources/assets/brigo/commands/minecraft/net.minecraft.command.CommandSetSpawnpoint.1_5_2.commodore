@@ -1,0 +1,18 @@
+spawnpoint {
+    player brigo:player;
+    player brigo:player {
+        x brigo:coordinate;
+    }
+    player brigo:player {
+        x brigo:coordinate {
+            y brigo:coordinate;
+        }
+    }
+    player brigo:player {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate;
+            }
+        }
+    }
+}

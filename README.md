@@ -34,6 +34,9 @@ Brigo works out of the box on most legacy servers, but installing it on both cli
 
 | Minecraft | Forge | Legacy Fabric | Ornithe |
 | --- | :---: | :---: | :---: |
+| 1.4.7 | — | ✅ | ✅ |
+| 1.5.2 | ✅ | ✅ | ✅ |
+| 1.6.4 | ✅ | ✅ | ✅ |
 | 1.7.10 | ✅ | ✅ | ✅ |
 | 1.8.9 | ✅ | ✅ | ✅ |
 | 1.9.4 | ✅ | ✅ | ✅ |
@@ -43,7 +46,7 @@ Brigo works out of the box on most legacy servers, but installing it on both cli
 
 Download the jar matching your Minecraft version and loader:
 
-- **Forge:** `brigo_forge-<version>+<minecraft>.jar` (requires [UniMixins](https://modrinth.com/mod/unimixins))
+- **Forge:** `brigo_forge-<version>+<minecraft>.jar` (requires [UniMixins](https://modrinth.com/mod/unimixins) on 1.7.10+; 1.5.2 and 1.6.4 bundle Mixin. On 1.5.2, place the jar in the `coremods` folder)
 - **Legacy Fabric:** `brigo_fabric-<version>+<minecraft>.jar` (requires [Legacy Fabric API](https://modrinth.com/mod/legacy-fabric-api))
 - **Ornithe:** `brigo_ornithe-<version>+<minecraft>.jar` (requires [Ornithe Standard Libraries](https://modrinth.com/mod/osl))
 

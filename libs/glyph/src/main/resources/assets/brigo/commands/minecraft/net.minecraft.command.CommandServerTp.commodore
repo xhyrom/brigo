@@ -1,0 +1,18 @@
+tp {
+    target brigo:player;
+    target brigo:player {
+        destination brigo:player;
+    }
+    target brigo:player {
+        x brigo:coordinate {
+            y brigo:coordinate {
+                z brigo:coordinate;
+            }
+        }
+    }
+    x brigo:coordinate {
+        y brigo:coordinate {
+            z brigo:coordinate;
+        }
+    }
+}

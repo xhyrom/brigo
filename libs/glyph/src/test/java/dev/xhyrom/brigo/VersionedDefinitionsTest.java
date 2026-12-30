@@ -23,6 +23,77 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VersionedDefinitionsTest {
     @Test
+    void minecraft147DefinitionsMatchVanillaCommandFixture() throws Exception {
+        VersionedDefinitions definitions = VersionedDefinitions.load("1.4.7", modId -> false);
+
+        assertEquals("1.4.7", definitions.getMinecraftVersion());
+        Set<String> expected = readFixture("/version-commands/1.4.7.txt");
+        assertEquals(35, expected.size());
+        assertEquals(expected, definitions.getCommandNames());
+
+        // Commands introduced after 1.4.7 (effect, scoreboard and testfor in
+        // 1.5.2, and everything from later releases) must stay out.
+        String[] absent = {
+                "achievement", "blockdata", "clone", "effect", "entitydata",
+                "execute", "fill", "locate", "netstat", "particle", "playsound",
+                "replaceitem", "scoreboard", "setblock", "setidletimeout",
+                "setworldspawn", "spreadplayers", "stats", "stopsound", "summon",
+                "teleport", "tellraw", "testfor", "testforblock", "testforblocks",
+                "title", "trigger", "worldborder", "advancement", "function",
+                "recipe", "reload"
+        };
+        for (String command : absent) {
+            assertFalse(definitions.getCommandNames().contains(command), command);
+            assertNull(definitions.getCompatCommand(command), command);
+        }
+
+        // Legacy 1.4.7 classes resolve to the corresponding command literals.
+        LiteralCommandNode<ISuggestionProvider> tp = definitions.getCompatCommand("tp");
+        assertNotNull(tp);
+        assertSame(tp, definitions.getCompatCommandForClass("net.minecraft.command.CommandServerTp"));
+        assertNotNull(child(tp, "entity", "destination"));
+
+        assertNull(definitions.getCompatCommandForClass("net.minecraft.scoreboard.ServerCommandScoreboard"));
+        assertNull(definitions.getCompatCommandForClass("net.minecraft.scoreboard.ServerCommandTestFor"));
+        assertNull(definitions.getCompatCommandForClass("net.minecraft.command.CommandEffect"));
+
+        // 1.4.7 /clear and /spawnpoint allow the sender shorthand; /give has
+        // no trailing dataTag.
+        LiteralCommandNode<ISuggestionProvider> clear = definitions.getCompatCommand("clear");
+        assertNotNull(clear);
+        assertNotNull(child(clear, "player", "item", "data"));
+        assertNull(child(clear, "player", "item", "data", "maxCount"));
+
+        LiteralCommandNode<ISuggestionProvider> give = definitions.getCompatCommand("give");
+        assertNotNull(child(give, "player", "item", "amount", "data"));
+        assertNull(child(give, "player", "item", "amount", "data", "dataTag"));
+
+        LiteralCommandNode<ISuggestionProvider> spawnpoint = definitions.getCompatCommand("spawnpoint");
+        assertNotNull(spawnpoint);
+        assertNotNull(child(spawnpoint, "player", "x", "y", "z"));
+
+        LiteralCommandNode<ISuggestionProvider> list = definitions.getCompatCommand("list");
+        assertNotNull(list);
+        assertNull(list.getChild("uuids"));
+
+        LiteralCommandNode<ISuggestionProvider> publish = definitions.getCompatCommand("publish");
+        assertNotNull(publish);
+        assertNull(publish.getChild("port"));
+
+        // Aliases remain available with the renamed legacy classes.
+        LiteralCommandNode<ISuggestionProvider> tell = definitions.getCompatCommand("tell");
+        assertNotNull(tell);
+        assertSame(tell, definitions.getCompatCommand("msg"));
+        assertSame(tell, definitions.getCompatCommand("w"));
+        assertSame(tell, definitions.getCompatCommandForClass("net.minecraft.command.CommandServerMessage"));
+        assertSame(definitions.getCompatCommand("help"), definitions.getCompatCommand("?"));
+
+        VersionedDefinitions withMods = VersionedDefinitions.load("1.4.7", modId -> true);
+        assertFalse(withMods.getCommandNames().contains("baubles"));
+        assertFalse(withMods.getCommandNames().contains("thaumcraft"));
+    }
+
+    @Test
     void minecraft152DefinitionsMatchVanillaCommandFixture() throws Exception {
         VersionedDefinitions definitions = VersionedDefinitions.load("1.5.2", modId -> false);
 

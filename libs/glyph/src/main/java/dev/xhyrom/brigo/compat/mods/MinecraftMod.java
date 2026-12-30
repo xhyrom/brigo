@@ -88,8 +88,8 @@ public class MinecraftMod implements CompatMod {
                 "net.minecraft.command.CommandXP",
                 "net.minecraft.command.RecipeCommand",
 
-                // Minecraft 1.5.2 / 1.6.4 legacy class names, scoped per version
-                // in scopes.properties (renamed in 1.7.10).
+                // Minecraft 1.4.7 / 1.5.2 / 1.6.4 legacy class names, scoped per
+                // version in scopes.properties (renamed in 1.7.10).
                 "net.minecraft.command.CommandServerBan",
                 "net.minecraft.command.CommandServerBanIp",
                 "net.minecraft.command.CommandServerBanlist",

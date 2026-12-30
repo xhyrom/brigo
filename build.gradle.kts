@@ -144,7 +144,12 @@ subprojects {
             }
 
             mappings {
-                if (minecraft == "1.5.2") {
+                if (minecraft == "1.4.7") {
+                    // 1.4.7 predates MCP stable mappings; reuse the MCP data
+                    // bundled in Forge 1.4.7's source artifact for all loaders.
+                    forgeBuiltinMCP(mcp!!)
+                    devNamespace("forgeMCP")
+                } else if (minecraft == "1.5.2") {
                     // 1.5.2 predates MCP stable mappings; reuse the MCP data
                     // bundled in Forge 1.5.2's source artifact for all loaders.
                     forgeBuiltinMCP("7.8.1.738")

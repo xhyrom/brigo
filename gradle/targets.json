@@ -1,6 +1,16 @@
 [
   {
     "minecraft": "1.5.2",
+    "loader": "forge",
+    "forge": "7.8.1.738",
+    "fabricLoader": null,
+    "osl": null,
+    "oslCore": null,
+    "mcp": null,
+    "unimixins": null
+  },
+  {
+    "minecraft": "1.5.2",
     "loader": "fabric",
     "forge": null,
     "fabricLoader": "0.16.14",

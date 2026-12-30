@@ -208,9 +208,9 @@ subprojects {
                     val unimixins = target["unimixins"] as String?
                     if (unimixins != null) {
                         "implementation"(unimixins) { isTransitive = false }
-                    } else if (minecraft == "1.6.4") {
-                        // Forge 1.6.4 predates UniMixins; bundle Mixin 0.7.11
-                        // and log4j2 (required by Mixin's logging) instead.
+                    } else if (minecraft == "1.6.4" || minecraft == "1.5.2") {
+                        // Forge 1.5.2 and 1.6.4 predate UniMixins; bundle Mixin
+                        // 0.7.11 and log4j2 (required by Mixin's logging).
                         val mixin = "org.spongepowered:mixin:0.7.11-SNAPSHOT"
                         "implementation"(mixin) {
                             exclude(module = "launchwrapper")
@@ -228,6 +228,14 @@ subprojects {
                         "implementation"("org.apache.logging.log4j:log4j-api:2.3.2")
                         "shadowBundle"("org.apache.logging.log4j:log4j-core:2.3.2")
                         "shadowBundle"("org.apache.logging.log4j:log4j-api:2.3.2")
+                        if (minecraft == "1.5.2") {
+                            // Minecraft 1.5.2's runtime does not provide Gson or
+                            // Commons IO, which Mixin needs for its config/export.
+                            "implementation"("com.google.code.gson:gson:2.2.2")
+                            "shadowBundle"("com.google.code.gson:gson:2.2.2")
+                            "implementation"("commons-io:commons-io:2.4")
+                            "shadowBundle"("commons-io:commons-io:2.4")
+                        }
                     }
                 }
                 "ornithe" -> {
@@ -253,7 +261,7 @@ subprojects {
                     this["ForceLoadAsMod"] = "true"
                     this["TweakClass"] = "org.spongepowered.asm.launch.MixinTweaker"
                     this["MixinConfigs"] = "${modId}.mixins.json"
-                    if (minecraft == "1.6.4") {
+                    if (minecraft == "1.6.4" || minecraft == "1.5.2") {
                         this["FMLCorePlugin"] = "dev.xhyrom.brigo.core.BrigoForgeCore"
                         this["TweakOrder"] = "-100000"
                     }
@@ -261,8 +269,8 @@ subprojects {
             }
         }
 
-        if (loader == "forge" && minecraft == "1.6.4") {
-            // FML 1.6.4's ASM 4.1 transformers parse mixin classes before
+        if (loader == "forge" && (minecraft == "1.6.4" || minecraft == "1.5.2")) {
+            // FML 1.6.4/1.5.2's ASM transformers parse mixin classes before
             // Mixin runs; emit the shared mixin package as Java 7 class files.
             tasks.named<JavaCompile>("compileJava") {
                 doLast {
@@ -304,6 +312,11 @@ subprojects {
                                         bytes[6] = 0
                                         bytes[7] = 51
                                     }
+                                }
+                                if (minecraft == "1.5.2"
+                                    && entry.name == "META-INF/services/org.spongepowered.asm.service.IGlobalPropertyService"
+                                ) {
+                                    bytes = "dev.xhyrom.brigo.core.BrigoGlobalProperties\n".toByteArray()
                                 }
                                 val newEntry = ZipEntry(entry.name)
                                 newEntry.time = entry.time
